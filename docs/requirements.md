@@ -82,7 +82,7 @@ implemented and verified by example strategies that exercise them.
 | STR-02 | Exactly two overrides: `choose_injection_point(map_info)` (once, pre-match) and `what_to_do_next(map_info, my_bots)` (once per turn). | ✅ |
 | STR-03 | `map_info` exposes read-only: cell grid (`get_cell`), habitas points, AZN nodes, turn number, own bank — plus `visible_enemies` and `hazards`, both limited to what lies within some friendly bot's scan radius (Euclidean, floor 2). Static map knowledge is never fogged. | ✅ |
 | STR-04 | `my_bots` is a list of `BotProxy` objects: type, position `(x, y)` tuple, hp/max_hp, azn, is_alive/is_moving/has_path, plus action methods (`move_to`, `collect_from`, `transfer_to`, `defend`, `build`, `open_ip`, `stop`, `self_destruct`). Last queued action per bot per turn wins. | ✅ |
-| STR-05 | `what_to_do_next` has a **50 ms** wall-clock budget; exceeding it (or raising) forfeits that turn — it never crashes the match. The forfeit is recorded in the replay (`strategy_error` / `strategy_timeout` events) and narrated by the match window's Events ticker, not just printed to the console. | ✅ |
+| STR-05 | `what_to_do_next` has a **50 ms** wall-clock budget; exceeding it (or raising) forfeits that turn — it never crashes the match. The forfeit is recorded in the replay (`strategy_error` / `strategy_timeout` events) and narrated in the match window's play-by-play panel, not just printed to the console. | ✅ |
 | STR-06 | Strategies load from `strategies/`; any `.py` file there is a candidate. Load errors mark the entry DQ in tournaments rather than crashing. | ✅ |
 | STR-07 | The shipped example strategies form a learning path: a minimal scorer, a full economic loop, one focused demo per remaining mechanic (explorer, container relay, defense, combat, injection points), and one all-mechanics strategy. **Every shipped strategy scores points in normal play** (only losing its needle to combat can zero it). | ✅ |
 
@@ -137,7 +137,7 @@ implemented and verified by example strategies that exercise them.
 |---|---|---|
 | NFR-01 | Headless 1500-turn match ≤5 s on typical hardware. | ✅ |
 | NFR-02 | Bot stats, maps, and (future) hazards are data files — no engine edits to tune them. | ✅ |
-| NFR-03 | Runs anywhere Python 3.10+ and pygame run (Linux/Windows/macOS); `run.sh` bootstraps a venv. | ✅ |
+| NFR-03 | Runs anywhere Python 3.10+ and pygame-ce run (Linux/Windows/macOS); `run.sh` bootstraps a venv. | ✅ |
 | NFR-04 | A strategy error can never crash a match or tournament; it costs that player the turn (or a DQ) and is logged. | ✅ |
 | NFR-05 | Same map + strategies + seed ⇒ identical match, including random spawn fallback and damage rolls. | ✅ |
 | NFR-06 | A participant with basic Python can go from `cp example_strategy.py` to watching their own match in under 30 minutes using only the guide. | ✅ |
@@ -180,7 +180,7 @@ What holds the fun back, in priority order:
 | UX-01 | **Replay browser**: the match window's "Replays..." button lists **every** saved replay (tournament and headless runs included), newest first with age labels, scrollable, with a per-row [x] to delete old replays. A replay whose map file has since been deleted shows an explicit banner instead of silently rendering on blank terrain. | ✅ |
 | UX-02 | **Zone owner selector** in the map editor sidebar (P1/P2 toggle); the status bar names the owner new zones will get. | ✅ |
 | UX-03 | **Event VFX + an animated menu**: effects per VIS-08; the main menu has drifting blood cells, two swarms circling the title, one primary Play button (Enter) and Watch last match / Map editor / Tournament / Guide / Quit. | ✅ |
-| UX-04 | **Seed control**: Restart rolls a fresh random seed by default; the seed in use is displayed, and a lock toggle reruns the exact same match. The main menu's first match is random-seeded too. Replays store their seed, so any opened replay (tournament/headless included) can be rerun exactly. | ✅ |
+| UX-04 | **Seed control**: Rematch rolls a fresh random seed by default; the seed in use is displayed, and a lock toggle reruns the exact same match. The main menu's first match is random-seeded too. Replays store their seed, so any opened replay (tournament/headless included) can be rerun exactly. | ✅ |
 
 ## 8. Milestones
 

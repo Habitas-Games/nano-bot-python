@@ -18,10 +18,11 @@
   .bot-card .stat strong { color:var(--text); }
   .sprite-wrap { background:var(--surface2,#1a1e2e); border-radius:8px; padding:10px; margin-bottom:10px;
     display:flex; align-items:center; justify-content:center; }
-  .sprite-wrap img { image-rendering:pixelated; width:48px; height:48px; }
+  .sprite-wrap img { width:64px; height:64px; border-radius:6px; }
   .roster { width:100%; border-radius:8px; border:1px solid var(--border); }
   figure { margin:20px 0; } figcaption { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
-  .marker-thumb { vertical-align:middle; margin-right:6px; }
+  .marker-thumb, .tile-thumb { vertical-align:middle; margin-right:8px; width:40px; height:40px; border-radius:6px; }
+  .shot { width:100%; border-radius:8px; border:1px solid var(--border); }
 </style>
 </head>
 <body>
@@ -130,7 +131,7 @@
   <span class="step">3</span>
   <p>
     <strong>Iterate.</strong> The match opens fitted to the window and already
-    playing. Scrub with the turn slider, or use the keyboard:
+    playing. Drag along the timeline at the bottom, or use the keyboard:
     <em>Space</em> play/pause, <em>←/→</em> step (hold to keep stepping),
     <em>Home/End</em> jump to either end, <em>F</em> re-fit the whole map,
     <em>C</em> follow the selected bot.
@@ -138,15 +139,24 @@
     available for skimming a full match); pan with <em>left-drag</em> or
     middle-drag, and <em>click</em> a bot (without dragging) to inspect it.
     If your strategy <strong>crashes or blows the 50 ms budget</strong>, the
-    <em>Events</em> panel says so, with the exception type — and every Events
-    row is clickable to jump straight to that turn.
-    Every Restart rolls a new random seed — <em>lock the seed</em> (the "Seed"
+    <em>play-by-play</em> panel on the right says so, with the exception type — and
+    every play-by-play row is clickable to jump straight to that turn.
+    Every Rematch rolls a new random seed — <em>lock the seed</em> (the "Seed"
     button) to rerun the exact same match while debugging. Replays remember
     their seed, so <em>Replays…</em> (all saved matches, scrollable, with a
     per-row [x] to clean up) can reopen any saved match, tournament games
     included, and rerun it exactly.
   </p>
 </div>
+
+<figure>
+  <img src="../assets/screens/setup.jpg" alt="The New match card: pick a map and two strategies" class="shot">
+  <figcaption>The <strong>New match</strong> card — click a card to choose the map or a strategy, then Start match</figcaption>
+</figure>
+<figure>
+  <img src="../assets/screens/match.jpg" alt="A match in progress: scoreboard, arena, play-by-play and bot inspector" class="shot">
+  <figcaption>A match in progress: scoreboard and tug-of-war bar on top, the play-by-play and the selected bot on the right, the timeline below</figcaption>
+</figure>
 
 <div class="callout">
   <div class="callout-title">File format</div>
@@ -219,35 +229,36 @@
 <table>
   <thead><tr><th>Density</th><th>Turns to cross</th><th>Appearance</th></tr></thead>
   <tbody>
-    <tr><td><img src="../assets/tiles/tile_low.png" alt="Low tile" class="tile-thumb"> <strong>Low</strong></td><td class="center">2</td><td>Pink living tissue — most of the map</td></tr>
-    <tr><td><img src="../assets/tiles/tile_medium.png" alt="Medium tile" class="tile-thumb"> <strong>Medium</strong></td><td class="center">3</td><td>Purple denser tissue</td></tr>
-    <tr><td><img src="../assets/tiles/tile_high.png" alt="High tile" class="tile-thumb"> <strong>High</strong></td><td class="center">4</td><td>Deep purple, fibrous</td></tr>
-    <tr><td><img src="../assets/tiles/tile_bone.png" alt="Bone tile" class="tile-thumb"> <strong>Bone</strong></td><td class="center">∞</td><td>Dark, impassable</td></tr>
+    <tr><td><img src="../assets/tiles/tile_low.png" alt="Low tile" class="tile-thumb"> <strong>Low</strong></td><td class="center">2</td><td>Red living tissue — most of the map</td></tr>
+    <tr><td><img src="../assets/tiles/tile_medium.png" alt="Medium tile" class="tile-thumb"> <strong>Medium</strong></td><td class="center">3</td><td>Purple, denser tissue</td></tr>
+    <tr><td><img src="../assets/tiles/tile_high.png" alt="High tile" class="tile-thumb"> <strong>High</strong></td><td class="center">4</td><td>Dark violet, streaked with fibres</td></tr>
+    <tr><td><img src="../assets/tiles/tile_bone.png" alt="Bone tile" class="tile-thumb"> <strong>Bone</strong></td><td class="center">∞</td><td>Pale cream, impassable</td></tr>
   </tbody>
 </table>
 
 <h2>Bloodstreams</h2>
 <p>
-  Some cells carry a directional current. Moving <em>with</em> the stream costs
+  <img src="../assets/tiles/tile_stream.png" alt="Bloodstream" class="marker-thumb"> Red blood
+  cells drifting along a channel show a stream and its direction. Some cells carry a directional current. Moving <em>with</em> the stream costs
   <strong>−2 turns</strong>; moving <em>against</em> it costs <strong>+2 turns</strong>.
   The minimum cost is always 1.
 </p>
 
 <h2>Habitas Points</h2>
 <p>
-  <img src="../assets/markers/habitas_neutral.png" alt="Habitas Point" class="marker-thumb"> Gold diamond markers on the map. Placing a <strong>NanoNeedle</strong> on one of these
+  <img src="../assets/markers/habitas_neutral.png" alt="Habitas Point" class="marker-thumb"> Slowly turning gold diamonds on the map; once claimed, a point takes its owner's colour (cyan or amber) and pulses. Placing a <strong>NanoNeedle</strong> on one of these
   cells claims it for your team and generates score every turn (see §6).
 </p>
 
 <h2>AZN Nodes</h2>
 <p>
-  <img src="../assets/markers/azn_node.png" alt="AZN Node" class="marker-thumb"> Green orbs scattered across the map. Each holds a fixed quantity of AZN. Cells deplete
+  <img src="../assets/markers/azn_node.png" alt="AZN Node" class="marker-thumb"> Glowing green orbs scattered across the map (an empty node fades to a dim ring). Each holds a fixed quantity of AZN. Cells deplete
   permanently — coordinate with your collectors before the enemy drains them first.
 </p>
 
 <h2>Injection zones</h2>
 <p>
-  <img src="../assets/markers/injection_zone.png" alt="Injection zone" class="marker-thumb" style="image-rendering:pixelated;width:32px;height:32px"> Each player has a rectangular zone in a corner of the map. Your NanoAI spawns there
+  <img src="../assets/markers/injection_zone.png" alt="Injection zone" class="marker-thumb"> Each player has a rectangular zone in a corner of the map, shown as a faint tinted square. Your NanoAI spawns there
   (on a random passable cell of the zone if your chosen cell turns out to be Bone),
   and transferring AZN to your bank requires being inside one of your injection zones.
 </p>
@@ -286,8 +297,8 @@
 </p>
 
 <figure>
-  <img src="../assets/Tier 1 — Bot Sprites.png" alt="All 8 bot sprites" class="roster">
-  <figcaption>All eight bot types — pixel art sprites at game scale (×4)</figcaption>
+  <img src="../assets/roster.png" alt="All eight bot types, in cyan and amber" class="roster">
+  <figcaption>All eight bot types as they appear in a match, in each team's colour</figcaption>
 </figure>
 <div class="bot-grid">
 
@@ -902,7 +913,7 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
 
 <h2>Fog, scouting &amp; white cells</h2>
 <ul>
-  <li>Fighters need spotters: pair every attacking collector with an Explorer, or it will wander blind. Watch the <em>Events</em> panel in the match window to see what your bots actually encountered.</li>
+  <li>Fighters need spotters: pair every attacking collector with an Explorer, or it will wander blind. Watch the <em>play-by-play</em> panel in the match window to see what your bots actually encountered.</li>
   <li>White cells attack whoever is closest — including your opponent. A patrol lane between the enemy and your needle is free defense; a patrol across your own supply route is a tax. Route collectors around them, or shoot them down once (they don't respawn).</li>
   <li>An IP creator's forward injection point doubles as a forward <em>vision</em> anchor only while bots stand there — vision comes from bots, not zones.</li>
 </ul>
@@ -912,15 +923,14 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
   <li>Your <code>what_to_do_next()</code> must return within <strong>50 ms</strong>. Avoid expensive loops over the full map every turn — cache what you can across turns using instance attributes on your strategy object.</li>
   <li>Pathfinding is done by the engine (A*) — calling <code>move_to()</code> is not something you should run on every bot every turn if you can avoid it, especially on a large map.</li>
   <li>An exception raised inside either of your methods forfeits that turn (or falls back to the default spawn point for <code>choose_injection_point</code>) rather than crashing the match — but it's still a wasted turn, so wrap risky logic in your own <code>try/except</code> if you want to recover within the same turn.</li>
-  <li>Both failure kinds are <strong>visible in the match window</strong>: the Events panel shows "strategy crashed: &lt;exception&gt;" or "strategy over 50 ms budget" the turn it happens (click the row to jump there). If your bots ever freeze mysteriously, check Events first.</li>
+  <li>Both failure kinds are <strong>visible in the match window</strong>: the play-by-play panel shows "strategy crashed: &lt;exception&gt;" or "strategy over 50 ms budget" the turn it happens (click the row to jump there). If your bots ever freeze mysteriously, check the play-by-play first.</li>
 </ul>
 
 <div class="callout info">
   <div class="callout-title">Debugging tip</div>
   Every match — whether run from the match window, <code>run_headless.py</code>, or a
   tournament — saves a replay JSON under <code>replays/</code>. The fastest debug loop
-  is the match window itself: pick your strategy, Restart, scrub with the jump-to-turn
-  slider, and click any bot to read its live stats in the inspector. Headless runs are
+  is the match window itself: pick your strategy, Rematch, drag along the timeline, and click any bot to read its live stats in the inspector. Headless runs are
   ideal for batch testing (<code>--seed</code> makes them exactly reproducible).
 </div>
 

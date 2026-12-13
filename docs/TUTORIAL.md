@@ -275,6 +275,6 @@ the tournament; read it once you've got Stage 3 working.
 - `participant_guide.html` — mechanics in depth (fog, hazards,
   line-of-sight, scoring, map making).
 - `strategies/` — one focused demo per mechanic; see the guide's list.
-- Debugging: if your bots freeze, check the match window's **Events**
+- Debugging: if your bots freeze, check the match window's **play-by-play**
   panel — crashes and 50 ms overruns are reported there with the
   exception.

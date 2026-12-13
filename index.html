@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="nano-bot — write the Python code that steers a swarm of nanobots through living tissue, then watch two swarms race for the same receptor sites.">
+<meta property="og:title" content="nano-bot — Nanobot Strategy Competition Platform">
+<meta property="og:description" content="Write the mind of a nanobot swarm in one Python file, then watch it race another team's swarm through a living body.">
+<meta property="og:image" content="https://habitas-games.github.io/nano-bot-python/assets/screens/match.jpg">
 <title>nano-bot — Nanobot Strategy Competition Platform</title>
 <link rel="stylesheet" href="assets/site.css">
 <style>
@@ -78,9 +82,13 @@
     display: flex; align-items: center; justify-content: center;
   }
   .bot-card .sprite-bg img {
-    image-rendering: pixelated; image-rendering: crisp-edges;
-    width: 48px; height: 48px;
+    width: 72px; height: 72px; border-radius: 8px;
   }
+  .showcase { margin-top: 40px; }
+  .showcase img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
+  .showcase-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .showcase figcaption { color: var(--muted); font-size: 12px; text-align: center; margin-top: 8px; }
+  @media (max-width: 700px) { .showcase-row { grid-template-columns: 1fr; } }
   .bot-card h4 { font-size: 13px; color: var(--accent); margin-bottom: 4px; }
   .bot-card .cost { font-size: 12px; color: var(--muted); }
   .bot-card .role { font-size: 12px; color: var(--text); margin-top: 4px; }
@@ -316,7 +324,16 @@
 <section id="features">
   <div class="section-label">Platform features</div>
   <h2>Everything you need to compete</h2>
-  <p style="color:var(--muted)">Built in Python + pygame — one script sets up a virtualenv and launches the app.</p>
+  <p style="color:var(--muted)">Built in Python + pygame-ce — one script sets up a virtualenv and launches the app.</p>
+
+  <figure class="showcase">
+    <img src="assets/screens/match.jpg" alt="A match in progress: cyan and amber swarms in living tissue, scoreboard on top, play-by-play on the right">
+    <figcaption>A match in progress — the score race on top, the play-by-play and the selected bot on the right, the timeline with every kill and lead change below</figcaption>
+  </figure>
+  <div class="showcase-row showcase">
+    <figure style="margin:0"><img src="assets/screens/setup.jpg" alt="The New match card"><figcaption>Pick a body map and two strategies, then Start match</figcaption></figure>
+    <figure style="margin:0"><img src="assets/screens/result.jpg" alt="The result card"><figcaption>Every match ends with a result card — Rematch, Watch again or New match</figcaption></figure>
+  </div>
 
   <div class="feature-grid">
     <div class="feature-card">
@@ -336,8 +353,8 @@
     </div>
     <div class="feature-card">
       <div class="icon">▶️</div>
-      <h3>Full replay viewer</h3>
-      <p>Scrub 1 500 turns with a jump-to-turn slider, watch attack tracers and event effects, follow the match story in the events feed, and rerun any seed exactly.</p>
+      <h3>A match you want to watch</h3>
+      <p>Glowing swarms in living tissue, shots and explosions, a live score race, a clickable play-by-play and a timeline marked with every kill and lead change. Play at ¼× to 16×, follow any bot, and rerun any seed exactly.</p>
     </div>
     <div class="feature-card">
       <div class="icon">⚡</div>
@@ -421,9 +438,9 @@
 <!-- ── PYTHON ────────────────────────────────────────────────────────────── -->
 <section id="python">
   <div class="section-label">Technology</div>
-  <h2>Built with Python + pygame</h2>
+  <h2>Built with Python + pygame-ce</h2>
   <p style="color:var(--muted); max-width:620px">
-    nano-bot runs on <strong>Python 3.10+</strong> with <strong>pygame</strong> for the
+    nano-bot runs on <strong>Python 3.10+</strong> with <strong>pygame-ce</strong> (the community edition of pygame) for the
     map editor and replay viewer. The simulation engine itself has no pygame dependency at all —
     it runs identically headless, in the GUI, or inside a unit test. Your strategy is also plain
     Python, so there's no second language or engine to learn.
@@ -478,7 +495,8 @@
       <div class="step-num">1</div>
       <div class="step-body">
         <h3>Clone the repository and run it</h3>
-        <p><code>run.sh</code> creates a virtualenv and installs dependencies the first time you run it.</p>
+        <p><code>run.sh</code> creates a virtualenv and installs dependencies the first time you run it.
+          On Linux, <code>./install-desktop.sh</code> also adds nano-bot to your app menu.</p>
         <pre>git clone https://github.com/Habitas-Games/nano-bot-python.git
 cd nano-bot-python
 ./run.sh</pre>
@@ -507,10 +525,10 @@ class MyStrategy(NanoStrategy):
       <div class="step-num">3</div>
       <div class="step-body">
         <h3>Run a match and watch the replay</h3>
-        <p>Hit <strong>Run Match</strong> in the main menu. The match window opens with a first
-          match already simulated — pick your map and both strategies right there and press
-          <strong>Restart</strong> to re-simulate in place. Each full 1 500-turn match computes
-          in seconds.</p>
+        <p>Press <strong>Play</strong> in the main menu. On the <strong>New match</strong> card,
+          pick a body map and your strategy for the cyan or amber swarm, then press
+          <strong>Start match</strong>. A full 1 500-turn match computes in seconds and starts
+          playing straight away; when it ends, <strong>Rematch</strong> (R) runs it again with a new seed.</p>
       </div>
     </div>
   </div>

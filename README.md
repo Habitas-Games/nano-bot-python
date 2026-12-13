@@ -2,8 +2,12 @@
 
 A turn-based AI programming competition set inside a simulated human body.
 
+![A match in progress](assets/screens/match.jpg)
+
+Website: https://habitas-games.github.io/nano-bot-python/
+
 This repository is named `nano-bot-python` because it is the
-**Python + pygame port** of the [nano-bot](../nano-bot) Godot project, for
+**Python + pygame-ce port** of the [nano-bot](../nano-bot) Godot project, for
 the same reasons documented in that project's
 `docs/versioning/v0.0.3/analysis.md`: Godot/GDScript introduced friction
 (class-name resolution, duplicate-function parse errors going undetected,

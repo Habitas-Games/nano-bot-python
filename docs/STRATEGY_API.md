@@ -106,7 +106,7 @@ what_to_do_next(self, map_info, my_bots) -> None      # once per turn (1500 turn
   idiomatic (`move_to` caches its path).
 - Your `what_to_do_next` has a **50 ms** budget per turn; overrunning
   or raising forfeits that turn (it won't crash the match, but you lose
-  the turn — visible in the match window's Events panel).
+  the turn — visible in the match window's play-by-play panel).
 
 ## BotProxy — your bots (read state, issue commands)
 

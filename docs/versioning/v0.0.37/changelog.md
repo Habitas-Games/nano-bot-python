@@ -62,6 +62,20 @@ working. This release changes only how the game looks and plays.
   install failed. `run.sh` rebuilds the virtualenv by itself if it stops
   working after a system Python upgrade.
 
+## Docs and website pictures
+
+- The landing page, participant guide, beginner lessons, tutorial and API
+  reference now describe the new match screen (New match card, Rematch,
+  timeline, play-by-play panel) instead of the old Run Match / Restart /
+  Events wording.
+- Every picture of the game is now rendered from the game's own drawing
+  code: the eight bot glyphs, terrain swatches (including a bloodstream),
+  AZN node, Habitas Point and injection zone, a two-team roster
+  (`assets/roster.png`, replacing the old pixel-art sprite sheet), and
+  three screenshots in `assets/screens/` (match, New match card, result
+  card). The landing page shows them in a new showcase under Features and
+  gets description / Open Graph tags; the README shows the match.
+
 ## Verification
 
 ```
