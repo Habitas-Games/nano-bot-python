@@ -8,6 +8,7 @@ the schedule builder and that failure-isolation fix specifically —
 real end-to-end match runs are covered by the headless-CLI checks
 elsewhere, not duplicated here."""
 
+import os
 import unittest.mock as mock
 
 from nanobot.core.simulation_core import SimulationCore
@@ -90,8 +91,9 @@ class TestFailureIsolation:
                 raise RuntimeError("fails only on the first match")
             return real_run(self)
 
-        strategies_dir = "/home/mario/godot/nano-bot-python/strategies"
-        maps_dir = "/home/mario/godot/nano-bot-python/maps"
+        root = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
+        strategies_dir = os.path.join(root, "strategies")
+        maps_dir = os.path.join(root, "maps")
         with mock.patch.object(SimulationCore, "run", flaky_run):
             runner.start(
                 [f"{strategies_dir}/example_strategy.py", f"{strategies_dir}/example_strategy_v2.py"],

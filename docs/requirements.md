@@ -113,14 +113,14 @@ implemented and verified by example strategies that exercise them.
 
 | ID | Requirement | Status |
 |---|---|---|
-| VIS-01 | The match window renders a replay as an animated 2D top-down scene using the real tile/marker/bot art (same assets as the map editor). | ✅ |
-| VIS-02 | Terrain uses tissue textures; bloodstream cells show the stream texture plus a directional arrow overlay. | ✅ |
-| VIS-03 | Bots show their type sprite inside a team-colored ring; the default zoom keeps sprites recognizable. | ✅ |
-| VIS-04 | Controls: play/pause (Space), step ±1 (←/→, hold to repeat), Home/End, speed 0.25×–16×, and a **jump-to-turn slider**. Wheel zoom is anchored at the cursor; pan via left-drag (click-without-drag selects a bot) or middle-drag, clamped so the map can't be lost; F (or loading any replay) fits the whole map in view; **C follows the selected bot** (manual pan releases). Events-ticker rows are clickable to jump to that turn. A hint line in the top bar lists the shortcuts. | ✅ |
-| VIS-05 | HUD: map name, turn counter, per-player score + bots alive (labels are 1-indexed: "Player 1"/"Player 2"), winner line, map legend, and an always-visible bot inspector. The inspector shows a one-sentence plain-language description of the selected bot's type (single-sourced from `data/bot_types.json`) above its stats. | ✅ |
-| VIS-06 | Habitas Points render neutral (gold) or tinted with the owning team's color; stored AZN is labeled. | ✅ |
-| VIS-07 | **Match setup lives in the match window**: Map / Player 1 / Player 2 pickers plus a Run Match/Restart button that simulates in place on a background thread. Nothing auto-runs and nothing is auto-picked — the window opens empty with the last session's selections restored (persisted in `.nanobot_prefs.json`); unset slots stay visibly unset. Pickers are real file browsers (navigate anywhere, not just the project folders) that remember the last folder per type (maps vs strategies). The main menu is a plain launcher. | ✅ |
-| VIS-08 | Event effects render where they happen: attack tracers + impact flashes, build sparkles, collect glints, destruction bursts, white-cell pulses — plus an **Events ticker** in the HUD narrating notable moments (builds, kills, expiries) up to the current turn. | ✅ |
+| VIS-01 | The match window renders a replay as an animated top-down scene drawn procedurally in a "bioluminescent tissue" style (`nanobot/ui/playback/arena.py`): dark living tissue, ivory bone, flowing bloodstream; the map editor uses the same terrain. | ✅ |
+| VIS-02 | Terrain densities blend softly into each other with per-density texture (loose cells / packed cells / fibres); bone is rounded with a drop shadow; bloodstream cells show drifting red blood cells moving in the stream direction plus faint chevrons that read even when paused. | ✅ |
+| VIS-03 | Bots are team-coloured glowing glyphs with one distinct shape per type (hexagon commander, arrow explorer, clawed collector, capsule container, spike needle, ring+cross IP creator, octagon blocker, crossed wall). Carriers show a cargo arc, hurt bots a health bar, mobile bots a short trail. Bots glide between cells instead of jumping. | ✅ |
+| VIS-04 | Controls: play/pause (Space), step ±1 (←/→), Home/End, speed chips ¼×–16× (also ↑/↓, +/−), a timeline you can click or drag that marks lead changes, kills, builds and strategy crashes, wheel zoom anchored at the cursor, drag to pan, F fits, C follows the selected bot, Tab hides the side panel. | ✅ |
+| VIS-05 | HUD: a scoreboard (both strategies, scores, a tug-of-war bar, turn) and a side panel with each swarm's live bot counts by type, a score-race graph, a clickable play-by-play feed and a bot inspector (type, owner, description, HP and AZN bars). | ✅ |
+| VIS-06 | Habitas Points are rotating beacons: gold when neutral, the owner's colour with broadcast pulses when claimed; points earned float up over the beacon as "+N". | ✅ |
+| VIS-07 | **Match setup lives in the match window** as a "New match" card: map (with a thumbnail), Cyan strategy and Amber strategy cards that open real file browsers, Swap, a seed lock and Start match (Enter), simulating on a background thread. Last choices are restored from `.nanobot_prefs.json`; on a first run a shipped matchup is pre-filled. A result card at the end offers Rematch (R), Watch again and New match (N). | ✅ |
+| VIS-08 | Event effects play when a turn is reached: shot tracers, impact sparks, build rings, energy motes flying from node to bot and bot to bot, explosions with a small screen shake, white-cell bursts. Minor effects are skipped at 8× and above. | ✅ |
 
 ### 4.7 Tournament Mode
 
@@ -179,7 +179,7 @@ What holds the fun back, in priority order:
 | GAME-05 | **Maps with real character**: Bone Maze — a 50×50 marrow labyrinth with stream arteries, pocketed objectives, and two white-cell patrols; joined in v0.0.16 by Heart Chambers (see MAP-07). Every objective on every shipped map verified reachable from both spawns with the real pathfinder before shipping. | ✅ |
 | UX-01 | **Replay browser**: the match window's "Replays..." button lists **every** saved replay (tournament and headless runs included), newest first with age labels, scrollable, with a per-row [x] to delete old replays. A replay whose map file has since been deleted shows an explicit banner instead of silently rendering on blank terrain. | ✅ |
 | UX-02 | **Zone owner selector** in the map editor sidebar (P1/P2 toggle); the status bar names the owner new zones will get. | ✅ |
-| UX-03 | **Event VFX + menu art**: effect animations wired per VIS-08; the main menu uses the background art (title baked in) with buttons in the lower third. | ✅ |
+| UX-03 | **Event VFX + an animated menu**: effects per VIS-08; the main menu has drifting blood cells, two swarms circling the title, one primary Play button (Enter) and Watch last match / Map editor / Tournament / Guide / Quit. | ✅ |
 | UX-04 | **Seed control**: Restart rolls a fresh random seed by default; the seed in use is displayed, and a lock toggle reruns the exact same match. The main menu's first match is random-seeded too. Replays store their seed, so any opened replay (tournament/headless included) can be rerun exactly. | ✅ |
 
 ## 8. Milestones

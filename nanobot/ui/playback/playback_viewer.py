@@ -1,13 +1,19 @@
-"""Replay viewer: loads a MatchLog and renders it as an animated 2D scene
-with playback controls. Mirrors the Godot project's planned VIS-01..08
-requirements (docs/requirements.md §4.6) — color-coded density, animated
-stream arrows, per-team bot coloring with type icons, play/pause/step/
-speed controls, a HUD with turn/score/AZN/bots-alive, and click-to-inspect
-on any bot. Also doubles as the "Run Match" workspace: row 2 of the top
-bar lets you change the map/strategies and re-simulate without leaving
-this screen, on the same background-thread pattern main_menu.py uses for
-the same reason (a strategy-heavy match can take real wall-clock time;
-blocking the event loop would freeze the window with no redraw)."""
+"""The match screen: set up a match, watch it, and see who won.
+
+Layout
+  top     scoreboard: both strategies, live scores and a tug-of-war bar
+  centre  the arena (arena.py): the body, the swarms, the action
+  right   side panel (Tab hides it): army sizes, score race graph,
+          play-by-play and the bot inspector
+  bottom  transport: play / step / speed, a timeline with the match's
+          key moments marked on it, and New match / Replays
+
+Overlays: "New match" (pick a map and two strategies), "Simulating…",
+and the end-of-match result card.
+
+Only presentation lives here; matches run in SimulationCore on a
+background thread (a strategy-heavy match takes real time and must not
+freeze the window), and replays are the same MatchLog JSON as always."""
 
 from __future__ import annotations
 
@@ -22,178 +28,134 @@ import pygame
 
 from nanobot.core import bot_type_registry as BotTypeRegistry
 from nanobot.core import user_prefs
-from nanobot.core.map_data import Density, MapData, StreamDir
+from nanobot.core.map_data import MapData
 from nanobot.core.map_loader import load_from_file
 from nanobot.core.match_log import MatchLog
 from nanobot.core.simulation_core import SimulationCore
 from nanobot.ui import icons
-from nanobot.ui.widgets import (Button, FileBrowserModal, FilePickerModal, Slider,
-                                draw_hover_tooltips, draw_text, get_font)
+from nanobot.ui import theme as T
+from nanobot.ui.playback.arena import Arena, bake_terrain
+from nanobot.ui.widgets import Button, FileBrowserModal, FilePickerModal, draw_hover_tooltips
 
 CELL_SIZE = 14
-SIDEBAR_WIDTH = 260
-# Row 1: playback controls (play/step/speed) + Back to Menu, unchanged.
-# Row 2: map/strategy pickers + Restart — lets you change what's being
-# watched and re-run without bouncing back to the main menu, which is
-# the only place this used to be possible.
-TOP_ROW_HEIGHT = 50
-SETUP_ROW_HEIGHT = 40
-CONTROL_BAR_HEIGHT = TOP_ROW_HEIGHT + SETUP_ROW_HEIGHT
-# normpath: these paths end up in user_prefs, picker lists, and equality
-# checks — "a/b/../c" and "a/c" must not count as different files.
-ASSETS_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets"))
-STRATEGIES_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "strategies"))
-MAPS_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "maps"))
-REPLAYS_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "replays"))
+TOP_H = 64
+BOTTOM_H = 64
+PANEL_W = 290
+_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+STRATEGIES_DIR = os.path.join(_ROOT, "strategies")
+MAPS_DIR = os.path.join(_ROOT, "maps")
+REPLAYS_DIR = os.path.join(_ROOT, "replays")
 
-# Fallback flat colors, used only if a texture file is missing — the real
-# rendering uses the same tile/marker textures as the map editor and the
-# Godot original's map_renderer.gd, not these.
-DENSITY_COLOR = {
-    Density.LOW: (200, 70, 70),
-    Density.MEDIUM: (70, 90, 200),
-    Density.HIGH: (70, 160, 80),
-    Density.BONE: (15, 15, 15),
-}
-# Same translucent warm-dark grid as the map editor's canvas (see
-# map_canvas_renderer.GRID_COLOR) instead of flat opaque black, for visual
-# consistency between editing and watching the same tissue.
-GRID_COLOR = (25, 12, 12, 70)
-PLAYER_COLORS = [(64, 140, 255), (255, 77, 64), (60, 220, 110), (255, 215, 40)]
-# Up to 16x: a full 1500-turn match at the old 4x cap took ~47s to watch;
-# 16x brings "skim the whole match" down to ~12s.
 SPEEDS = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0]
+TURNS_PER_SECOND = 8.0
 MIN_ZOOM, MAX_ZOOM = 0.5, 6.0
-KEY_HINT = "Space play | Left/Right step | Home/End ends | wheel zoom | drag pan | F fit | C follow bot"
-# How far the owned-habitas tint is lerped from the player's base color
-# toward white — matches map_renderer.gd's OWNED_BLEND exactly (0.30: mostly
-# the player's own color, lightly whitened so the art's shading still reads).
-OWNED_BLEND = 0.30
+MOBILE = {"NanoAI", "NanoExplorer", "NanoCollector", "NanoContainer", "NanoIPCreator", "NanoBlocker"}
+TYPE_ORDER = ["NanoAI", "NanoCollector", "NanoContainer", "NanoNeedle", "NanoExplorer",
+              "NanoBlocker", "NanoWall", "NanoIPCreator"]
+TYPE_SHORT = {"NanoAI": "Commander", "NanoCollector": "Collector", "NanoContainer": "Container",
+              "NanoNeedle": "Needle", "NanoExplorer": "Explorer", "NanoBlocker": "Blocker",
+              "NanoWall": "Wall", "NanoIPCreator": "IP creator"}
+
+# Shown on a first run, before the player has ever picked anything: a
+# real, lively matchup instead of an empty form.
+FIRST_RUN = ("marrow_junction.json", "example_adaptive.py", "example_combat.py")
 
 
-def _load(rel_path: str) -> "pygame.Surface | None":
-    path = os.path.join(ASSETS_DIR, rel_path)
-    if not os.path.exists(path):
-        return None
-    return pygame.image.load(path).convert_alpha()
+def _stem(path: str | None) -> str:
+    return os.path.basename(path).rsplit(".", 1)[0] if path else ""
 
 
-def _load_bot_sprite(bot_type: str) -> "pygame.Surface | None":
-    return _load(os.path.join("bots", f"bot_{bot_type.lower()}.png"))
-
-
-def _load_fx(prefix: str) -> list["pygame.Surface"]:
-    """Load fx frame sequences (assets/fx/fx_<prefix>_NN.png)."""
-    frames = []
-    for i in range(12):
-        surf = _load(os.path.join("fx", f"fx_{prefix}_{i:02d}.png"))
-        if surf is None:
-            break
-        frames.append(surf)
-    return frames
+def _pretty(path: str | None) -> str:
+    s = _stem(path)
+    return s.replace("_", " ") if s else "—"
 
 
 class PlaybackViewer:
-    def __init__(self, screen_size: tuple[int, int], replay_path: str | None = None):
-        """`replay_path=None` opens the match workspace empty: nothing is
-        auto-simulated and nothing is auto-picked — the user chooses a map
-        and strategies (restored from their last session when available)
-        and presses Run Match."""
+    def __init__(self, screen_size: tuple[int, int], replay_path: str | None = None,
+                 autostart: bool = False):
         self.screen_size = screen_size
+        self.on_back_to_menu = None
 
-        self.bot_sprites: dict[str, "pygame.Surface | None"] = {}
+        self.arena = Arena()
+        self.picker = FilePickerModal()
+        self.browser = FileBrowserModal()
 
-        # Same tile/marker textures the map editor uses (map_canvas_renderer.py)
-        # and the Godot original's map_renderer.gd used — this viewer used to
-        # draw flat DENSITY_COLOR rects and procedural circles instead of any
-        # of the real art, even though it was sitting right here in assets/.
-        self.terrain_textures = {
-            Density.LOW: _load("tiles/tile_low.png"),
-            Density.MEDIUM: _load("tiles/tile_medium.png"),
-            Density.HIGH: _load("tiles/tile_high.png"),
-            Density.BONE: _load("tiles/tile_bone.png"),
-        }
-        self.stream_h_texture = _load("tiles/tile_stream_h.png")
-        self.stream_v_texture = _load("tiles/tile_stream_v.png")
-        self.habitas_neutral_texture = _load("markers/habitas_neutral.png")
-        self.habitas_owned_texture = _load("markers/habitas_owned.png")
-        self.azn_texture = _load("markers/azn_node.png")
-        self._scaled_cache: dict[tuple, "pygame.Surface"] = {}
-        self._owned_tint_cache: dict[tuple, "pygame.Surface"] = {}
-
-        # Event VFX (VIS-08): short animated effects drawn over the cell an
-        # event happened in, so a spectator can see *why* the state changed.
-        # They loop while the frame is current — informative even paused.
-        self.fx = {
-            "attack": _load_fx("attack"),
-            "destruct": _load_fx("destruct"),
-            "collect": _load_fx("azn_collect"),
-            "built": _load_fx("bot_built"),
-        }
-        self._fx_clock = 0.0
-
-        # Seed control (UX-04): Restart rolls a fresh random seed unless
-        # locked, and the seed in use is always shown — an exact rerun is
-        # one lock-click away instead of impossible.
         self.match_seed: int | None = None
         self.seed_locked = False
-
         self.playing = False
-        self.speed_index = 2  # 1.0x
+        self.speed_index = 2
         self._accum = 0.0
-
-        # Placeholder until _load_replay() fits the whole map into the
-        # canvas (_fit_view); wheel zoom then goes up to MAX_ZOOM, where a
-        # bot sprite is comfortably readable.
         self.zoom = 1.5
         self.scroll_x = 0
         self.scroll_y = 0
         self.selected_bot_id: int | None = None
-        self._left_down_pos: tuple[int, int] | None = None
+        self.follow_selected = False
+        self.panel_open = True
+        self._left_down_pos = None
         self._left_dragged = False
+        self._scrubbing = False
+        self._feed_rects: list = []
+        self.toast = ""
+        self._toast_t = 0.0
 
-        self.on_back_to_menu = None  # callback()
-
-        self.picker = FilePickerModal()
         self.running_match = False
         self._match_thread: threading.Thread | None = None
         self._match_result: dict | None = None
         self._match_started_at = 0.0
-        self.match_message = ""
 
-        self.canvas_rect = pygame.Rect(0, CONTROL_BAR_HEIGHT, 0, 0)
-        self._recompute_canvas_rect()
-
-        self.browser = FileBrowserModal()
+        # Overlays: "setup" | "result" | None. Exposed as .modal so the
+        # app's Escape handling closes an overlay before leaving the screen.
+        self.overlay: str | None = None
+        self._result_dismissed = False
 
         self.log: MatchLog | None = None
         self.map: MapData | None = None
         self.missing_map_name: str | None = None
-        self.follow_selected = False
         self.current_frame = 0
-        if replay_path is not None:
-            self._load_replay(replay_path)
-        else:
-            self._index_replay()
+        self._frame_index_cache: dict[int, dict[int, dict]] = {}
+        self._headings: dict[int, tuple[float, float]] = {}
+        self._fx_frame = -1
+        self._popup_acc = [0, 0]
+        self._popup_clock = 0.0
+        self._thumbs: dict = {}
 
-        # What the picker buttons show and what Run/Restart will use.
-        # Restored from the last session's choices (user_prefs) — never
-        # auto-filled with "first file in some folder": an unset slot
-        # stays visibly unset until the user picks.
-        self.selected_map: str | None = user_prefs.existing_file("last_map")
+        self.canvas_rect = pygame.Rect(0, TOP_H, 0, 0)
+        self._recompute_canvas_rect()
+
+        self.selected_map = user_prefs.existing_file("last_map")
         last = user_prefs.existing_files("last_strategies")
-        self.selected_p0: str | None = last[0] if len(last) > 0 else None
-        self.selected_p1: str | None = last[1] if len(last) > 1 else None
-        if self.log is not None:
-            self._init_selection_from_log()
+        self.selected_p0 = last[0] if len(last) > 0 else None
+        self.selected_p1 = last[1] if len(last) > 1 else None
+        self._fill_first_run_defaults()
 
         self._build_controls()
+        if replay_path is not None:
+            self._load_replay(replay_path)
+            self._init_selection_from_log()
+        else:
+            self._index_replay()
+            self.overlay = "setup"
+        if autostart and self.log is None:
+            self._restart_match()
+
+    @property
+    def modal(self):
+        if self.overlay == "setup" and self.log is None:
+            return None  # nothing behind it: Escape should leave the screen
+        return self.overlay
+
+    # ------------------------------------------------------------------ setup
+
+    def _fill_first_run_defaults(self) -> None:
+        m, a, b = FIRST_RUN
+        if self.selected_map is None and os.path.exists(os.path.join(MAPS_DIR, m)):
+            self.selected_map = os.path.join(MAPS_DIR, m)
+        if self.selected_p0 is None and os.path.exists(os.path.join(STRATEGIES_DIR, a)):
+            self.selected_p0 = os.path.join(STRATEGIES_DIR, a)
+        if self.selected_p1 is None and os.path.exists(os.path.join(STRATEGIES_DIR, b)):
+            self.selected_p1 = os.path.join(STRATEGIES_DIR, b)
 
     def _init_selection_from_log(self) -> None:
-        """Point the selectors at whatever produced the loaded replay, so
-        they describe what's on screen — but only where those files still
-        exist; missing ones keep the current (prefs-restored) selection
-        rather than being auto-filled from a folder listing."""
         strategies = list(self.log.player_strategies) if self.log else []
         if len(strategies) > 0 and os.path.exists(strategies[0]):
             self.selected_p0 = strategies[0]
@@ -205,245 +167,381 @@ class PlaybackViewer:
 
     def _load_replay(self, replay_path: str) -> None:
         self.log = MatchLog.load_from_file(replay_path)
+        if self.log is not None and not self.log.frames:
+            self.log = None  # valid JSON but not a match (or an empty one)
         self.map = None
-        self.missing_map_name: str | None = None
+        self.missing_map_name = None
         if self.log is not None:
             map_path = self._resolve_map_path(self.log.map_name)
             self.map = load_from_file(map_path) if map_path else None
             if self.map is None:
-                # Deleted/renamed since the replay was recorded. The old
-                # behavior rendered the match on a silent blank grid —
-                # bots floating in featureless tissue with no explanation
-                # (and no bone/streams, so the moves looked nonsensical).
                 self.missing_map_name = self.log.map_name or "(unnamed)"
         if self.map is None:
-            self.map = MapData(40, 40)  # fallback blank map so the viewer doesn't crash
+            self.map = MapData(40, 40)
+        self.arena.set_map(self.map)
         self.current_frame = 0
         self.selected_bot_id = None
+        self.follow_selected = False
         self._accum = 0.0
+        self._frame_index_cache = {}
+        self._headings = {}
+        self._fx_frame = 0
+        self._result_dismissed = False
+        self.overlay = None
         self._index_replay()
-        # Replays now record their seed (match_log.py) — show it for any
-        # loaded replay, not only matches this screen launched itself.
         if self.log is not None and self.log.seed is not None:
             self.match_seed = self.log.seed
+        self._refresh_seed_label()
         self._fit_view()
-        # Start rolling immediately: every path into a freshly loaded replay
-        # (first match from the menu, Restart, Replays...) means "watch
-        # this" — landing paused on turn 0 made each one a two-click job.
-        self._set_playing(True)
+        self._set_playing(self.log is not None)
 
-    def _set_playing(self, playing: bool) -> None:
-        self.playing = playing
-        if hasattr(self, "btn_play"):
-            self.btn_play.icon = icons.pause_icon(22) if playing else icons.play_icon(22)
-
-    def _fit_view(self) -> None:
-        """Zoom/center so the whole map is visible — the previous fixed
-        1.5x default cropped every map bigger than ~48 cells and started
-        on the top-left corner, so the far player's spawn began off-screen."""
-        if self.map is None or self.canvas_rect.width <= 0 or self.canvas_rect.height <= 0:
-            return
-        map_w = self.map.width * CELL_SIZE
-        map_h = self.map.height * CELL_SIZE
-        fit = min(self.canvas_rect.width / map_w, self.canvas_rect.height / map_h)
-        self.zoom = max(MIN_ZOOM, min(MAX_ZOOM, fit))
-        self._clamp_scroll()
-
-    def _clamp_scroll(self) -> None:
-        """Keep the map on screen: pan freedom only in the axis where the
-        map overflows the canvas, centered in the axis where it doesn't —
-        before this, panning could push the map fully off-screen with no
-        landmark to find the way back."""
-        size = CELL_SIZE * self.zoom
-        map_w = int(self.map.width * size) if self.map else 0
-        map_h = int(self.map.height * size) if self.map else 0
-        for attr, map_px, canvas_px in (("scroll_x", map_w, self.canvas_rect.width),
-                                        ("scroll_y", map_h, self.canvas_rect.height)):
-            if map_px <= canvas_px:
-                setattr(self, attr, -(canvas_px - map_px) // 2)
-            else:
-                setattr(self, attr, max(0, min(getattr(self, attr), map_px - canvas_px)))
+    def _resolve_map_path(self, map_name: str) -> str | None:
+        if not os.path.exists(MAPS_DIR):
+            return None
+        for fname in sorted(os.listdir(MAPS_DIR)):
+            if fname.endswith(".json"):
+                candidate = load_from_file(os.path.join(MAPS_DIR, fname))
+                if candidate is not None and candidate.map_name == map_name:
+                    return os.path.join(MAPS_DIR, fname)
+        return None
 
     def _index_replay(self) -> None:
-        """Precompute id -> (owner, type) and the notable-event timeline
-        used by the HUD ticker, in one pass over the frames."""
+        """One pass over the match: who owns which bot, the play-by-play,
+        timeline markers, per-player stats and the score race."""
         self._bot_meta: dict[int, tuple[int, str]] = {}
-        self._timeline: list[tuple[int, str]] = []
+        self._timeline: list[tuple[int, str, int]] = []      # (turn, text, player or -1)
+        self._marks: list[tuple[int, str, int]] = []         # (frame, kind, player)
+        self._stats = [dict(built=0, lost=0, azn=0, kills=0, peak=0) for _ in range(2)]
+        self._score_series: list[tuple[int, int]] = []
         self._has_hazards = False
         if self.log is None:
             return
-        for f in self.log.frames:
+        for i, f in enumerate(self.log.frames):
             if f.get("hazards"):
                 self._has_hazards = True
             for b in f["bots"]:
                 if b["id"] not in self._bot_meta:
                     self._bot_meta[b["id"]] = (b["owner"], b["type"])
+            s0 = int(f["scores"].get("0", 0))
+            s1 = int(f["scores"].get("1", 0))
+            self._score_series.append((s0, s1))
             for e in f.get("events", []):
+                t = e.get("type")
+                owner = None
+                if t == "bot_built":
+                    owner = self._bot_meta.get(e["new_bot"], (None,))[0]
+                    if owner in (0, 1):
+                        self._stats[owner]["built"] += 1
+                        self._marks.append((i, "built", owner))
+                elif t == "bot_destroyed":
+                    owner = e.get("owner", self._bot_meta.get(e["bot_id"], (None,))[0])
+                    if owner in (0, 1):
+                        self._stats[owner]["lost"] += 1
+                        if e.get("by") == "attack":
+                            self._stats[1 - owner]["kills"] += 1
+                        self._marks.append((i, "kill", owner))
+                elif t == "azn_collected":
+                    o = self._bot_meta.get(e.get("bot_id"), (None,))[0]
+                    if o in (0, 1):
+                        self._stats[o]["azn"] += e.get("amount", 0)
+                elif t in ("strategy_error", "strategy_timeout"):
+                    self._marks.append((i, "error", e.get("player", 0)))
                 text = self._event_text(e)
                 if text and not (self._timeline and self._timeline[-1][1] == text):
-                    # Collapse consecutive identical lines: a strategy
-                    # crashing every one of 1500 turns is one story beat,
-                    # not 1500 — without this the ticker is only ever
-                    # five copies of the same sentence.
-                    self._timeline.append((f["turn"], text))
+                    player = e.get("player", owner if owner is not None else -1)
+                    self._timeline.append((f["turn"], text, player if player is not None else -1))
+        for p in (0, 1):
+            self._stats[p]["peak"] = max((s[p] for s in self._score_series), default=0)
+        # Lead changes are the story beats worth marking on the timeline.
+        lead = None
+        for i, (a, b) in enumerate(self._score_series):
+            now = 0 if a > b else (1 if b > a else lead)
+            if now is not None and now != lead and lead is not None:
+                self._marks.append((i, "lead", now))
+            lead = now
 
     def _event_text(self, e: dict) -> str | None:
         t = e.get("type")
+
+        def name(p):
+            return T.PLAYER_NAMES[p % len(T.PLAYER_NAMES)]
+
         if t == "bot_built":
             owner, typ = self._bot_meta.get(e["new_bot"], (None, e.get("type_name", "?")))
-            return f"P{owner + 1} built {e.get('type_name', typ)}" if owner is not None else None
+            what = TYPE_SHORT.get(e.get("type_name", typ), typ)
+            article = "an" if what[0].lower() in "aeiou" else "a"
+            return f"{name(owner)} built {article} {what}" if owner is not None else None
         if t == "bot_destroyed":
             owner, typ = self._bot_meta.get(e["bot_id"], (e.get("owner"), "bot"))
-            cause = {"attack": "shot down", "hazard": "killed by white cell"}.get(e.get("by"), "destroyed")
-            return f"P{owner + 1} {typ} {cause}"
+            cause = {"attack": "was shot down", "hazard": "was eaten by a white cell"}.get(e.get("by"), "was destroyed")
+            return f"{name(owner)} {TYPE_SHORT.get(typ, typ)} {cause}"
         if t in ("auto_destruct", "self_destruct"):
             owner, typ = self._bot_meta.get(e["bot_id"], (None, "bot"))
             if owner is None:
                 return None
-            return f"P{owner + 1} {typ} expired" if t == "auto_destruct" else f"P{owner + 1} {typ} self-destructed"
+            verb = "crumbled" if t == "auto_destruct" else "self-destructed"
+            return f"{name(owner)} {TYPE_SHORT.get(typ, typ)} {verb}"
         if t == "hazard_destroyed":
-            return "White cell destroyed"
+            return "A white cell was destroyed"
         if t == "injection_point_created":
-            return f"P{e['player'] + 1} opened injection point"
+            return f"{name(e['player'])} opened a new injection point"
         if t == "strategy_error":
-            return f"P{e['player'] + 1} strategy crashed: {e.get('error', '?')} — turn forfeited"
+            return f"{name(e['player'])} strategy crashed: {e.get('error', '?')} — turn lost"
         if t == "strategy_timeout":
-            return f"P{e['player'] + 1} strategy over {e.get('ms', '?')} ms budget — turn forfeited"
+            return f"{name(e['player'])} strategy took {e.get('ms', '?')} ms — turn lost"
         return None
 
-    def _resolve_map_path(self, map_name: str) -> str | None:
-        maps_dir = MAPS_DIR
-        for fname in sorted(os.listdir(maps_dir)) if os.path.exists(maps_dir) else []:
-            if not fname.endswith(".json"):
-                continue
-            candidate = load_from_file(os.path.join(maps_dir, fname))
-            if candidate is not None and candidate.map_name == map_name:
-                return os.path.join(maps_dir, fname)
-        return None
+    # ----------------------------------------------------------------- layout
 
-    def resize(self, screen_size: tuple[int, int]) -> None:
+    def resize(self, screen_size):
         self.screen_size = screen_size
         self._recompute_canvas_rect()
         self._build_controls()
         self._clamp_scroll()
 
-    def _recompute_canvas_rect(self) -> None:
-        w = self.screen_size[0] - SIDEBAR_WIDTH
-        h = self.screen_size[1] - CONTROL_BAR_HEIGHT
-        self.canvas_rect = pygame.Rect(0, CONTROL_BAR_HEIGHT, max(0, w), max(0, h))
+    def _recompute_canvas_rect(self):
+        pw = PANEL_W if self.panel_open else 0
+        self.canvas_rect = pygame.Rect(0, TOP_H, max(0, self.screen_size[0] - pw),
+                                       max(0, self.screen_size[1] - TOP_H - BOTTOM_H))
 
-    def _build_controls(self) -> None:
-        y = 9
-        size = 32
-        # Icon reflects the current playing state — _build_controls also
-        # runs on resize and after auto-playing loads, not just at startup.
-        play_icon = icons.pause_icon(22) if self.playing else icons.play_icon(22)
-        self.btn_play = Button((10, y, size, size), "", icon=play_icon, on_click=self._toggle_play)
-        x = 10 + size + 6
-        self.btn_step_back = Button((x, y, size, size), "", icon=icons.step_back_icon(22), on_click=lambda: self._step(-1))
-        x += size + 4
-        self.btn_step_fwd = Button((x, y, size, size), "", icon=icons.step_forward_icon(22), on_click=lambda: self._step(1))
-        x += size + 14
-        self.btn_speed_down = Button((x, y, size, size), "", icon=icons.speed_down_icon(22), on_click=lambda: self._change_speed(-1))
-        x += size + 50  # leaves room for the "1.0x" label drawn between the buttons
-        self.btn_speed_up = Button((x, y, size, size), "", icon=icons.speed_up_icon(22), on_click=lambda: self._change_speed(1))
-        self.btn_back = Button((self.screen_size[0] - 130, y, 120, size), "Back to Menu",
-                                icon=icons.back_arrow_icon(16), on_click=self._back)
+    def _build_controls(self):
+        W, H = self.screen_size
+        y = H - BOTTOM_H + (BOTTOM_H - 40) // 2
+        self.btn_play = Button((14, y, 40, 40), "", on_click=self._toggle_play, tooltip="Play / pause (Space)")
+        self.btn_play.primary = True
+        self.btn_step_back = Button((60, y + 4, 32, 32), "", icon=icons.step_back_icon(18, T.TEXT),
+                                    on_click=lambda: self._step(-1), tooltip="Previous turn (←)")
+        self.btn_step_fwd = Button((96, y + 4, 32, 32), "", icon=icons.step_forward_icon(18, T.TEXT),
+                                   on_click=lambda: self._step(1), tooltip="Next turn (→)")
+        self._set_playing(self.playing)
 
-        # Row 2 — change what's being watched and re-run, without leaving
-        # this screen. Mirrors the main menu's picker pattern exactly.
-        y2 = TOP_ROW_HEIGHT + 4
-        sel_h = 32
-        self.btn_select_map = Button((10, y2, 170, sel_h), "", on_click=self._open_map_picker)
-        x2 = 10 + 170 + 6
-        self.btn_select_p0 = Button((x2, y2, 230, sel_h), "", on_click=lambda: self._open_strategy_picker("p0"))
-        x2 += 230 + 6
-        self.btn_select_p1 = Button((x2, y2, 230, sel_h), "", on_click=lambda: self._open_strategy_picker("p1"))
-        x2 += 230 + 14
-        self.btn_restart = Button((x2, y2, 100, sel_h), "Restart", icon=icons.play_icon(14), on_click=self._restart_match)
-        x2 += 100 + 8
-        self.btn_load_replay = Button((x2, y2, 96, sel_h), "Replays...", on_click=self._open_replay_picker,
-                                       tooltip="Open any saved replay (tournament and headless runs included)")
-        x2 += 96 + 8
-        self.btn_seed_lock = Button((x2, y2, 118, sel_h), "", toggle=True, on_click=self._toggle_seed_lock,
-                                     tooltip="Locked: Restart reruns the exact same match. Unlocked: new random seed each time.")
+        self.btn_new = Button((W - 128, y + 2, 116, 36), "New match", on_click=self._open_setup,
+                              tooltip="Pick a map and strategies (N)")
+        self.btn_replays = Button((W - 128 - 96, y + 2, 88, 36), "Replays", on_click=self._open_replay_picker,
+                                  tooltip="Open a saved match")
+        self.btn_fit = Button((W - 128 - 96 - 60, y + 2, 52, 36), "Fit", on_click=self._refit,
+                              tooltip="Fit the whole body on screen (F)")
+        x = 142
+        self.speed_rects = []
+        for i, s in enumerate(SPEEDS):
+            label = {0.25: "¼", 0.5: "½"}.get(s, f"{int(s)}")
+            self.speed_rects.append((pygame.Rect(x, y + 6, 30, 28), i, label + "×"))
+            x += 32
+        self.timeline_rect = pygame.Rect(x + 16, y + 4, max(60, self.btn_fit.rect.left - 16 - (x + 16)), 32)
+
+        self.btn_menu = Button((12, 14, 84, 36), "‹ Menu", on_click=self._back, tooltip="Back to the main menu (Esc)")
+        self.btn_panel = Button((W - 84, 14, 72, 36), "Panel", on_click=self._toggle_panel,
+                                tooltip="Show / hide the side panel (Tab)")
+
+        # Setup overlay.
+        cw, ch = 760, 430
+        card = pygame.Rect(0, 0, cw, ch)
+        card.center = (W // 2, H // 2)
+        self.setup_rect = card
+        col_w = (cw - 48 - 24) // 3
+        top = card.y + 80
+        self.card_map = pygame.Rect(card.x + 24, top, col_w, 226)
+        self.card_p0 = pygame.Rect(self.card_map.right + 12, top, col_w, 226)
+        self.card_p1 = pygame.Rect(self.card_p0.right + 12, top, col_w, 226)
+        self.btn_swap = Button((0, 0, 52, 26), "Swap", on_click=self._swap_players, tooltip="Swap sides")
+        self.btn_start = Button((card.right - 24 - 200, card.bottom - 24 - 48, 200, 48), "▶  Start match",
+                                on_click=self._restart_match)
+        self.btn_start.primary = True
+        self.btn_seed = Button((card.x + 24, card.bottom - 24 - 44, 200, 40), "", on_click=self._toggle_seed_lock,
+                               tooltip="Locked: the next match plays out exactly the same way")
+        self.btn_setup_replays = Button((self.btn_seed.rect.right + 10, card.bottom - 24 - 44, 140, 40),
+                                        "Open a replay…", on_click=self._open_replay_picker)
+        self.btn_setup_close = Button((card.right - 44, card.y + 16, 28, 28), "×", on_click=self._close_overlay,
+                                      tooltip="Back to the match (Esc)")
         self._refresh_seed_label()
-        self._refresh_selector_labels()
 
-        self._compute_hud_layout()
-        sidebar_x = self.screen_size[0] - SIDEBAR_WIDTH
-        max_frame = len(self.log.frames) - 1 if self.log and self.log.frames else 0
-        self.turn_slider = Slider((sidebar_x + 12, self._hud_layout["slider"], SIDEBAR_WIDTH - 24, 20),
-                                   0, max_frame, self.current_frame, on_change=self._jump_to)
+        # Result overlay.
+        rw, rh = 560, 380
+        rc = pygame.Rect(0, 0, rw, rh)
+        rc.center = (self.canvas_rect.centerx, self.canvas_rect.centery)
+        self.result_rect = rc
+        bw = (rw - 48 - 20) // 3
+        by = rc.bottom - 24 - 44
+        self.btn_rematch = Button((rc.x + 24, by, bw, 44), "Rematch", on_click=self._rematch,
+                                  tooltip="Same matchup, new random seed (R)")
+        self.btn_rematch.primary = True
+        self.btn_watch = Button((rc.x + 24 + bw + 10, by, bw, 44), "Watch again", on_click=self._watch_again)
+        self.btn_result_new = Button((rc.x + 24 + 2 * (bw + 10), by, bw, 44), "New match", on_click=self._open_setup)
 
-        self.controls = [self.btn_play, self.btn_step_back, self.btn_step_fwd,
-                          self.btn_speed_down, self.btn_speed_up, self.btn_back, self.turn_slider,
-                          self.btn_select_map, self.btn_select_p0, self.btn_select_p1, self.btn_restart,
-                          self.btn_load_replay, self.btn_seed_lock]
+    def _active_buttons(self):
+        if self.running_match:
+            return []
+        if self.overlay == "setup":
+            b = [self.btn_start, self.btn_seed, self.btn_setup_replays, self.btn_swap]
+            if self.log is not None:
+                b.append(self.btn_setup_close)
+            return b + [self.btn_menu]
+        if self.overlay == "result":
+            return [self.btn_rematch, self.btn_watch, self.btn_result_new, self.btn_menu]
+        if self.log is None:
+            return [self.btn_menu]
+        return [self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_replays,
+                self.btn_new, self.btn_menu, self.btn_panel]
 
-    def _refresh_selector_labels(self) -> None:
-        def name(path: str | None, empty: str) -> str:
-            return os.path.basename(path).rsplit(".", 1)[0] if path else empty
-        self.btn_select_map.text = f"Map: {name(self.selected_map, '(pick a map)')}"
-        self.btn_select_p0.text = f"P1: {name(self.selected_p0, '(pick strategy)')}"
-        self.btn_select_p1.text = f"P2: {name(self.selected_p1, '(pick strategy)')}"
-        self.btn_restart.text = "Restart" if self.log is not None else "Run Match"
+    # ---------------------------------------------------------------- camera
 
-    def _open_map_picker(self) -> None:
-        # Browses the whole filesystem, starting where the user last
-        # picked a map (maps/ only as the first-run default) — map files
-        # aren't confined to the project folder.
+    def _cs(self) -> float:
+        return CELL_SIZE * self.zoom
+
+    def _fit_view(self):
+        if self.map is None or self.canvas_rect.width <= 0:
+            return
+        pad = 28
+        fit = min((self.canvas_rect.width - pad) / (self.map.width * CELL_SIZE),
+                  (self.canvas_rect.height - pad) / (self.map.height * CELL_SIZE))
+        self.zoom = max(MIN_ZOOM, min(MAX_ZOOM, fit))
+        self._clamp_scroll()
+
+    def _refit(self):
+        self.follow_selected = False
+        self._fit_view()
+
+    def _clamp_scroll(self):
+        size = self._cs()
+        mw = int(self.map.width * size) if self.map else 0
+        mh = int(self.map.height * size) if self.map else 0
+        for attr, mp, cp in (("scroll_x", mw, self.canvas_rect.width), ("scroll_y", mh, self.canvas_rect.height)):
+            if mp <= cp:
+                setattr(self, attr, -(cp - mp) // 2)
+            else:
+                setattr(self, attr, max(-40, min(getattr(self, attr), mp - cp + 40)))
+
+    def _origin(self):
+        sx, sy = self.arena.shake_offset()
+        return (self.canvas_rect.x - self.scroll_x + sx, self.canvas_rect.y - self.scroll_y + sy)
+
+    # ---------------------------------------------------------------- actions
+
+    def _set_playing(self, playing: bool):
+        self.playing = playing
+        if hasattr(self, "btn_play"):
+            self.btn_play.icon = icons.pause_icon(20, T.BG) if playing else icons.play_icon(20, T.BG)
+
+    def _toggle_play(self):
+        if self.log is None:
+            return
+        if not self.playing and self.current_frame >= len(self.log.frames) - 1:
+            self._jump_to(0)
+        self._set_playing(not self.playing)
+
+    def _step(self, delta: int):
+        if self.log is None:
+            return
+        self._set_playing(False)
+        self._jump_to(self.current_frame + delta, effects=delta == 1)
+
+    def _jump_to(self, frame_index: int, effects: bool = False):
+        if self.log is None or not self.log.frames:
+            return
+        self.current_frame = max(0, min(len(self.log.frames) - 1, frame_index))
+        self._accum = 0.0
+        if effects:
+            self._spawn_effects(self.current_frame)
+        self._fx_frame = self.current_frame
+        if self.current_frame < len(self.log.frames) - 1:
+            self._result_dismissed = False
+
+    def _jump_to_turn(self, turn: int):
+        if self.log is None:
+            return
+        for i, f in enumerate(self.log.frames):
+            if f["turn"] >= turn:
+                return self._jump_to(i)
+        self._jump_to(len(self.log.frames) - 1)
+
+    def _change_speed(self, delta: int):
+        self.speed_index = max(0, min(len(SPEEDS) - 1, self.speed_index + delta))
+
+    def _toggle_panel(self):
+        self.panel_open = not self.panel_open
+        self._recompute_canvas_rect()
+        self._build_controls()
+        self._fit_view()
+
+    def _back(self):
+        if self.on_back_to_menu:
+            self.on_back_to_menu()
+
+    def _open_setup(self):
+        self.overlay = "setup"
+        self._set_playing(False)
+
+    def _close_overlay(self):
+        if self.overlay == "result":
+            self._result_dismissed = True
+        if self.overlay == "setup" and self.log is None:
+            return
+        self.overlay = None
+
+    def _swap_players(self):
+        self.selected_p0, self.selected_p1 = self.selected_p1, self.selected_p0
+
+    def _rematch(self):
+        self.seed_locked = False
+        self._restart_match()
+
+    def _watch_again(self):
+        self.overlay = None
+        self._result_dismissed = False
+        self._jump_to(0)
+        self._set_playing(True)
+
+    def _toggle_seed_lock(self):
+        self.seed_locked = not self.seed_locked
+        self._refresh_seed_label()
+
+    def _refresh_seed_label(self):
+        if not hasattr(self, "btn_seed"):
+            return
+        if self.seed_locked and self.match_seed is not None:
+            self.btn_seed.text = f"Same seed ({self.match_seed})"
+        elif self.seed_locked:
+            self.btn_seed.text = "Same seed (next run)"
+        else:
+            self.btn_seed.text = "New random seed"
+        self.btn_seed.pressed = self.seed_locked
+
+    def _flash(self, msg: str):
+        self.toast = msg
+        self._toast_t = 4.0
+
+    def _open_map_picker(self):
         start = user_prefs.existing_dir("last_map_dir", os.path.abspath(MAPS_DIR))
-        self.browser.open("Select map (.json)", start, (".json",),
-                          lambda paths: self._apply_picker_choice("map", paths[0]))
+        self.browser.open("Choose a map (.json)", start, (".json",), lambda p: self._apply_choice("map", p[0]))
 
-    def _open_strategy_picker(self, slot: str) -> None:
+    def _open_strategy_picker(self, slot: str):
         start = user_prefs.existing_dir("last_strategy_dir", os.path.abspath(STRATEGIES_DIR))
-        label = "Player 1" if slot == "p0" else "Player 2"
-        self.browser.open(f"Select {label} strategy (.py)", start, (".py",),
-                          lambda paths: self._apply_picker_choice(slot, paths[0]))
+        who = "Cyan" if slot == "p0" else "Amber"
+        self.browser.open(f"Choose the {who} strategy (.py)", start, (".py",), lambda p: self._apply_choice(slot, p[0]))
 
-    def _apply_picker_choice(self, slot: str, path: str) -> None:
+    def _apply_choice(self, slot: str, path: str):
         if slot == "map":
             self.selected_map = path
             user_prefs.update(last_map_dir=os.path.dirname(path))
-        elif slot == "p0":
-            self.selected_p0 = path
+        else:
+            setattr(self, "selected_" + slot, path)
             user_prefs.update(last_strategy_dir=os.path.dirname(path))
-        elif slot == "p1":
-            self.selected_p1 = path
-            user_prefs.update(last_strategy_dir=os.path.dirname(path))
-        self._refresh_selector_labels()
 
-    def _toggle_seed_lock(self) -> None:
-        self.seed_locked = self.btn_seed_lock.pressed
-        self._refresh_seed_label()
-
-    def _refresh_seed_label(self) -> None:
-        seed_text = "—" if self.match_seed is None else str(self.match_seed)
-        self.btn_seed_lock.text = f"Seed {seed_text} {'●' if self.seed_locked else '○'}"
-        self.btn_seed_lock.pressed = self.seed_locked
-
-    def _open_replay_picker(self) -> None:
-        files = sorted(glob.glob(os.path.join(REPLAYS_DIR, "*.json")),
-                        key=os.path.getmtime, reverse=True)
+    def _open_replay_picker(self):
+        files = sorted(glob.glob(os.path.join(REPLAYS_DIR, "*.json")), key=os.path.getmtime, reverse=True)
         files = [f for f in files if not f.endswith("tournament_results.json")]
         if not files:
-            self.match_message = "No replays found in replays/"
+            self._flash("No saved matches yet — play one first.")
             return
-        # Every replay, scrollable — the old newest-14 cap made anything
-        # older unreachable in-app. The [x] deletes the file (replays are
-        # regenerable match logs, not user documents).
         labels = [f"{os.path.basename(f)}   ({self._age_label(os.path.getmtime(f))})" for f in files]
-        self.picker.open(f"Open replay ({len(files)}, newest first)", files,
-                          self._load_picked_replay, labels=labels, on_delete=self._delete_replay)
+        self.picker.open(f"Open a saved match ({len(files)}, newest first)", files,
+                         self._load_picked_replay, labels=labels, on_delete=self._delete_replay)
 
-    def _delete_replay(self, path: str) -> None:
+    def _delete_replay(self, path: str):
         try:
             os.remove(path)
-            self.match_message = f"Deleted {os.path.basename(path)}"
         except OSError as e:
-            self.match_message = f"Could not delete {os.path.basename(path)}: {e}"
+            self._flash(f"Could not delete {os.path.basename(path)}: {e}")
 
     @staticmethod
     def _age_label(mtime: float) -> str:
@@ -456,196 +554,296 @@ class PlaybackViewer:
             return f"{int(age // 3600)} h ago"
         return f"{int(age // 86400)} d ago"
 
-    def _load_picked_replay(self, path: str) -> None:
+    def _load_picked_replay(self, path: str):
         self._load_replay(path)
+        if self.log is None:
+            self._flash(f"{os.path.basename(path)} isn't a match replay.")
+            self.overlay = "setup"
+            return
         self._init_selection_from_log()
-        self._refresh_selector_labels()
-        self._refresh_seed_label()
-        max_frame = len(self.log.frames) - 1 if self.log and self.log.frames else 0
-        self.turn_slider.set_range(0, max_frame)
-        self.turn_slider.set_value(0)
-        self._compute_hud_layout()
-        self.match_message = f"Loaded {os.path.basename(path)}"
 
-    def _restart_match(self) -> None:
+    def _restart_match(self):
         if self.running_match:
             return
-        missing = [p for p in (self.selected_map, self.selected_p0, self.selected_p1)
-                   if p is None or not os.path.exists(p)]
+        missing = [p for p in (self.selected_map, self.selected_p0, self.selected_p1) if not p or not os.path.exists(p)]
         if missing:
-            self.match_message = "Pick a map and both strategies first (buttons above)"
+            self.overlay = "setup"
+            self._flash("Pick a map and both strategies first.")
             return
-
-        # Remember what's being run, so the next app start restores it.
-        user_prefs.update(last_map=self.selected_map,
-                          last_strategies=[self.selected_p0, self.selected_p1])
-
+        user_prefs.update(last_map=self.selected_map, last_strategies=[self.selected_p0, self.selected_p1])
         if not (self.seed_locked and self.match_seed is not None):
             self.match_seed = random.randrange(1_000_000)
         self._refresh_seed_label()
-
+        self._set_playing(False)
         self.running_match = True
-        self.match_message = ""
         self._match_result = None
         self._match_started_at = time.monotonic()
         self._match_thread = threading.Thread(
             target=self._match_worker,
-            args=(self.selected_map, [self.selected_p0, self.selected_p1], self.match_seed),
-            daemon=True)
+            args=(self.selected_map, [self.selected_p0, self.selected_p1], self.match_seed), daemon=True)
         self._match_thread.start()
 
-    def _match_worker(self, map_path: str, strategy_paths: list[str], seed: int) -> None:
+    def _match_worker(self, map_path, strategy_paths, seed):
         try:
             map_data = load_from_file(map_path)
             if map_data is None:
-                # Reachable now that the picker browses anywhere: any
-                # .json can be chosen, not just files from maps/.
                 self._match_result = {"error": f"Not a valid map file: {os.path.basename(map_path)}"}
                 return
-            sim = SimulationCore(map_data, strategy_paths, seed=seed)
-            log = sim.run()
-
+            log = SimulationCore(map_data, strategy_paths, seed=seed).run()
             os.makedirs(REPLAYS_DIR, exist_ok=True)
-            out_path = os.path.join(REPLAYS_DIR, "last_match.json")
-            if not log.save_to_file(out_path):
-                self._match_result = {"error": f"Match ran but failed to save replay to {out_path}"}
+            out = os.path.join(REPLAYS_DIR, "last_match.json")
+            if not log.save_to_file(out):
+                self._match_result = {"error": f"The match ran but its replay could not be saved to {out}"}
                 return
-
-            a, b = (os.path.basename(p) for p in strategy_paths)
-            self._match_result = {
-                "path": out_path,
-                "summary": f"{a} vs {b}: complete in {log.total_turns} turns — winner: Player {log.winner_id + 1}",
-            }
-        except Exception as e:
+            self._match_result = {"path": out}
+        except Exception as e:  # a broken strategy file must not take the app down
             self._match_result = {"error": f"Match failed: {e}"}
 
-    def _compute_hud_layout(self) -> None:
-        # Every HUD section's y-position computed once here, rather than by
-        # hand inside _draw_hud — the map editor sidebar had the same
-        # hand-computed-offsets-drift-out-of-sync risk earlier in this
-        # project's history, fixed there the same way.
-        num_rows = len(self.log.player_strategies) if self.log else 0
-        y = CONTROL_BAR_HEIGHT + 12
-        layout = {"map_info": y}
-        y += 22
-        layout["turn"] = y
-        y += 22
-        layout["slider"] = y
-        y += 26
-        layout["scores_header"] = y
-        y += 20
-        layout["score_rows"] = y
-        y += num_rows * 20
-        if self.map is not None and self.map.bonus_hold_all > 0:
-            layout["bonus"] = y
-            y += 18
-        layout["winner"] = y  # reserved unconditionally so the legend below never shifts
-        y += 22
-        layout["legend_header"] = y
-        y += 20
-        layout["legend_rows"] = y
-        legend_rows = 7 + (1 if getattr(self, "_has_hazards", False) else 0)
-        y += legend_rows * 16 + 10
-        layout["ticker_header"] = y
-        y += 20
-        layout["ticker_rows"] = y
-        self._hud_layout = layout
+    # ------------------------------------------------------------ frame data
 
-    def _jump_to_turn(self, turn: int) -> None:
-        """Jump to the frame recording this turn number (frames are 1
-        per turn, but index != turn — find it rather than assume)."""
-        if self.log is None or not self.log.frames:
+    def _bots_by_id(self, i: int) -> dict[int, dict]:
+        d = self._frame_index_cache.get(i)
+        if d is None:
+            d = {b["id"]: b for b in self.log.frames[i]["bots"]}
+            self._frame_index_cache[i] = d
+            if len(self._frame_index_cache) > 64:
+                self._frame_index_cache.pop(next(iter(self._frame_index_cache)))
+        return d
+
+    def _interp(self) -> float:
+        if not self.playing or self.log is None or self.current_frame >= len(self.log.frames) - 1:
+            return 0.0
+        t = min(1.0, self._accum * TURNS_PER_SECOND)
+        return t * t * (3 - 2 * t)
+
+    def _bot_world_pos(self, bot_id: int) -> tuple[float, float] | None:
+        a = self._bots_by_id(self.current_frame).get(bot_id)
+        if a is None:
+            return None
+        f = self._interp()
+        if f > 0:
+            b = self._bots_by_id(self.current_frame + 1).get(bot_id)
+            if b is not None and b["alive"]:
+                return (a["pos"][0] + (b["pos"][0] - a["pos"][0]) * f, a["pos"][1] + (b["pos"][1] - a["pos"][1]) * f)
+        return (float(a["pos"][0]), float(a["pos"][1]))
+
+    def _spawn_effects(self, i: int):
+        """Turn the events of the turn just reached into something you can see."""
+        if self.log is None or i <= 0:
             return
-        for i, f in enumerate(self.log.frames):
-            if f["turn"] >= turn:
-                self._jump_to(i)
-                return
-        self._jump_to(len(self.log.frames) - 1)
+        frame = self.log.frames[i]
+        fast = SPEEDS[self.speed_index] >= 8
+        bots = self._bots_by_id(i)
+        prev = self._bots_by_id(i - 1)
+        A = self.arena
 
-    def _jump_to(self, frame_index: int) -> None:
-        # Matches playback_scene.gd's jump_to: relocate and reset the
-        # per-frame accumulator, but don't touch self.playing — scrubbing
-        # the slider while playing keeps playing from the new position,
-        # scrubbing while paused stays paused.
-        if self.log is None or not self.log.frames:
-            return
-        self.current_frame = max(0, min(len(self.log.frames) - 1, frame_index))
-        self._accum = 0.0
+        def pos(bid, src=None):
+            src = src or bots
+            b = src.get(bid) or prev.get(bid)
+            return (b["pos"][0], b["pos"][1]) if b else None
 
-    def _back(self) -> None:
-        if self.on_back_to_menu:
-            self.on_back_to_menu()
+        for e in frame.get("events", []):
+            t = e.get("type")
+            if t == "attack":
+                p0, at = pos(e.get("attacker")), e.get("at")
+                owner = self._bot_meta.get(e.get("attacker"), (0,))[0]
+                if p0 and at and not fast:
+                    A.shot(p0[0], p0[1], at[0], at[1], T.player_color(owner))
+                if at:
+                    A.burst(at[0], at[1], T.player_color(owner), n=4 if fast else 7, speed=2.2, life=0.35, size=0.8)
+            elif t == "attack_blocked" and not fast:
+                p0, at = pos(e.get("attacker")), e.get("at")
+                if p0 and at:
+                    A.shot(p0[0], p0[1], at[0], at[1], (150, 150, 160), blocked=True)
+            elif t == "hazard_attack":
+                at = e.get("at")
+                if at:
+                    A.burst(at[0], at[1], (235, 238, 255), n=6, speed=2.0, life=0.4, size=0.8)
+            elif t == "bot_built":
+                p = pos(e.get("new_bot"))
+                owner = self._bot_meta.get(e.get("new_bot"), (0,))[0]
+                if p:
+                    A.ring(p[0], p[1], T.player_color(owner), life=0.7, size=1.8)
+                    A.burst(p[0], p[1], T.player_color(owner), n=10, speed=2.0, life=0.6)
+            elif t == "azn_collected" and not fast:
+                node, p = e.get("node"), pos(e.get("bot_id"))
+                if node and p:
+                    A.mote(node[0], node[1], p[0], p[1], T.GOOD)
+            elif t == "azn_transferred" and not fast:
+                a, b = pos(e.get("from")), pos(e.get("to"))
+                if a and b and a != b:
+                    A.mote(a[0], a[1], b[0], b[1], T.GOOD, life=0.4)
+            elif t in ("bot_destroyed", "hazard_destroyed"):
+                at = e.get("at")
+                owner = e.get("owner", 0)
+                if at:
+                    A.explode(at[0], at[1], (235, 238, 255) if t == "hazard_destroyed" else T.player_color(owner))
+            elif t in ("auto_destruct", "self_destruct"):
+                p = pos(e.get("bot_id"), prev)
+                if p:
+                    A.burst(p[0], p[1], (200, 190, 170), n=12, speed=2.0, life=0.6)
 
-    def _toggle_play(self) -> None:
-        self._set_playing(not self.playing)
+        cur = self._score_series[i]
+        before = self._score_series[i - 1]
+        for p in (0, 1):
+            self._popup_acc[p] += max(0, cur[p] - before[p])
 
-    def _step(self, delta: int) -> None:
-        if self.log is None:
-            return
-        self.current_frame = max(0, min(len(self.log.frames) - 1, self.current_frame + delta))
+    def _flush_popups(self, frame):
+        """"+points" over the beacon that earned them, batched so 16x
+        doesn't turn into a blizzard of numbers."""
+        for p in (0, 1):
+            if self._popup_acc[p] <= 0:
+                continue
+            owned = [h for h in frame["habitas_points"] if h["owner"] == p]
+            if owned:
+                h = max(owned, key=lambda h: h.get("azn", 0))
+                self.arena.popup(h["pos"][0], h["pos"][1] - 0.8, f"+{self._popup_acc[p]}", T.player_color(p))
+            self._popup_acc[p] = 0
 
-    def _change_speed(self, delta: int) -> None:
-        self.speed_index = max(0, min(len(SPEEDS) - 1, self.speed_index + delta))
+    # ----------------------------------------------------------------- update
 
-    # --- update / events ---
-
-    def update(self, dt: float) -> None:
-        self._fx_clock += dt
+    def update(self, dt: float):
+        self.arena.update(dt)
+        self._toast_t = max(0.0, self._toast_t - dt)
         if self.running_match:
             if self._match_thread is not None and not self._match_thread.is_alive():
                 self.running_match = False
                 result = self._match_result or {}
                 if "error" in result:
-                    self.match_message = result["error"]
+                    self._flash(result["error"])
+                    self.overlay = "setup"
                 else:
-                    self.match_message = result["summary"]
                     self._load_replay(result["path"])
-                    max_frame = len(self.log.frames) - 1 if self.log and self.log.frames else 0
-                    self.turn_slider.set_range(0, max_frame)
-                    self.turn_slider.set_value(0)
-                    self._compute_hud_layout()
-                    self._refresh_selector_labels()  # "Run Match" -> "Restart" after the first run
+                    self._init_selection_from_log()
+            return
+        if self.log is None or not self.log.frames:
             return
 
-        if not self.playing or self.log is None or not self.log.frames:
-            return
-        self._accum += dt * SPEEDS[self.speed_index]
-        turns_per_second = 8.0
-        while self._accum >= 1.0 / turns_per_second:
-            self._accum -= 1.0 / turns_per_second
-            if self.current_frame < len(self.log.frames) - 1:
-                self.current_frame += 1
-            else:
-                self._set_playing(False)
-                break
+        if self.playing:
+            self._accum += dt * SPEEDS[self.speed_index]
+            step = 1.0 / TURNS_PER_SECOND
+            while self._accum >= step:
+                self._accum -= step
+                if self.current_frame < len(self.log.frames) - 1:
+                    self.current_frame += 1
+                    self._spawn_effects(self.current_frame)
+                    self._fx_frame = self.current_frame
+                else:
+                    self._set_playing(False)
+                    self._accum = 0.0
+                    break
+            self._popup_clock += dt
+            if self._popup_clock >= 0.45:
+                self._popup_clock = 0.0
+                self._flush_popups(self.log.frames[self.current_frame])
+        elif any(self._popup_acc):
+            self._flush_popups(self.log.frames[self.current_frame])
 
-    def handle_event(self, event: "pygame.event.Event") -> None:
+        at_end = self.current_frame >= len(self.log.frames) - 1
+        if at_end and not self.playing and self.overlay is None and not self._result_dismissed:
+            self.overlay = "result"
+
+        if self.follow_selected and self.selected_bot_id is not None:
+            p = self._bot_world_pos(self.selected_bot_id)
+            if p is not None:
+                cs = self._cs()
+                tx = (p[0] + 0.5) * cs - self.canvas_rect.width / 2
+                ty = (p[1] + 0.5) * cs - self.canvas_rect.height / 2
+                k = min(1.0, dt * 8)
+                self.scroll_x += (tx - self.scroll_x) * k
+                self.scroll_y += (ty - self.scroll_y) * k
+
+    # ----------------------------------------------------------------- events
+
+    def handle_event(self, event):
         if self.browser.handle_event(event):
             return
         if self.picker.handle_event(event):
             return
         if self.running_match:
-            return  # nothing meaningful to interact with while a new match computes
-
-        for btn in self.controls:
-            if btn.handle_event(event):
+            return
+        for b in self._active_buttons():
+            if b.handle_event(event):
                 return
 
-        # Ticker rows are clickable: jump straight to that event's turn.
+        if event.type == pygame.KEYDOWN:
+            k = event.key
+            if k == pygame.K_ESCAPE:
+                self._close_overlay()
+                return
+            if self.overlay == "setup":
+                if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    self._restart_match()
+                return
+            if k == pygame.K_n:
+                return self._open_setup()
+            if k == pygame.K_r and self.log is not None:
+                return self._rematch()
+            if self.overlay == "result":
+                if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    self._rematch()
+                return
+            if k == pygame.K_TAB:
+                self._toggle_panel()
+            elif k == pygame.K_SPACE:
+                self._toggle_play()
+            elif k == pygame.K_LEFT:
+                self._step(-1)
+            elif k == pygame.K_RIGHT:
+                self._step(1)
+            elif k == pygame.K_HOME:
+                self._jump_to(0)
+            elif k == pygame.K_END and self.log:
+                self._jump_to(len(self.log.frames) - 1)
+            elif k == pygame.K_f:
+                self._refit()
+            elif k == pygame.K_c and self.selected_bot_id is not None:
+                self.follow_selected = not self.follow_selected
+            elif k in (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS, pygame.K_UP):
+                self._change_speed(1)
+            elif k in (pygame.K_MINUS, pygame.K_KP_MINUS, pygame.K_DOWN):
+                self._change_speed(-1)
+            return
+
+        if self.overlay == "setup":
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if self.card_map.collidepoint(event.pos):
+                    self._open_map_picker()
+                elif self.card_p0.collidepoint(event.pos):
+                    self._open_strategy_picker("p0")
+                elif self.card_p1.collidepoint(event.pos):
+                    self._open_strategy_picker("p1")
+            return
+        if self.overlay == "result":
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not self.result_rect.collidepoint(event.pos):
+                self._close_overlay()
+            return
+        if self.log is None:
+            return
+
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            for rect, turn in getattr(self, "_ticker_rects", []):
-                if rect.collidepoint(event.pos):
+            for r, i, _ in self.speed_rects:
+                if r.collidepoint(event.pos):
+                    self.speed_index = i
+                    return
+            if self.timeline_rect.inflate(0, 8).collidepoint(event.pos):
+                self._scrubbing = True
+                self._scrub(event.pos[0])
+                return
+            for r, turn in self._feed_rects:
+                if r.collidepoint(event.pos):
                     self._jump_to_turn(turn)
                     return
+        if event.type == pygame.MOUSEBUTTONUP and event.button == 1 and self._scrubbing:
+            self._scrubbing = False
+            return
+        if event.type == pygame.MOUSEMOTION and self._scrubbing:
+            self._scrub(event.pos[0])
+            return
 
         if event.type == pygame.MOUSEWHEEL:
             mx, my = pygame.mouse.get_pos()
             if self.canvas_rect.collidepoint((mx, my)):
-                # Anchored at the cursor: the world point under the mouse
-                # stays under the mouse, so zooming in on a fight actually
-                # lands on the fight instead of drifting toward (0,0).
-                # Multiplicative steps feel even across the zoom range
-                # (the old flat +0.1 was glacial at 6x and coarse at 0.5x).
                 old = self.zoom
                 self.zoom = max(MIN_ZOOM, min(MAX_ZOOM, old * (1.15 ** event.y)))
                 if self.zoom != old:
@@ -655,605 +853,487 @@ class PlaybackViewer:
                     self.scroll_y = int(wy * self.zoom - (my - self.canvas_rect.y))
                     self._clamp_scroll()
             return
-
-        # Left button: click-to-select a bot, or drag-to-pan if the mouse
-        # actually moves before release — distinguished by whether any
-        # motion happened between down and up, not by which button it is.
-        # Middle-drag (below) still works too for anyone used to it, but
-        # requires a middle mouse button many trackpads/mice don't have a
-        # comfortable way to hold — left-drag needs nothing special.
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.canvas_rect.collidepoint(event.pos):
             self._left_down_pos = event.pos
             self._left_dragged = False
             return
         if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-            if self._left_down_pos is not None and not self._left_dragged \
-                    and self.canvas_rect.collidepoint(event.pos):
+            if self._left_down_pos is not None and not self._left_dragged and self.canvas_rect.collidepoint(event.pos):
                 self._handle_canvas_click(event.pos)
             self._left_down_pos = None
-            self._left_dragged = False
             return
-        if event.type == pygame.MOUSEMOTION and event.buttons[0] and self._left_down_pos is not None:
-            self._left_dragged = True
-            self.follow_selected = False  # manual pan takes the camera back
-            self.scroll_x -= event.rel[0]
-            self.scroll_y -= event.rel[1]
-            self._clamp_scroll()
-            return
-        if event.type == pygame.MOUSEMOTION and event.buttons[1]:
+        if event.type == pygame.MOUSEMOTION and (
+                (event.buttons[0] and self._left_down_pos is not None) or event.buttons[1]):
+            if abs(event.rel[0]) + abs(event.rel[1]) > 0:
+                self._left_dragged = True
             self.follow_selected = False
             self.scroll_x -= event.rel[0]
             self.scroll_y -= event.rel[1]
             self._clamp_scroll()
-            return
 
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE:
-                self._toggle_play()
-            elif event.key == pygame.K_LEFT:
-                self._step(-1)
-            elif event.key == pygame.K_RIGHT:
-                self._step(1)
-            elif event.key == pygame.K_HOME:
-                self._jump_to(0)
-            elif event.key == pygame.K_END and self.log and self.log.frames:
-                self._jump_to(len(self.log.frames) - 1)
-            elif event.key == pygame.K_f:
-                self.follow_selected = False
-                self._fit_view()
-            elif event.key == pygame.K_c and self.selected_bot_id is not None:
-                self.follow_selected = not self.follow_selected
+    def _scrub(self, x: int):
+        r = self.timeline_rect
+        t = max(0.0, min(1.0, (x - r.x) / max(1, r.width)))
+        self._jump_to(round(t * (len(self.log.frames) - 1)))
 
-    def _handle_canvas_click(self, screen_pos: tuple[int, int]) -> None:
-        if self.log is None or not self.log.frames:
-            return
-        frame = self.log.frames[self.current_frame]
-        size = CELL_SIZE * self.zoom
-        gx = (screen_pos[0] - self.canvas_rect.x + self.scroll_x) / size
-        gy = (screen_pos[1] - self.canvas_rect.y + self.scroll_y) / size
-        best_id, best_dist = None, 1.0
-        for bot in frame["bots"]:
-            bx, by = bot["pos"]
-            d = ((bx + 0.5 - gx) ** 2 + (by + 0.5 - gy) ** 2) ** 0.5
-            if d < best_dist:
-                best_dist = d
-                best_id = bot["id"]
-        self.selected_bot_id = best_id
+    def _handle_canvas_click(self, screen_pos):
+        cs = self._cs()
+        ox, oy = self._origin()
+        gx = (screen_pos[0] - ox) / cs - 0.5
+        gy = (screen_pos[1] - oy) / cs - 0.5
+        best, best_d = None, 1.2
+        for b in self.log.frames[self.current_frame]["bots"]:
+            if not b["alive"]:
+                continue
+            p = self._bot_world_pos(b["id"])
+            d = math.hypot(p[0] - gx, p[1] - gy)
+            if d < best_d:
+                best, best_d = b["id"], d
+        self.selected_bot_id = best
+        if best is None:
+            self.follow_selected = False
 
-    # --- drawing ---
+    # ------------------------------------------------------------------- draw
 
-    def draw(self, surface: "pygame.Surface") -> None:
-        surface.fill((24, 24, 28))
+    def draw(self, surface):
+        surface.fill(T.BG)
+        if self.log is not None and self.log.frames:
+            self._draw_arena(surface)
+            self._draw_scoreboard(surface)
+            if self.panel_open:
+                self._draw_panel(surface)
+            self._draw_transport(surface)
+        else:
+            self._draw_empty_backdrop(surface)
 
-        pygame.draw.rect(surface, (20, 20, 24), (0, 0, self.screen_size[0], CONTROL_BAR_HEIGHT))
-        pygame.draw.line(surface, (12, 12, 16), (0, TOP_ROW_HEIGHT), (self.screen_size[0], TOP_ROW_HEIGHT), 1)
-        for btn in self.controls:
-            btn.enabled = not self.running_match
-            if btn is self.turn_slider and (self.log is None or not self.log.frames):
-                continue  # nothing to scrub yet — a lone handle floating in the empty HUD reads as a glitch
-            btn.draw(surface)
-        speed_label = f"{SPEEDS[self.speed_index]}x"
-        # Positioned relative to the actual button rects, not hardcoded
-        # coordinates that would silently drift out of sync the next time
-        # the buttons either side of it move (the same bug class fixed in
-        # the map editor sidebar's header labels).
-        label_center_x = (self.btn_speed_down.rect.right + self.btn_speed_up.rect.left) // 2
-        font = get_font(14)
-        label_surf = font.render(speed_label, True, (215, 218, 228))
-        surface.blit(label_surf, (label_center_x - label_surf.get_width() // 2, self.btn_speed_down.rect.y + 8))
-
-        # Keyboard-shortcut hint in row 1's dead space, only when it fits
-        # between the speed controls and Back — the shortcuts were
-        # completely undiscoverable before (nothing on screen mentioned
-        # them and Button tooltips weren't rendered on this screen either).
-        hint_font = get_font(11)
-        hint_surf = hint_font.render(KEY_HINT, True, (130, 134, 148))
-        hint_x = self.btn_speed_up.rect.right + 28
-        if hint_x + hint_surf.get_width() <= self.btn_back.rect.left - 16:
-            surface.blit(hint_surf, (hint_x, self.btn_speed_down.rect.y + 9))
-
-        if self.log is None or not self.log.frames:
-            # Empty workspace (nothing auto-runs anymore): say what to do
-            # next instead of the old "No replay loaded" error tone.
-            cx = 24
-            cy = CONTROL_BAR_HEIGHT + 36
-            draw_text(surface, "No match yet.", (cx, cy), size=18, color=(220, 222, 230))
-            draw_text(surface, "Pick a map and both strategies with the buttons above, then press Run Match.",
-                      (cx, cy + 30), size=13, color=(170, 174, 188))
-            draw_text(surface, "Or open a previous match with Replays...",
-                      (cx, cy + 52), size=13, color=(170, 174, 188))
-            self._draw_status_strip(surface)
-            draw_hover_tooltips(surface, [b for b in self.controls if isinstance(b, Button)])
-            self.picker.draw(surface, self.screen_size)
-            self.browser.draw(surface, self.screen_size)
-            return
-
-        frame = self.log.frames[self.current_frame]
-
-        # Follow camera (C): keep the selected bot centered as it moves.
-        if self.follow_selected and self.selected_bot_id is not None:
-            target = next((b for b in frame["bots"] if b["id"] == self.selected_bot_id), None)
-            if target is not None:
-                size = CELL_SIZE * self.zoom
-                self.scroll_x = int((target["pos"][0] + 0.5) * size - self.canvas_rect.width / 2)
-                self.scroll_y = int((target["pos"][1] + 0.5) * size - self.canvas_rect.height / 2)
-                self._clamp_scroll()
-
-        prev_clip = surface.get_clip()
-        surface.set_clip(self.canvas_rect)
-        self._draw_map(surface)
-        self._draw_habitas(surface, frame)
-        self._draw_azn(surface, frame)
-        self._draw_hazards_frame(surface, frame)
-        self._draw_bots(surface, frame)
-        self._draw_effects(surface, frame)
-        surface.set_clip(prev_clip)
-
-        # Keep the slider's handle in sync regardless of what moved
-        # current_frame (play/step/speed all bypass _jump_to).
-        self.turn_slider.set_value(self.current_frame)
-        self._draw_hud(surface, frame)
-        self._draw_inspector(surface, frame)
-        self._draw_status_strip(surface)
-        self._draw_map_missing_banner(surface)
-        draw_hover_tooltips(surface, [b for b in self.controls if isinstance(b, Button)])
-
+        if self.overlay == "setup" and not self.running_match:
+            self._draw_setup(surface)
+        elif self.overlay == "result" and not self.running_match:
+            self._draw_result(surface)
+        if self.running_match:
+            self._draw_simulating(surface)
+        self.btn_menu.draw(surface)
+        if self._toast_t > 0 and self.toast:
+            self._draw_toast(surface)
+        draw_hover_tooltips(surface, self._active_buttons())
         self.picker.draw(surface, self.screen_size)
         self.browser.draw(surface, self.screen_size)
 
-    def _draw_map_missing_banner(self, surface: "pygame.Surface") -> None:
-        if not self.missing_map_name:
-            return
-        y = CONTROL_BAR_HEIGHT + (24 if (self.running_match or self.match_message) else 0)
-        strip = pygame.Rect(0, y, max(self.canvas_rect.width, 320), 24)
-        overlay = pygame.Surface(strip.size, pygame.SRCALPHA)
-        overlay.fill((60, 22, 16, 235))
-        surface.blit(overlay, strip.topleft)
-        draw_text(surface, f"Map \"{self.missing_map_name}\" not found in maps/ — showing blank terrain "
-                           f"(bots/objectives are real, walls and streams are not)",
-                  (12, strip.y + 5), size=12, color=(240, 180, 150))
+    def _draw_empty_backdrop(self, surface):
+        W, H = self.screen_size
+        t = time.monotonic()
+        for i in range(18):
+            x = (i * 197 + t * 10 * (1 + i % 3)) % (W + 120) - 60
+            y = (i * 89 + math.sin(t * 0.4 + i) * 30) % H
+            T.blit_glow(surface, (x, y), 40 + (i % 4) * 14, (80, 24, 52), 0.6)
 
-    def _draw_status_strip(self, surface: "pygame.Surface") -> None:
-        """Match status (running spinner / last result) on its own
-        full-width strip at the top of the canvas. It used to be drawn
-        at btn_restart.rect.right — right on top of the Replays.../Seed
-        buttons added next to Restart in v0.0.14 (verified by screenshot:
-        both the message and the button labels were unreadable)."""
-        if not (self.running_match or self.match_message):
-            return
-        strip = pygame.Rect(0, CONTROL_BAR_HEIGHT, max(self.canvas_rect.width, 320), 24)
-        overlay = pygame.Surface(strip.size, pygame.SRCALPHA)
-        overlay.fill((14, 14, 18, 225))
-        surface.blit(overlay, strip.topleft)
-        if self.running_match:
-            elapsed = time.monotonic() - self._match_started_at
-            cx, cy, radius = 16, strip.centery, 7
-            angle = (elapsed * 4.0) % (2 * math.pi)
-            for i in range(8):
-                a = angle + i * (2 * math.pi / 8)
-                shade = 80 + int(150 * (i / 8))
-                pygame.draw.circle(surface, (shade, shade, shade),
-                                   (int(cx + radius * math.cos(a)), int(cy + radius * math.sin(a))), 2)
-            draw_text(surface, f"Simulating... {elapsed:.1f}s", (cx + 16, strip.y + 5), size=12, color=(220, 200, 120))
-        else:
-            draw_text(surface, self.match_message, (12, strip.y + 5), size=12, color=(220, 200, 120))
+    # --- arena
 
-    def _cell_rect(self, x: int, y: int) -> pygame.Rect:
-        size = CELL_SIZE * self.zoom
-        sx = self.canvas_rect.x + x * size - self.scroll_x
-        sy = self.canvas_rect.y + y * size - self.scroll_y
-        return pygame.Rect(int(sx), int(sy), int(size) + 1, int(size) + 1)
+    def _draw_arena(self, surface):
+        frame = self.log.frames[self.current_frame]
+        cs = self._cs()
+        origin = self._origin()
+        clip = surface.get_clip()
+        surface.set_clip(self.canvas_rect)
+        surface.fill(T.VOID, self.canvas_rect)
+        A = self.arena
+        A.draw_terrain(surface, origin, cs)
+        A.draw_streams(surface, origin, cs, SPEEDS[self.speed_index] if self.playing else 0.6, self.canvas_rect)
+        A.draw_azn(surface, origin, cs, frame["azn_nodes"])
+        A.draw_habitas(surface, origin, cs, frame["habitas_points"])
 
-    def _scaled(self, tex: "pygame.Surface", size: int) -> "pygame.Surface":
-        key = (id(tex), size)
-        cached = self._scaled_cache.get(key)
-        if cached is None or cached.get_width() != size:
-            cached = pygame.transform.smoothscale(tex, (size, size))
-            self._scaled_cache[key] = cached
-        return cached
-
-    def _owned_tinted(self, size: int, tint: tuple[int, int, int]) -> "pygame.Surface | None":
-        if self.habitas_owned_texture is None:
-            return None
-        key = (size, tint)
-        cached = self._owned_tint_cache.get(key)
-        if cached is not None:
-            return cached
-        tinted = self._scaled(self.habitas_owned_texture, size).copy()
-        tinted.fill((*tint, 255), special_flags=pygame.BLEND_RGBA_MULT)
-        self._owned_tint_cache[key] = tinted
-        return tinted
-
-    def _draw_map(self, surface: "pygame.Surface") -> None:
-        # Grid lines go on a separate SRCALPHA overlay blitted once at the
-        # end — pygame.draw.rect ignores alpha on the main (non-alpha)
-        # surface and would draw GRID_COLOR fully opaque otherwise.
-        grid_overlay = pygame.Surface(self.canvas_rect.size, pygame.SRCALPHA)
-
-        for y in range(self.map.height):
-            for x in range(self.map.width):
-                cell = self.map._cells[y * self.map.width + x]
-                r = self._cell_rect(x, y)
-                if r.right < self.canvas_rect.left or r.left > self.canvas_rect.right:
-                    continue
-                if r.bottom < self.canvas_rect.top or r.top > self.canvas_rect.bottom:
-                    continue
-
-                if cell["stream_dir"] == StreamDir.NONE:
-                    tex = self.terrain_textures.get(cell["density"])
-                    if tex:
-                        surface.blit(self._scaled(tex, r.width), r.topleft)
-                    else:
-                        pygame.draw.rect(surface, DENSITY_COLOR[cell["density"]], r)
-                else:
-                    self._draw_stream_cell(surface, r, cell["stream_dir"])
-
-                overlay_r = pygame.Rect(r.x - self.canvas_rect.x, r.y - self.canvas_rect.y, r.width, r.height)
-                pygame.draw.rect(grid_overlay, GRID_COLOR, overlay_r, width=1)
-
-        surface.blit(grid_overlay, self.canvas_rect.topleft)
-
-    def _draw_stream_cell(self, surface, r: pygame.Rect, direction: StreamDir) -> None:
-        # Same texture + flip logic as the map editor's
-        # MapCanvasRenderer._draw_stream_cell, and the same two-step
-        # "biological texture, then a crisp procedural arrow on top" as
-        # the Godot original's map_renderer.gd — the arrow alone (the old
-        # behavior here) skipped the actual stream art entirely.
-        if direction in (StreamDir.EAST, StreamDir.WEST):
-            tex = self.stream_h_texture
-            if tex:
-                scaled = self._scaled(tex, r.width)
-                if direction == StreamDir.WEST:
-                    scaled = pygame.transform.flip(scaled, True, False)
-                surface.blit(scaled, r.topleft)
-            else:
-                pygame.draw.rect(surface, (102, 51, 51), r)
-        else:
-            tex = self.stream_v_texture
-            if tex:
-                scaled = self._scaled(tex, r.width)
-                if direction == StreamDir.NORTH:
-                    scaled = pygame.transform.flip(scaled, False, True)
-                surface.blit(scaled, r.topleft)
-            else:
-                pygame.draw.rect(surface, (102, 51, 51), r)
-
-        vec = {
-            StreamDir.NORTH: pygame.Vector2(0, -1), StreamDir.SOUTH: pygame.Vector2(0, 1),
-            StreamDir.EAST: pygame.Vector2(1, 0), StreamDir.WEST: pygame.Vector2(-1, 0),
-        }[direction]
-        center = pygame.Vector2(r.center)
-        length = r.width * 0.35
-        tip = center + vec * length
-        base = center - vec * length * 0.5
-        pygame.draw.line(surface, (255, 255, 255), base, tip, 2)
-        perp = pygame.Vector2(-vec.y, vec.x) * 3
-        head_base = tip - vec * 4
-        pygame.draw.line(surface, (255, 255, 255), tip, head_base + perp, 2)
-        pygame.draw.line(surface, (255, 255, 255), tip, head_base - perp, 2)
-
-    def _draw_habitas(self, surface, frame: dict) -> None:
-        # Same texture choice as map_renderer.gd: the neutral marker for an
-        # unclaimed point, or the owned marker tinted toward the owning
-        # player's color (habitas_owned.png is a near-white base texture
-        # specifically designed for this multiply-tint, unlike the bot
-        # sprites' own multi-color art).
-        for hp in frame["habitas_points"]:
-            r = self._cell_rect(hp["pos"][0], hp["pos"][1])
-            owner = hp["owner"]
-            if owner >= 0:
-                base = PLAYER_COLORS[owner % len(PLAYER_COLORS)]
-                tint = tuple(int(c + (255 - c) * OWNED_BLEND) for c in base)
-                tex = self._owned_tinted(r.width, tint)
-            else:
-                tex = self._scaled(self.habitas_neutral_texture, r.width) if self.habitas_neutral_texture else None
-            if tex:
-                surface.blit(tex, r.topleft)
-            else:
-                color = PLAYER_COLORS[owner % len(PLAYER_COLORS)] if owner >= 0 else (255, 215, 0)
-                pygame.draw.circle(surface, color, r.center, r.width // 2 - 1, width=3)
-            if owner >= 0 and hp["azn"] > 0:
-                font = get_font(10)
-                label = font.render(str(hp["azn"]), True, (255, 255, 255))
-                surface.blit(label, (r.centerx - label.get_width() // 2, r.top - 12))
-
-    def _draw_azn(self, surface, frame: dict) -> None:
-        for node in frame["azn_nodes"]:
-            if node["qty"] <= 0:
-                continue
-            r = self._cell_rect(node["pos"][0], node["pos"][1])
-            if self.azn_texture:
-                surface.blit(self._scaled(self.azn_texture, r.width), r.topleft)
-            else:
-                pygame.draw.circle(surface, (230, 200, 60), r.center, max(3, r.width // 4))
-
-    def _draw_bots(self, surface, frame: dict) -> None:
-        for bot in frame["bots"]:
-            if not bot["alive"]:
-                continue
-            r = self._cell_rect(bot["pos"][0], bot["pos"][1])
-            sprite = self._get_sprite(bot["type"])
-            color = PLAYER_COLORS[bot["owner"] % len(PLAYER_COLORS)]
-
-            # Team color is a solid ring around the bot, not a tint blended into
-            # the sprite's own colors or a tiny corner dot — both were tested
-            # against red (LOW-density) terrain and were nearly invisible for
-            # the red player. A ring stays legible against any background and
-            # at any zoom level, and doesn't compete with the sprite's own
-            # colors so the bot-type icon underneath stays readable.
-            pygame.draw.circle(surface, color, r.center, r.width // 2, width=3)
-
-            if sprite:
-                # Shrink the icon just enough that the team ring isn't drawn
-                # over it — a bigger inset than this made the sprite shrink
-                # to a handful of pixels at the default zoom and become an
-                # indistinct blob rather than a recognizable bot type.
-                inset = max(1, r.width // 10)
-                icon_rect = r.inflate(-inset * 2, -inset * 2)
-                scaled = pygame.transform.smoothscale(sprite, icon_rect.size)
-                surface.blit(scaled, icon_rect.topleft)
-            else:
-                font = get_font(9)
-                label = font.render(bot["type"][4:6], True, color)
-                surface.blit(label, label.get_rect(center=r.center))
-
-            if bot["id"] == self.selected_bot_id:
-                pygame.draw.circle(surface, (255, 255, 255), r.center, r.width // 2 + 3, width=2)
-
-    def _get_sprite(self, bot_type: str) -> "pygame.Surface | None":
-        if bot_type not in self.bot_sprites:
-            self.bot_sprites[bot_type] = _load_bot_sprite(bot_type)
-        return self.bot_sprites[bot_type]
-
-    def _draw_hazards_frame(self, surface: "pygame.Surface", frame: dict) -> None:
-        """White cells: pale pulsing blobs with a nucleus — drawn
-        procedurally (no sprite asset exists for them) but sized and
-        animated so they read as alive, hostile tissue."""
+        last = len(self.log.frames) - 1
+        nxt = self.log.frames[min(self.current_frame + 1, last)]
+        f = self._interp()
+        nmap = {h["id"]: h for h in nxt.get("hazards", [])}
+        hz = []
         for h in frame.get("hazards", []):
-            if not h.get("alive", True):
+            n = nmap.get(h["id"])
+            if f > 0 and n is not None:
+                h = dict(h, pos=(h["pos"][0] + (n["pos"][0] - h["pos"][0]) * f,
+                                 h["pos"][1] + (n["pos"][1] - h["pos"][1]) * f))
+            hz.append(h)
+        A.draw_hazards(surface, origin, cs, hz)
+
+        ox, oy = origin
+        nxt_bots = self._bots_by_id(min(self.current_frame + 1, last))
+        for b in sorted(frame["bots"], key=lambda b: b["type"] in MOBILE):
+            if not b["alive"]:
                 continue
-            r = self._cell_rect(h["pos"][0], h["pos"][1])
-            pulse = 1.0 + 0.10 * math.sin(self._fx_clock * 4.0 + h["id"] * 1.7)
-            radius = int(r.width * 0.48 * pulse)
-            center = r.center
-            body = pygame.Surface((radius * 4, radius * 4), pygame.SRCALPHA)
-            pygame.draw.circle(body, (238, 240, 248, 215), (radius * 2, radius * 2), radius)
-            pygame.draw.circle(body, (205, 210, 232, 235), (radius * 2, radius * 2), int(radius * 0.55))
-            pygame.draw.circle(body, (160, 168, 205, 255), (radius * 2, radius * 2), int(radius * 0.25))
-            surface.blit(body, (center[0] - radius * 2, center[1] - radius * 2))
+            p = self._bot_world_pos(b["id"])
+            nb = nxt_bots.get(b["id"])
+            dx = (nb["pos"][0] - b["pos"][0]) if nb else 0
+            dy = (nb["pos"][1] - b["pos"][1]) if nb else 0
+            if dx or dy:
+                n = math.hypot(dx, dy)
+                self._headings[b["id"]] = (dx / n, dy / n)
+            heading = self._headings.get(b["id"], (1.0, 0.0) if b["owner"] == 0 else (-1.0, 0.0))
+            c = (ox + (p[0] + 0.5) * cs, oy + (p[1] + 0.5) * cs)
+            if cs >= 6 and b["type"] in MOBILE:
+                pts = []
+                for k in range(5, 0, -1):
+                    j = self.current_frame - k
+                    if j < 0:
+                        continue
+                    old = self._bots_by_id(j).get(b["id"])
+                    if old is not None:
+                        q = (ox + (old["pos"][0] + 0.5) * cs, oy + (old["pos"][1] + 0.5) * cs)
+                        if not pts or pts[-1] != q:
+                            pts.append(q)
+                pts.append(c)
+                if len(pts) > 1:
+                    A.draw_trail(surface, pts, T.player_color(b["owner"]), cs)
+            spec = BotTypeRegistry.get_type(b["type"])
+            A.draw_bot(surface, c, cs, b, heading, b["id"] == self.selected_bot_id,
+                       spec.get("hp", 0), spec.get("capacity", 0))
 
-    def _fx_frame(self, kind: str) -> "pygame.Surface | None":
-        frames = self.fx.get(kind) or []
-        if not frames:
-            return None
-        return frames[int(self._fx_clock * 10) % len(frames)]
+        A.draw_particles(surface, origin, cs)
+        if getattr(self, "_vignette", None) is None or self._vignette.get_size() != self.canvas_rect.size:
+            self._vignette = T.vignette(self.canvas_rect.size, 140)
+        surface.blit(self._vignette, self.canvas_rect.topleft)
 
-    def _draw_effects(self, surface: "pygame.Surface", frame: dict) -> None:
-        """Overlay this turn's events where they happened: attack tracers,
-        impact/build/collect/destruct animations. Loops while the frame is
-        current, so stepping through turns shows exactly what changed."""
-        bot_pos = {b["id"]: tuple(b["pos"]) for b in frame["bots"]}
-        hazard_pos = {h["id"]: tuple(h["pos"]) for h in frame.get("hazards", [])}
-        size = int(CELL_SIZE * self.zoom * 1.7)
-
-        def blit_fx(kind: str, cell: tuple[int, int]) -> None:
-            img = self._fx_frame(kind)
-            if img is None:
-                return
-            r = self._cell_rect(cell[0], cell[1])
-            scaled = pygame.transform.smoothscale(img, (size, size))
-            surface.blit(scaled, (r.centerx - size // 2, r.centery - size // 2))
-
-        def tracer(src: tuple[int, int] | None, dst: tuple[int, int],
-                    color: tuple[int, int, int], width: int = 2) -> None:
-            if src is None:
-                return
-            a = self._cell_rect(src[0], src[1]).center
-            b = self._cell_rect(dst[0], dst[1]).center
-            pygame.draw.line(surface, color, a, b, width)
-
-        for e in frame.get("events", []):
-            t = e.get("type")
-            if t == "attack":
-                at = tuple(e.get("at", (0, 0)))
-                tracer(bot_pos.get(e.get("attacker")), at, (255, 235, 130))
-                blit_fx("attack", at)
-            elif t == "attack_blocked":
-                at = tuple(e.get("at", (0, 0)))
-                tracer(bot_pos.get(e.get("attacker")), at, (120, 120, 130), 1)
-            elif t == "hazard_attack":
-                at = tuple(e.get("at", (0, 0)))
-                tracer(hazard_pos.get(e.get("hazard")), at, (235, 238, 250))
-                blit_fx("attack", at)
-            elif t == "bot_built":
-                pos = bot_pos.get(e.get("new_bot"))
-                if pos:
-                    blit_fx("built", pos)
-            elif t == "azn_collected":
-                node = e.get("node")
-                if node:
-                    blit_fx("collect", tuple(node))
-            elif t in ("bot_destroyed", "hazard_destroyed"):
-                at = e.get("at")
-                if at:
-                    blit_fx("destruct", tuple(at))
-            elif t in ("auto_destruct", "self_destruct"):
-                pos = bot_pos.get(e.get("bot_id"))
-                if pos:
-                    blit_fx("destruct", pos)
-
-    # Same legend the Godot HUD shows (hud.gd's legend_entries) — texture
-    # + label pairs, reusing the textures already loaded for the canvas
-    # itself rather than loading separate copies.
-    def _legend_entries(self) -> list[tuple["pygame.Surface | None", str]]:
-        return [
-            (self.terrain_textures.get(Density.LOW), "Low density (2 turns)"),
-            (self.terrain_textures.get(Density.MEDIUM), "Medium density (3 turns)"),
-            (self.terrain_textures.get(Density.HIGH), "High density (4 turns)"),
-            (self.terrain_textures.get(Density.BONE), "Bone (impassable)"),
-            (self.stream_h_texture, "Bloodstream"),
-            (self.habitas_neutral_texture, "Habitas Point"),
-            (self.azn_texture, "AZN Node"),
-        ]
-
-    def _draw_hud(self, surface: "pygame.Surface", frame: dict) -> None:
-        x = self.screen_size[0] - SIDEBAR_WIDTH
-        rect = pygame.Rect(x, CONTROL_BAR_HEIGHT, SIDEBAR_WIDTH, self.screen_size[1] - CONTROL_BAR_HEIGHT)
-        pygame.draw.rect(surface, (32, 32, 38), rect)
-        pygame.draw.line(surface, (12, 12, 16), (x, CONTROL_BAR_HEIGHT), (x, self.screen_size[1]), 2)
-
-        L = self._hud_layout
-        map_label = f"Map: {self.log.map_name}"
         if self.missing_map_name:
-            map_label += "  (file missing!)"
-        draw_text(surface, map_label, (x + 12, L["map_info"]), size=12,
-                  color=(230, 150, 110) if self.missing_map_name else (160, 165, 180))
-        draw_text(surface, f"Turn {frame['turn']} / {self.log.total_turns}", (x + 12, L["turn"]), size=15, color=(235, 235, 235))
+            T.pill(surface, f"Map “{self.missing_map_name}” not found — walls and streams are missing",
+                   (self.canvas_rect.centerx, self.canvas_rect.y + 12), T.DANGER, anchor="midtop")
+        if self.follow_selected:
+            T.pill(surface, "Following bot · C to stop", (self.canvas_rect.x + 12, self.canvas_rect.y + 12), T.ACCENT)
+        surface.set_clip(clip)
 
-        self.turn_slider.draw(surface)
+    # --- top: scoreboard
 
-        draw_text(surface, "Scores", (x + 12, L["scores_header"]), size=12, color=(160, 165, 180))
-        y = L["score_rows"]
-        for pid_str, score in sorted(frame["scores"].items(), key=lambda kv: int(kv[0])):
-            pid = int(pid_str)
-            color = PLAYER_COLORS[pid % len(PLAYER_COLORS)]
-            alive = sum(1 for b in frame["bots"] if b["owner"] == pid and b["alive"])
-            pygame.draw.rect(surface, color, (x + 12, y + 2, 10, 10))
-            draw_text(surface, f"Player {pid + 1}: {score} pts  ({alive} bots alive)", (x + 28, y), size=12)
-            y += 20
+    def _names(self):
+        s = list(self.log.player_strategies) if self.log else []
+        return [_pretty(s[0]) if s else "Player 1", _pretty(s[1]) if len(s) > 1 else "Player 2"]
 
-        if "bonus" in L:
-            # SCO-03: name the prize and who (if anyone) is collecting it.
-            owners = {hp["owner"] for hp in frame["habitas_points"]}
-            n_points = len(frame["habitas_points"])
-            holder = owners.pop() if len(owners) == 1 and -1 not in owners and n_points > 0 else None
-            if holder is not None:
-                color = PLAYER_COLORS[holder % len(PLAYER_COLORS)]
-                text = f"Hold-all bonus: P{holder + 1} collecting +{self.map.bonus_hold_all}/turn!"
-            else:
-                color = (150, 155, 168)
-                text = f"Hold all {n_points} points: +{self.map.bonus_hold_all}/turn"
-            draw_text(surface, text, (x + 12, L["bonus"]), size=11, color=color)
+    def _draw_scoreboard(self, surface):
+        W = self.screen_size[0]
+        pygame.draw.rect(surface, T.PANEL, (0, 0, W, TOP_H))
+        pygame.draw.line(surface, T.LINE, (0, TOP_H - 1), (W, TOP_H - 1))
+        frame = self.log.frames[self.current_frame]
+        s0 = int(frame["scores"].get("0", 0))
+        s1 = int(frame["scores"].get("1", 0))
+        names = self._names()
+        cx = W // 2
+        c0, c1 = T.player_color(0), T.player_color(1)
 
-        if self.current_frame == len(self.log.frames) - 1:
-            draw_text(surface, f"Winner: Player {self.log.winner_id + 1}", (x + 12, L["winner"]), size=14, color=(120, 230, 140))
+        bar = pygame.Rect(0, 0, max(140, min(340, W - 720)), 10)
+        bar.center = (cx, 42)
+        share = 0.5 if s0 + s1 == 0 else s0 / (s0 + s1)
+        split = bar.x + int(bar.width * share)
+        pygame.draw.rect(surface, T.BG, bar, border_radius=5)
+        if split > bar.x:
+            pygame.draw.rect(surface, T.mix(T.PANEL, c0, 0.85), (bar.x, bar.y, split - bar.x, bar.h),
+                             border_top_left_radius=5, border_bottom_left_radius=5)
+        if split < bar.right:
+            pygame.draw.rect(surface, T.mix(T.PANEL, c1, 0.85), (split, bar.y, bar.right - split, bar.h),
+                             border_top_right_radius=5, border_bottom_right_radius=5)
+        T.blit_glow(surface, (split, bar.centery), 16, (255, 255, 255), 0.5)
+        pygame.draw.line(surface, (255, 255, 255), (split, bar.y - 3), (split, bar.bottom + 2), 2)
+        T.text(surface, f"TURN {frame['turn']} / {self.log.total_turns}", (cx, 18), size=11, color=T.TEXT_DIM,
+               bold=True, anchor="center")
 
-        draw_text(surface, "Map Legend", (x + 12, L["legend_header"]), size=12, color=(160, 165, 180))
-        y = L["legend_rows"]
-        for tex, label in self._legend_entries():
-            if tex:
-                surface.blit(self._scaled(tex, 12), (x + 12, y + 1))
-            draw_text(surface, label, (x + 30, y), size=10, color=(185, 188, 196))
-            y += 16
-        if self._has_hazards:
-            pygame.draw.circle(surface, (238, 240, 248), (x + 18, y + 7), 6)
-            pygame.draw.circle(surface, (160, 168, 205), (x + 18, y + 7), 3)
-            draw_text(surface, "White cell (attacks all bots)", (x + 30, y), size=10, color=(185, 188, 196))
-            y += 16
+        f28 = T.font(28, True)
+        T.text(surface, str(s0), (bar.x - 16, 33), size=28, color=c0, bold=True, anchor="midright")
+        T.text(surface, str(s1), (bar.right + 16, 33), size=28, color=c1, bold=True, anchor="midleft")
+        nx0 = bar.x - 16 - f28.size(str(s0))[0] - 16
+        nx1 = bar.right + 16 + f28.size(str(s1))[0] + 16
+        lead = 0 if s0 > s1 else (1 if s1 > s0 else None)
+        T.text(surface, T.ellipsize(names[0], 15, max(60, nx0 - 112), True), (nx0, 25), size=15,
+               color=T.TEXT, bold=True, anchor="midright")
+        T.text(surface, ("LEADING · " if lead == 0 else "") + "CYAN", (nx0, 45), size=10,
+               color=c0, bold=True, anchor="midright")
+        T.text(surface, T.ellipsize(names[1], 15, max(60, W - 62 - nx1), True), (nx1, 25), size=15,
+               color=T.TEXT, bold=True, anchor="midleft")
+        T.text(surface, "AMBER" + (" · LEADING" if lead == 1 else ""), (nx1, 45), size=10,
+               color=c1, bold=True, anchor="midleft")
+        self.btn_panel.pressed = self.panel_open
+        self.btn_panel.draw(surface)
 
-        # Event ticker: the last few notable events up to the current turn
-        # — the story of the match so far, wherever you've scrubbed to.
-        # Rows are limited to what fits above the bottom-anchored Bot
-        # Inspector: at small window heights the two used to overlap
-        # (verified by screenshot at 1000x620).
-        inspector_top = self._inspector_top()
-        max_rows = max(0, (inspector_top - 8 - L["ticker_rows"]) // 15)
-        self._ticker_rects = []  # reset first: stale rects = ghost click targets
-        if L["ticker_header"] + 14 > inspector_top:
-            return
-        draw_text(surface, "Events (click to jump)", (x + 12, L["ticker_header"]), size=12, color=(160, 165, 180))
-        if max_rows == 0:
-            return
-        recent = [(t, txt) for t, txt in self._timeline if t <= frame["turn"]][-min(5, max_rows):]
-        ty = L["ticker_rows"]
-        if not recent:
-            draw_text(surface, "Nothing yet.", (x + 12, ty), size=10, color=(120, 124, 138))
-        font10 = get_font(10)
-        max_w = SIDEBAR_WIDTH - 24
+    # --- right: panel
+
+    def _draw_panel(self, surface):
+        W, H = self.screen_size
+        x0 = W - PANEL_W
+        rect = pygame.Rect(x0, TOP_H, PANEL_W, H - TOP_H - BOTTOM_H)
+        pygame.draw.rect(surface, T.PANEL, rect)
+        pygame.draw.line(surface, T.LINE, rect.topleft, rect.bottomleft)
+        frame = self.log.frames[self.current_frame]
+        x = x0 + 16
+        y = rect.y + 14
+        iw = PANEL_W - 32
+
+        T.text(surface, (self.log.map_name or "Unknown map").upper(), (x, y), size=11, color=T.TEXT_DIM, bold=True)
+        if self.match_seed is not None:
+            T.text(surface, f"seed {self.match_seed}", (x + iw, y), size=11, color=T.TEXT_FAINT, anchor="topright")
+        y += 26
+
+        # Swarms: what each side has on the board right now.
+        counts = [{}, {}]
+        for b in frame["bots"]:
+            if b["alive"] and b["owner"] in (0, 1):
+                counts[b["owner"]][b["type"]] = counts[b["owner"]].get(b["type"], 0) + 1
+        for p in (0, 1):
+            col = T.player_color(p)
+            T.text(surface, f"{T.PLAYER_NAMES[p]} swarm", (x, y), size=12, color=col, bold=True)
+            T.text(surface, f"{sum(counts[p].values())} bots", (x + iw, y), size=12, color=T.TEXT_DIM, anchor="topright")
+            y += 22
+            gx = x
+            for typ in TYPE_ORDER:
+                n = counts[p].get(typ, 0)
+                if not n:
+                    continue
+                self.arena.draw_bot(surface, (gx + 9, y + 9), 15, {"owner": p, "type": typ, "hp": 1, "azn": 0},
+                                    (1, 0), False, 0, 0)
+                T.text(surface, str(n), (gx + 21, y + 2), size=12, color=T.TEXT, bold=True)
+                gx += 46
+                if gx > x + iw - 40:
+                    gx = x
+                    y += 24
+            if not counts[p]:
+                T.text(surface, "wiped out", (x, y + 2), size=11, color=T.DANGER)
+            y += 30
+
+        # Score race: both scores over the match so far.
+        T.text(surface, "SCORE RACE", (x, y), size=11, color=T.TEXT_DIM, bold=True)
+        y += 18
+        g = pygame.Rect(x, y, iw, 66)
+        T.panel(surface, g, color=T.BG, border=T.LINE, radius=8)
+        series = self._score_series
+        top = max(1, max(max(a, b) for a, b in series))
+        n = len(series)
+        upto = self.current_frame
+        step = max(1, n // iw)
+        for p in (0, 1):
+            pts = []
+            for i in list(range(0, upto + 1, step)) + [upto]:
+                pts.append((g.x + 6 + (g.width - 12) * i / max(1, n - 1),
+                            g.bottom - 6 - (g.height - 12) * series[i][p] / top))
+            if len(pts) > 1:
+                pygame.draw.lines(surface, T.player_color(p), False, pts, 2)
+        y = g.bottom + 18
+
+        # Play-by-play.
+        insp_h = 172 if self.selected_bot_id is not None else 62
+        feed_bottom = rect.bottom - insp_h - 18
+        T.text(surface, "PLAY-BY-PLAY", (x, y), size=11, color=T.TEXT_DIM, bold=True)
+        T.text(surface, "click to jump", (x + iw, y), size=10, color=T.TEXT_FAINT, anchor="topright")
+        y += 22
+        rows = max(0, (feed_bottom - y) // 22)
+        recent = [e for e in self._timeline if e[0] <= frame["turn"]][-rows:] if rows else []
+        self._feed_rects = []
         mouse = pygame.mouse.get_pos()
-        for t, txt in recent:
-            line = f"T{t}  {txt}"
-            while line and font10.size(line + "...")[0] > max_w and len(line) > 8:
-                line = line[:-1]
-            if line != f"T{t}  {txt}":
-                line += "..."
-            row = pygame.Rect(x + 10, ty - 1, SIDEBAR_WIDTH - 20, 14)
-            hovered = row.collidepoint(mouse)
-            if hovered:
-                pygame.draw.rect(surface, (48, 52, 64), row, border_radius=2)
-            failure = "crashed" in txt or "budget" in txt
-            draw_text(surface, line, (x + 12, ty), size=10,
-                      color=(240, 160, 130) if failure else ((225, 228, 240) if hovered else (200, 203, 214)))
-            self._ticker_rects.append((row, t))
-            ty += 15
+        if not recent and rows:
+            T.text(surface, "Nothing yet — the swarms are deploying.", (x, y), size=11, color=T.TEXT_FAINT)
+        for turn, txt, player in reversed(recent):
+            r = pygame.Rect(x - 6, y - 3, iw + 12, 21)
+            if r.collidepoint(mouse):
+                pygame.draw.rect(surface, T.PANEL_HI, r, border_radius=5)
+            bad = "crashed" in txt or "ms —" in txt
+            col = T.DANGER if bad else (T.player_color(player) if player in (0, 1) else T.TEXT_DIM)
+            pygame.draw.circle(surface, col, (x + 3, y + 7), 4)
+            T.text(surface, f"{turn}", (x + 13, y), size=10, color=T.TEXT_FAINT, mono=True)
+            T.text(surface, T.ellipsize(txt, 11, iw - 52), (x + 48, y), size=11, color=T.DANGER if bad else T.TEXT)
+            self._feed_rects.append((r, turn))
+            y += 22
 
-    # Base inspector height, plus extra room for the one-sentence bot
-    # description that appears once a bot is selected. The extra is only
-    # claimed while something is selected, so the Events ticker above
-    # (which clips to _inspector_top) keeps its space the rest of the time.
-    INSPECTOR_BASE_H = 150
-    INSPECTOR_DESC_EXTRA = 42
-
-    def _inspector_top(self) -> int:
-        extra = self.INSPECTOR_DESC_EXTRA if self.selected_bot_id is not None else 0
-        return self.screen_size[1] - (self.INSPECTOR_BASE_H + extra) - 8
-
-    @staticmethod
-    def _wrap_text(text: str, font: "pygame.font.Font", max_w: int) -> list[str]:
-        lines, cur = [], ""
-        for word in text.split():
-            candidate = (cur + " " + word).strip()
-            if font.size(candidate)[0] <= max_w:
-                cur = candidate
-            else:
-                if cur:
-                    lines.append(cur)
-                cur = word
-        if cur:
-            lines.append(cur)
-        return lines
-
-    def _draw_inspector(self, surface: "pygame.Surface", frame: dict) -> None:
-        # Always visible (placeholder text when nothing's selected) rather
-        # than only appearing once a bot is clicked — matches the Godot
-        # HUD's persistent "Bot Inspector" panel, and means a first-time
-        # user can see right away that bots are clickable at all.
-        x = self.screen_size[0] - SIDEBAR_WIDTH
-        y = self._inspector_top()
-        rect = pygame.Rect(x + 8, y, SIDEBAR_WIDTH - 16, self.screen_size[1] - 8 - y)
-        pygame.draw.rect(surface, (45, 48, 58), rect, border_radius=4)
-        pygame.draw.rect(surface, (90, 95, 110), rect, width=1, border_radius=4)
-        draw_text(surface, "Bot Inspector", (rect.x + 8, rect.y + 6), size=12, color=(160, 165, 180))
-
-        bot = None
-        if self.selected_bot_id is not None:
-            bot = next((b for b in frame["bots"] if b["id"] == self.selected_bot_id), None)
-        if bot is None:
-            draw_text(surface, "Click a bot on the map to inspect it.", (rect.x + 8, rect.y + 28), size=11, color=(150, 150, 150))
+        # Inspector.
+        ir = pygame.Rect(x0 + 10, rect.bottom - insp_h - 10, PANEL_W - 20, insp_h)
+        T.panel(surface, ir, color=T.PANEL_HI, border=T.LINE, radius=10)
+        bot = self._bots_by_id(self.current_frame).get(self.selected_bot_id) if self.selected_bot_id is not None else None
+        if bot is None or not bot["alive"]:
+            msg = "That bot is gone." if self.selected_bot_id is not None else "Click any bot to inspect it."
+            T.text(surface, msg, (ir.x + 14, ir.y + 13), size=12, color=T.TEXT_DIM)
+            T.text(surface, "C follows it with the camera.", (ir.x + 14, ir.y + 33), size=11, color=T.TEXT_FAINT)
             return
+        col = T.player_color(bot["owner"])
+        spec = BotTypeRegistry.get_type(bot["type"])
+        self.arena.draw_bot(surface, (ir.x + 26, ir.y + 27), 24, dict(bot, hp=1, azn=0), (1, 0), False, 0, 0)
+        T.text(surface, TYPE_SHORT.get(bot["type"], bot["type"]), (ir.x + 52, ir.y + 12), size=14, color=T.TEXT, bold=True)
+        T.text(surface, f"{T.PLAYER_NAMES[bot['owner']]} · #{bot['id']}", (ir.x + 52, ir.y + 31), size=11, color=col)
+        yy = ir.y + 54
+        line, lines = "", []
+        for w in BotTypeRegistry.get_description(bot["type"]).split():
+            if T.font(11).size((line + " " + w).strip())[0] > ir.width - 28:
+                lines.append(line)
+                line = w
+            else:
+                line = (line + " " + w).strip()
+        lines.append(line)
+        if len(lines) > 3:
+            lines = lines[:3]
+            lines[2] = T.ellipsize(lines[2] + " …", 11, ir.width - 28)
+        for ln in lines[:3]:
+            T.text(surface, ln, (ir.x + 14, yy), size=11, color=T.TEXT_DIM)
+            yy += 15
+        yy += 8
+        max_hp = spec.get("hp", 0) or 1
+        self._stat_bar(surface, ir.x + 14, yy, ir.width - 28, "HP", bot["hp"], max_hp,
+                       T.mix(T.DANGER, T.GOOD, max(0.0, min(1.0, bot["hp"] / max_hp))))
+        yy += 22
+        cap = spec.get("capacity", 0)
+        if cap:
+            self._stat_bar(surface, ir.x + 14, yy, ir.width - 28, "AZN", bot["azn"], cap, T.GOOD)
+        else:
+            T.text(surface, f"Doing: {bot['action'] or 'nothing'}", (ir.x + 14, yy), size=11, color=T.TEXT_DIM)
 
-        ty = rect.y + 26
-        draw_text(surface, f"#{bot['id']} {bot['type']}", (rect.x + 8, ty), size=11)
-        ty += 16
+    def _stat_bar(self, surface, x, y, w, label, v, vmax, color):
+        T.text(surface, label, (x, y), size=10, color=T.TEXT_FAINT, bold=True)
+        r = pygame.Rect(x + 34, y + 3, w - 34 - 60, 8)
+        pygame.draw.rect(surface, T.BG, r, border_radius=4)
+        pygame.draw.rect(surface, color, (r.x, r.y, r.width * max(0, min(1, v / vmax)), r.height), border_radius=4)
+        T.text(surface, f"{v} / {vmax}", (x + w, y), size=10, color=T.TEXT_DIM, anchor="topright")
 
-        # One-sentence what-does-this-do, from the same data file as the
-        # stats (data/bot_types.json) — a spectator shouldn't need the
-        # guide open to understand what the thing they clicked is for.
-        description = BotTypeRegistry.get_description(bot["type"])
-        font10 = get_font(10)
-        for line in self._wrap_text(description, font10, rect.width - 16)[:3]:
-            draw_text(surface, line, (rect.x + 8, ty), size=10, color=(185, 188, 200))
-            ty += 13
-        ty += 3
+    # --- bottom: transport
 
-        lines = [
-            f"Owner: Player {bot['owner'] + 1}",
-            f"HP: {bot['hp']}",
-            f"AZN carried: {bot['azn']}",
-            f"Position: {tuple(bot['pos'])}",
-            f"Action: {bot['action']}",
-            f"Alive: {bot['alive']}",
-        ]
-        for line in lines:
-            draw_text(surface, line, (rect.x + 8, ty), size=11)
-            ty += 15
+    def _draw_transport(self, surface):
+        W, H = self.screen_size
+        rect = pygame.Rect(0, H - BOTTOM_H, W, BOTTOM_H)
+        pygame.draw.rect(surface, T.PANEL, rect)
+        pygame.draw.line(surface, T.LINE, rect.topleft, rect.topright)
+        for b in (self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_replays, self.btn_new):
+            b.draw(surface)
+        mouse = pygame.mouse.get_pos()
+        for r, i, label in self.speed_rects:
+            on = i == self.speed_index
+            if on:
+                pygame.draw.rect(surface, T.mix(T.PANEL, T.ACCENT, 0.22), r, border_radius=6)
+                pygame.draw.rect(surface, T.ACCENT, r, 1, border_radius=6)
+            elif r.collidepoint(mouse):
+                pygame.draw.rect(surface, T.PANEL_HI, r, border_radius=6)
+            T.text(surface, label, r.center, size=11, color=T.ACCENT if on else T.TEXT_DIM, bold=on, anchor="center")
+
+        # Timeline with the match's key moments: ▼ lead changes, | kills,
+        # · new bots, red dots for strategy crashes.
+        tl = self.timeline_rect
+        n = max(1, len(self.log.frames) - 1)
+        track = pygame.Rect(tl.x, tl.centery - 3, tl.width, 6)
+        pygame.draw.rect(surface, T.BG, track, border_radius=3)
+        done = int(tl.width * self.current_frame / n)
+        if done > 0:
+            pygame.draw.rect(surface, T.mix(T.PANEL, T.ACCENT, 0.55), (track.x, track.y, done, track.h), border_radius=3)
+        for i, kind, p in self._marks:
+            mx = tl.x + int(tl.width * i / n)
+            col = T.player_color(p)
+            if kind == "kill":
+                pygame.draw.line(surface, col, (mx, tl.y + 1), (mx, tl.y + 9), 2)
+            elif kind == "built":
+                pygame.draw.circle(surface, T.mix(T.PANEL, col, 0.7), (mx, tl.bottom - 4), 2)
+            elif kind == "lead":
+                pygame.draw.polygon(surface, col, [(mx - 5, tl.y - 1), (mx + 5, tl.y - 1), (mx, tl.y + 6)])
+            elif kind == "error":
+                pygame.draw.circle(surface, T.DANGER, (mx, tl.bottom - 4), 2)
+        hx = tl.x + done
+        T.blit_glow(surface, (hx, tl.centery), 16, T.ACCENT, 0.6)
+        pygame.draw.circle(surface, T.TEXT, (hx, tl.centery), 7)
+        pygame.draw.circle(surface, T.ACCENT, (hx, tl.centery), 7, 2)
+        if tl.inflate(0, 8).collidepoint(mouse):
+            t = max(0.0, min(1.0, (mouse[0] - tl.x) / tl.width))
+            turn = self.log.frames[round(t * n)]["turn"]
+            T.pill(surface, f"turn {turn}", (mouse[0], tl.y - 6), T.TEXT, anchor="midbottom")
+
+    # --- overlays
+
+    def _dim(self, surface, alpha=170):
+        s = pygame.Surface(self.screen_size, pygame.SRCALPHA)
+        s.fill((6, 4, 8, alpha))
+        surface.blit(s, (0, 0))
+
+    def _thumb(self, path):
+        if path not in self._thumbs:
+            m = load_from_file(path) if path and os.path.exists(path) else None
+            self._thumbs[path] = bake_terrain(m, 4) if m else None
+        return self._thumbs[path]
+
+    def _draw_setup(self, surface):
+        if self.log is not None:
+            self._dim(surface)
+        card = self.setup_rect
+        T.blit_glow(surface, card.center, card.width // 2, (60, 20, 50), 0.5)
+        T.panel(surface, card, color=T.PANEL, border=T.LINE, radius=16)
+        T.text(surface, "New match", (card.x + 24, card.y + 22), size=24, color=T.TEXT, bold=True)
+        T.text(surface, "Choose the body to fight in and the two programs that steer each swarm.",
+               (card.x + 24, card.y + 54), size=12, color=T.TEXT_DIM)
+        mouse = pygame.mouse.get_pos()
+        self._choice_card(surface, self.card_map, "BODY MAP", _pretty(self.selected_map), T.GOLD, mouse,
+                          thumb=self._thumb(self.selected_map), hint="Click to choose a map")
+        self._choice_card(surface, self.card_p0, "CYAN", _pretty(self.selected_p0), T.player_color(0), mouse,
+                          player=0, hint="Click to choose a strategy")
+        self._choice_card(surface, self.card_p1, "AMBER", _pretty(self.selected_p1), T.player_color(1), mouse,
+                          player=1, hint="Click to choose a strategy")
+        vs = ((self.card_p0.right + self.card_p1.left) // 2, self.card_p0.y + 88)
+        pygame.draw.circle(surface, T.BG, vs, 18)
+        pygame.draw.circle(surface, T.LINE, vs, 18, 1)
+        T.text(surface, "VS", vs, size=12, color=T.TEXT, bold=True, anchor="center")
+        self.btn_swap.rect.center = (vs[0], vs[1] + 38)
+        for b in self._active_buttons():
+            if b is not self.btn_menu:
+                b.draw(surface)
+        T.text(surface, "or press Enter", (self.btn_start.rect.centerx, self.btn_start.rect.bottom + 5),
+               size=10, color=T.TEXT_FAINT, anchor="midtop")
+
+    def _choice_card(self, surface, r, label, value, color, mouse, thumb=None, player=None, hint=""):
+        hover = r.collidepoint(mouse) and not self.btn_swap.rect.collidepoint(mouse)
+        T.panel(surface, r, color=T.PANEL_HI if hover else T.BG, border=color if hover else T.LINE, radius=12)
+        T.text(surface, label, (r.x + 14, r.y + 12), size=11, color=color, bold=True)
+        inner = pygame.Rect(r.x + 14, r.y + 34, r.width - 28, 118)
+        if thumb is not None:
+            th = pygame.transform.smoothscale(thumb, (inner.height, inner.height))
+            surface.blit(th, th.get_rect(center=inner.center))
+        elif player is not None:
+            T.blit_glow(surface, inner.center, 64, color, 0.8)
+            for k, typ in enumerate(("NanoCollector", "NanoAI", "NanoNeedle")):
+                self.arena.draw_bot(surface, (inner.centerx + (k - 1) * 46, inner.centery + (10 if k != 1 else -6)),
+                                    32 if k == 1 else 24, {"owner": player, "type": typ, "hp": 1, "azn": 0},
+                                    (1 if player == 0 else -1, 0), False, 0, 0)
+        T.text(surface, T.ellipsize(value, 16, r.width - 28, True), (r.x + 14, inner.bottom + 14),
+               size=16, color=T.TEXT, bold=True)
+        T.text(surface, hint, (r.x + 14, inner.bottom + 40), size=11, color=T.TEXT_FAINT)
+
+    def _draw_simulating(self, surface):
+        self._dim(surface, 190)
+        W, H = self.screen_size
+        t = time.monotonic() - self._match_started_at
+        c = (W // 2, H // 2 - 30)
+        for i in range(12):
+            a = t * 3 + i * math.tau / 12
+            k = (i + 1) / 12
+            T.blit_glow(surface, (c[0] + math.cos(a) * 46, c[1] + math.sin(a) * 46), int(10 + 10 * k),
+                        T.player_color(i % 2), k)
+        T.text(surface, "Injecting the swarms…", (c[0], c[1] + 84), size=20, color=T.TEXT, bold=True, anchor="center")
+        T.text(surface, f"Simulating {_pretty(self.selected_p0)} vs {_pretty(self.selected_p1)} · {t:.1f}s",
+               (c[0], c[1] + 112), size=12, color=T.TEXT_DIM, anchor="center")
+
+    def _draw_result(self, surface):
+        self._dim(surface, 150)
+        rc = self.result_rect
+        fs = self.log.final_scores
+        s0 = int(fs.get("0", fs.get(0, 0)))
+        s1 = int(fs.get("1", fs.get(1, 0)))
+        w = self.log.winner_id
+        tie = s0 == s1 or w is None or w < 0
+        col = T.GOLD if tie else T.player_color(w)
+        T.blit_glow(surface, (rc.centerx, rc.y + 60), 220, col, 0.5)
+        T.panel(surface, rc, color=T.PANEL, border=col, radius=18)
+        names = self._names()
+        title = "DRAW" if tie else f"{T.PLAYER_NAMES[w].upper()} WINS"
+        T.text(surface, title, (rc.centerx, rc.y + 46), size=40, color=col, bold=True, anchor="center")
+        if not tie:
+            T.text(surface, names[w], (rc.centerx, rc.y + 82), size=14, color=T.TEXT, anchor="center")
+        c0, c1 = T.player_color(0), T.player_color(1)
+        T.text(surface, str(s0), (rc.centerx - 26, rc.y + 122), size=34, color=c0, bold=True, anchor="midright")
+        T.text(surface, ":", (rc.centerx, rc.y + 120), size=30, color=T.TEXT_FAINT, bold=True, anchor="center")
+        T.text(surface, str(s1), (rc.centerx + 26, rc.y + 122), size=34, color=c1, bold=True, anchor="midleft")
+        y = rc.y + 166
+        for label, key in (("Bots built", "built"), ("Bots lost", "lost"), ("Kills", "kills"), ("AZN harvested", "azn")):
+            T.text(surface, str(self._stats[0][key]), (rc.centerx - 92, y), size=14, color=c0, bold=True, anchor="midright")
+            T.text(surface, label, (rc.centerx, y), size=12, color=T.TEXT_DIM, anchor="center")
+            T.text(surface, str(self._stats[1][key]), (rc.centerx + 92, y), size=14, color=c1, bold=True, anchor="midleft")
+            y += 25
+        for b in (self.btn_rematch, self.btn_watch, self.btn_result_new):
+            b.draw(surface)
+        T.text(surface, "R rematch · N new match · Esc to look around", (rc.centerx, rc.bottom + 12),
+               size=11, color=T.TEXT_DIM, anchor="midtop")
+
+    def _draw_toast(self, surface):
+        W, H = self.screen_size
+        T.pill(surface, self.toast, (W // 2, H - BOTTOM_H - 16), T.GOLD, size=12, anchor="midbottom")

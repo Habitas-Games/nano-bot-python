@@ -504,7 +504,7 @@ class MapEditorScreen:
     # --- draw ---
 
     def draw(self, surface: "pygame.Surface") -> None:
-        surface.fill((30, 30, 30))
+        surface.fill((16, 12, 20))
 
         selection = {"type": self.edit_selected_type, "index": self.edit_selected_index}
         pending_hazard = self.tools["hazard"].pending if self.active_tool_name == "hazard" else None
@@ -538,7 +538,7 @@ class MapEditorScreen:
             self._draw_modal(surface)
 
     def _draw_top_bar(self, surface: "pygame.Surface") -> None:
-        pygame.draw.rect(surface, (20, 20, 20), (0, 0, self.canvas_rect.width, STATUS_BAR_HEIGHT))
+        pygame.draw.rect(surface, (24, 19, 30), (0, 0, self.canvas_rect.width, STATUS_BAR_HEIGHT))
 
         # The active tool/tile indicator: what you click will paint *this*,
         # shown as the real texture for Terrain/Stream (not just a color
@@ -600,8 +600,8 @@ class MapEditorScreen:
 
         box_rect = pygame.Rect(box_x, box_y, box_w, box_h)
         self._modal_box_rect = box_rect
-        pygame.draw.rect(surface, (45, 48, 58), box_rect, border_radius=6)
-        pygame.draw.rect(surface, (90, 95, 110), box_rect, width=2, border_radius=6)
+        pygame.draw.rect(surface, (34, 27, 42), box_rect, border_radius=12)
+        pygame.draw.rect(surface, (80, 66, 96), box_rect, width=1, border_radius=12)
 
         if m["type"] == "message":
             draw_text(surface, m["text"], (box_x + 16, box_y + 20), size=14)

@@ -5,7 +5,14 @@ screen. Run: python main.py"""
 
 from __future__ import annotations
 
+import os
 import sys
+
+# Tell the desktop which app this window belongs to, so GNOME shows the
+# nano-bot icon in the dock (matches StartupWMClass in install-desktop.sh).
+APP_ID = "io.github.habitas_games.NanoBot"
+os.environ.setdefault("SDL_VIDEO_X11_WMCLASS", APP_ID)
+os.environ.setdefault("SDL_VIDEO_WAYLAND_WMCLASS", APP_ID)
 
 import pygame
 
@@ -26,6 +33,12 @@ class App:
     def __init__(self):
         pygame.init()
         pygame.display.set_caption("nano-bot")
+        icon = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", APP_ID + ".svg")
+        if os.path.exists(icon):
+            try:
+                pygame.display.set_icon(pygame.image.load(icon))
+            except pygame.error:
+                pass  # no SVG support in this SDL_image build; the dock icon still comes from the .desktop file
         self.screen = pygame.display.set_mode(WINDOW_SIZE, pygame.RESIZABLE)
         # Holding an arrow key should keep stepping frames in the playback
         # viewer (and keep erasing in the editor's filename box) — without

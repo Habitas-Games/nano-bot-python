@@ -14,7 +14,8 @@ FONT_CACHE: dict[int, "pygame.font.Font"] = {}
 
 def get_font(size: int = 14) -> "pygame.font.Font":
     if size not in FONT_CACHE:
-        FONT_CACHE[size] = pygame.font.SysFont("sans", size)
+        from nanobot.ui import theme
+        FONT_CACHE[size] = theme.font(size)
     return FONT_CACHE[size]
 
 
@@ -32,6 +33,7 @@ class Button:
         self.icon = icon
         self.enabled = True
         self.hovered = False
+        self.primary = False  # the one main action on a screen: filled accent
 
     def handle_event(self, event: pygame.event.Event) -> bool:
         if not self.enabled:
@@ -48,36 +50,38 @@ class Button:
         return False
 
     def draw(self, surface: "pygame.Surface") -> None:
+        from nanobot.ui import theme as T
+        radius = min(10, self.rect.height // 2)
         if not self.enabled:
-            bg = (40, 40, 40)
-            fg = (110, 110, 110)
+            bg, fg, border = T.mix(T.BG, T.PANEL, 0.5), T.TEXT_FAINT, T.LINE
+        elif self.primary:
+            bg = T.mix(T.ACCENT, (255, 255, 255), 0.18) if self.hovered else T.ACCENT
+            fg, border = T.BG, None
+            T.blit_glow(surface, self.rect.center, max(self.rect.width, self.rect.height) // 2 + 10,
+                        T.ACCENT, 0.35 if self.hovered else 0.2)
         elif self.pressed:
-            bg = (70, 130, 90)
-            fg = (235, 235, 235)
+            bg, fg, border = T.mix(T.PANEL, T.ACCENT, 0.22), T.ACCENT, T.ACCENT
         elif self.hovered:
-            bg = (60, 64, 78)
-            fg = (235, 235, 235)
+            bg, fg, border = T.PANEL_HI, T.TEXT, T.mix(T.LINE, T.TEXT, 0.25)
         else:
-            bg = (45, 48, 58)
-            fg = (215, 218, 228)
+            bg, fg, border = T.mix(T.PANEL, T.PANEL_HI, 0.5), T.TEXT, T.LINE
 
-        pygame.draw.rect(surface, bg, self.rect, border_radius=4)
-        pygame.draw.rect(surface, (20, 22, 30), self.rect, width=1, border_radius=4)
+        pygame.draw.rect(surface, bg, self.rect, border_radius=radius)
+        if border:
+            pygame.draw.rect(surface, border, self.rect, width=1, border_radius=radius)
 
+        f = T.font(13, bold=self.primary)
         if self.icon and self.text:
-            font = get_font(13)
-            label = font.render(self.text, True, fg)
+            label = f.render(self.text, True, fg)
             gap = 6
             total_w = self.icon.get_width() + gap + label.get_width()
             left = self.rect.centerx - total_w // 2
             surface.blit(self.icon, self.icon.get_rect(centery=self.rect.centery, left=left))
             surface.blit(label, label.get_rect(centery=self.rect.centery, left=left + self.icon.get_width() + gap))
         elif self.icon:
-            icon_rect = self.icon.get_rect(center=self.rect.center)
-            surface.blit(self.icon, icon_rect)
+            surface.blit(self.icon, self.icon.get_rect(center=self.rect.center))
         elif self.text:
-            font = get_font(13)
-            label = font.render(self.text, True, fg)
+            label = f.render(self.text, True, fg)
             surface.blit(label, label.get_rect(center=self.rect.center))
 
 
@@ -128,15 +132,15 @@ def draw_hover_tooltips(surface: "pygame.Surface", buttons: list[Button]) -> Non
         if not (btn.enabled and btn.hovered and btn.tooltip):
             continue
         font = get_font(12)
-        label = font.render(btn.tooltip, True, (20, 20, 20))
+        label = font.render(btn.tooltip, True, (236, 230, 240))
         pad = 5
         box = pygame.Rect(btn.rect.left, btn.rect.bottom + 4,
                           label.get_width() + pad * 2, label.get_height() + pad * 2)
         box.left = max(4, min(box.left, surface.get_width() - box.width - 4))
         if box.bottom > surface.get_height() - 4:
             box.bottom = btn.rect.top - 4
-        pygame.draw.rect(surface, (235, 230, 200), box, border_radius=3)
-        pygame.draw.rect(surface, (40, 40, 30), box, width=1, border_radius=3)
+        pygame.draw.rect(surface, (40, 32, 50), box, border_radius=6)
+        pygame.draw.rect(surface, (80, 66, 96), box, width=1, border_radius=6)
         surface.blit(label, (box.x + pad, box.y + pad))
         return
 
@@ -273,7 +277,7 @@ class FilePickerModal:
         if not self.is_open:
             return
         overlay = pygame.Surface(screen_size, pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 150))
+        overlay.fill((6, 4, 8, 175))
         surface.blit(overlay, (0, 0))
 
         font = get_font(12)
@@ -287,8 +291,8 @@ class FilePickerModal:
         box_x = (screen_size[0] - box_w) // 2
         box_y = (screen_size[1] - box_h) // 2
         self._box_rect = pygame.Rect(box_x, box_y, box_w, box_h)
-        pygame.draw.rect(surface, (45, 48, 58), self._box_rect, border_radius=6)
-        pygame.draw.rect(surface, (90, 95, 110), self._box_rect, width=2, border_radius=6)
+        pygame.draw.rect(surface, (24, 19, 30), self._box_rect, border_radius=14)
+        pygame.draw.rect(surface, (80, 66, 96), self._box_rect, width=1, border_radius=14)
 
         draw_text(surface, self._title, (box_x + 16, box_y + 14), size=14)
         mouse = pygame.mouse.get_pos()
@@ -296,7 +300,7 @@ class FilePickerModal:
         for row, i in enumerate(range(self._scroll, min(len(self._files), self._scroll + visible))):
             r = pygame.Rect(box_x + 12, box_y + 44 + row * 28, box_w - 24 - extra, 24)
             hovered = r.collidepoint(mouse)
-            pygame.draw.rect(surface, (60, 64, 78) if hovered else (38, 40, 50), r, border_radius=3)
+            pygame.draw.rect(surface, (48, 38, 60) if hovered else (32, 26, 40), r, border_radius=6)
             draw_text(surface, self._labels[i], (r.x + 8, r.y + 4), size=12)
             rects.append((r, i))
             if self._on_delete:
@@ -585,7 +589,7 @@ class FileBrowserModal:
             return
         self._poll_dialog()
         overlay = pygame.Surface(screen_size, pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 150))
+        overlay.fill((6, 4, 8, 175))
         surface.blit(overlay, (0, 0))
 
         box_w = min(640, screen_size[0] - 60)
@@ -593,8 +597,8 @@ class FileBrowserModal:
         box_x = (screen_size[0] - box_w) // 2
         box_y = (screen_size[1] - box_h) // 2
         self._box_rect = pygame.Rect(box_x, box_y, box_w, box_h)
-        pygame.draw.rect(surface, (45, 48, 58), self._box_rect, border_radius=6)
-        pygame.draw.rect(surface, (90, 95, 110), self._box_rect, width=2, border_radius=6)
+        pygame.draw.rect(surface, (24, 19, 30), self._box_rect, border_radius=14)
+        pygame.draw.rect(surface, (80, 66, 96), self._box_rect, width=1, border_radius=14)
 
         if self._dialog_proc is not None:
             # Waiting on the OS dialog (separate process — the app keeps
@@ -650,7 +654,7 @@ class FileBrowserModal:
         for i, (path, is_dir) in enumerate(entries[self._scroll:self._scroll + visible]):
             r = pygame.Rect(box_x + 12, list_top + i * self.ROW_H, box_w - 24, self.ROW_H - 2)
             hovered = r.collidepoint(mouse)
-            pygame.draw.rect(surface, (60, 64, 78) if hovered else (38, 40, 50), r, border_radius=3)
+            pygame.draw.rect(surface, (48, 38, 60) if hovered else (32, 26, 40), r, border_radius=6)
             if is_dir:
                 # The parent entry is the only dir equal to dirname(cwd)
                 # (children are strictly below it), so this is unambiguous.

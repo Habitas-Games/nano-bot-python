@@ -32,14 +32,38 @@ pip install -r requirements.txt
 python main.py                  # launch the app (main menu)
 ```
 
-From the main menu: **Run Match** opens the match window. Pick a map and
-both strategies with the file-browser buttons at the top (they can browse
-anywhere on disk, remember the last folder per type, and restore your
-last selections across restarts), then press **Run Match** — the result
-opens playing, fitted to the window (Space play/pause, arrows step, F
-re-fits, wheel zooms at the cursor; speeds up to 16x). **Map Editor**
-opens the visual map editor (Ctrl+S save, Ctrl+Z undo, middle-drag pans
-from any tool, and it warns before discarding unsaved changes).
+### Install as an app (Linux / GNOME)
+
+```bash
+./install-desktop.sh            # adds "nano-bot" to your app grid (sets up .venv if needed)
+./install-desktop.sh --remove   # takes it away again
+```
+
+It installs for your user only (no sudo): a launcher that runs `run.sh`,
+which rebuilds the virtualenv by itself if a system Python upgrade ever
+breaks it.
+
+From the main menu, **Play** (or Enter) opens the **New match** card: click
+the map, Cyan or Amber card to choose a map and two strategies (the file
+browser goes anywhere on disk, remembers the last folder per type, and
+your last matchup comes back next time), then **Start match**. The match
+plays out inside a living body: the swarms glide through the tissue,
+shots, explosions and energy pickups play where they happen, and points
+float up from the beacons that earned them.
+
+- **Top:** both strategies, their scores and a tug-of-war bar.
+- **Side panel** (Tab hides it): each swarm's bots by type, a score-race
+  graph, a clickable play-by-play feed, and the inspector for any bot
+  you click (C makes the camera follow it).
+- **Bottom:** play/pause (Space), step (←/→), speed ¼×–16× (↑/↓), and a
+  timeline you can click or drag, marked with lead changes ▼, kills and
+  new bots.
+- **At the end:** a result card with the score and stats — **Rematch**
+  (R, new seed), **Watch again**, or **New match** (N).
+
+**Watch last match** reopens the most recent match. **Map editor**
+(Ctrl+S save, Ctrl+Z undo, middle-drag pans from any tool, and it warns
+before discarding unsaved changes) uses the same tissue look as the game.
 **Tournament** runs a round-robin over competitors you add explicitly
 (multi-select supported), across every shipped map, with live standings.
 
@@ -208,10 +232,12 @@ pip install -r requirements-dev.txt
 pytest tests/
 ```
 
-367 unit tests cover the core simulation engine and map-editor logic
-(`tests/test_*.py`). The pygame rendering/input layers (renderer, playback
-viewer, tool event handling, main menu threading) don't have unit tests
-yet — those were verified via scripted integration checks driving real
+385 tests cover the core simulation engine, the map-editor logic, and the
+match screen and main menu (`tests/test_match_screen.py` drives them
+headlessly with `SDL_VIDEODRIVER=dummy`: setup, simulating, playback,
+effects, scrubbing, selection, the result card and rematch). The rest of
+the pygame input layer (map-editor tools) was verified via scripted
+integration checks driving real
 pygame events headlessly (`SDL_VIDEODRIVER=dummy`) and real CLI runs
 instead; see `tests/check_editor.py` and `docs/versioning/v0.0.1/changelog.md`
 / `docs/versioning/v0.0.2/changelog.md` for what was verified and how.

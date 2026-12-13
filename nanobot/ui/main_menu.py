@@ -1,32 +1,28 @@
-"""Main menu screen: Run Match, Map Editor, Tournament, Quit. Mirrors the
-Godot project's main_menu.gd as the app's entry screen.
+"""Main menu: the first thing a player sees, so it should feel alive.
 
-Run Match opens the match workspace directly — nothing is simulated from
-here anymore. The menu used to auto-run a "first match" with the first
-map and first two strategies it found on disk, which meant every app
-start silently committed to an arbitrary matchup before the user chose
-anything; picking (and running) now happens entirely in the match
-window, seeded from the last session's choices via user_prefs."""
+A slow drifting background of blood cells and two tiny swarms (cyan and
+amber) circling each other, the title, and one obvious action — Play —
+with everything else as quieter secondary buttons. Enter starts Play.
+
+Play opens the match screen's "New match" card, pre-filled with the last
+matchup (or a lively default on first run); "Watch last match" reopens
+replays/last_match.json when there is one."""
 
 from __future__ import annotations
 
+import math
 import os
+import random
 import webbrowser
 
 import pygame
 
-from nanobot.ui.widgets import Button, draw_hover_tooltips, draw_text
+from nanobot.ui import theme as T
+from nanobot.ui.widgets import Button, draw_hover_tooltips
 
-ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "assets")
-GUIDE_PATH = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..",
-                                            "docs", "participant_guide.html"))
-
-
-def _load_image(rel_path: str) -> "pygame.Surface | None":
-    path = os.path.join(ASSETS_DIR, rel_path)
-    if not os.path.exists(path):
-        return None
-    return pygame.image.load(path)
+_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
+GUIDE_PATH = os.path.join(_ROOT, "docs", "participant_guide.html")
+LAST_MATCH = os.path.join(_ROOT, "replays", "last_match.json")
 
 
 class MainMenu:
@@ -36,94 +32,119 @@ class MainMenu:
         self.on_open_playback = None    # callback(replay_path: str | None)
         self.on_open_tournament = None  # callback()
         self.on_quit = None             # callback()
-
-        # Menu art (UX-03): the background image (which has the title baked
-        # into its center panel) existed in assets/ unused; the menu was a
-        # flat fill + SysFont title. Falls back to the old look if missing.
-        self._bg = _load_image("menu/bg_menu.png")
-        self._bg_scaled: "pygame.Surface | None" = None
-        self._bg_scaled_size: tuple[int, int] | None = None
-
+        self.t = 0.0
+        rng = random.Random(3)
+        self._cells = [(rng.random(), rng.random(), rng.uniform(0.3, 1.0), rng.uniform(0, math.tau))
+                       for _ in range(34)]
+        self._swarm = [(rng.uniform(0, math.tau), rng.uniform(0.6, 1.0), rng.uniform(0.7, 1.3)) for _ in range(14)]
+        self._vignette = None
         self._build_buttons()
 
-    def resize(self, screen_size: tuple[int, int]) -> None:
+    def resize(self, screen_size):
         self.screen_size = screen_size
+        self._vignette = None
         self._build_buttons()
 
-    def _build_buttons(self) -> None:
-        cx = self.screen_size[0] // 2
-        w, h, gap = 260, 44, 14
-        # Lower third: the background art carries the title in the middle
-        # of the screen; buttons go below it rather than on top of it —
-        # but never past the bottom edge (at 600px tall, a plain 0.66*h
-        # start put Quit half off-screen, verified by screenshot).
-        stack_h = 5 * h + 4 * gap
-        y = min(int(self.screen_size[1] * 0.62), self.screen_size[1] - stack_h - 16)
-
-        self.btn_run = Button((cx - w // 2, y, w, h), "Run Match", on_click=self._open_match_window)
-        y += h + gap
-        self.btn_editor = Button((cx - w // 2, y, w, h), "Map Editor", on_click=self._open_editor)
-        y += h + gap
-        self.btn_tournament = Button((cx - w // 2, y, w, h), "Tournament", on_click=self._open_tournament)
-        y += h + gap
-        self.btn_guide = Button((cx - w // 2, y, w, h), "Guide", on_click=self._open_guide,
+    def _build_buttons(self):
+        W, H = self.screen_size
+        cx = W // 2
+        y = int(H * 0.52)
+        self.btn_play = Button((cx - 130, y, 260, 56), "▶   Play", on_click=self._play,
+                               tooltip="Pick a map and two strategies, then watch them fight (Enter)")
+        self.btn_play.primary = True
+        y += 56 + 16
+        self.btn_watch = Button((cx - 130, y, 260, 40), "Watch last match", on_click=self._watch_last)
+        y += 40 + 10
+        half = (260 - 10) // 2
+        self.btn_editor = Button((cx - 130, y, half, 40), "Map editor", on_click=self._open_editor)
+        self.btn_tournament = Button((cx - 130 + half + 10, y, half, 40), "Tournament", on_click=self._open_tournament)
+        y += 40 + 10
+        self.btn_guide = Button((cx - 130, y, half, 40), "Guide", on_click=self._open_guide,
                                 tooltip="Opens the participant guide in your browser")
-        y += h + gap
-        self.btn_quit = Button((cx - w // 2, y, w, h), "Quit", on_click=self._quit)
+        self.btn_quit = Button((cx - 130 + half + 10, y, half, 40), "Quit", on_click=self._quit)
+        self.buttons = [self.btn_play, self.btn_watch, self.btn_editor, self.btn_tournament, self.btn_guide, self.btn_quit]
 
-        self.buttons = [self.btn_run, self.btn_editor, self.btn_tournament, self.btn_guide, self.btn_quit]
+    def update(self, dt: float):
+        self.t += dt
+        self.btn_watch.enabled = os.path.exists(LAST_MATCH)
 
-    def handle_event(self, event: "pygame.event.Event") -> None:
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            self._play()
+            return
         for btn in self.buttons:
             btn.handle_event(event)
 
-    def draw(self, surface: "pygame.Surface") -> None:
-        cx = self.screen_size[0] // 2
-        if self._bg is not None:
-            if self._bg_scaled_size != self.screen_size:
-                self._bg_scaled = pygame.transform.smoothscale(self._bg, self.screen_size)
-                self._bg_scaled_size = self.screen_size
-            surface.blit(self._bg_scaled, (0, 0))
-        else:
-            surface.fill((18, 20, 26))
-        if self._bg is not None:
-            # Anchored just above the button stack rather than at a fixed
-            # fraction of the screen, so the two can't overlap when the
-            # stack gets pushed up on short windows.
-            draw_text(surface, "Program nanobots. Conquer living tissue.",
-                      (cx - 150, self.btn_run.rect.top - 34), size=14, color=(200, 205, 218))
-        else:
-            title_font_size = 36
-            title = "nano-bot"
-            draw_text(surface, title, (cx - len(title) * title_font_size // 4, 80), size=title_font_size, color=(120, 200, 140))
-            draw_text(surface, "Program nanobots. Conquer living tissue.", (cx - 150, 130), size=14, color=(160, 165, 180))
+    # --- drawing
+
+    def draw(self, surface):
+        W, H = self.screen_size
+        t = self.t
+        surface.fill(T.BG)
+
+        # Drifting blood cells, at three depths.
+        for fx, fy, depth, ph in self._cells:
+            x = (fx * (W + 200) + t * 14 * depth) % (W + 200) - 100
+            y = fy * H + math.sin(t * 0.3 + ph) * 18 * depth
+            r = int(14 + 34 * depth)
+            T.blit_glow(surface, (x, y), r * 2, (110, 26, 48), 0.35 * depth)
+            col = T.mix(T.BG, (150, 34, 58), 0.25 + 0.4 * depth)
+            pygame.draw.ellipse(surface, col, (x - r, y - r * 0.62, r * 2, r * 1.24))
+            pygame.draw.ellipse(surface, T.mix(col, T.BG, 0.45), (x - r * 0.45, y - r * 0.26, r * 0.9, r * 0.52))
+
+        # Two swarms circling each other around the title.
+        cx, cy = W // 2, int(H * 0.30)
+        for side in (0, 1):
+            col = T.player_color(side)
+            for a0, rad, spd in self._swarm:
+                a = a0 + t * spd * (1 if side == 0 else -1)
+                ox = math.cos(t * 0.35 + side * math.pi) * W * 0.18
+                oy = math.sin(t * 0.35 + side * math.pi) * 40
+                px = cx + ox + math.cos(a) * 60 * rad
+                py = cy + oy + math.sin(a) * 30 * rad
+                T.blit_glow(surface, (px, py), 12, col, 0.9)
+                pygame.draw.circle(surface, T.mix(col, (255, 255, 255), 0.4), (px, py), 2)
+
+        if self._vignette is None:
+            self._vignette = T.vignette((W, H), 190)
+        surface.blit(self._vignette, (0, 0))
+
+        T.blit_glow(surface, (cx, cy), 260, (90, 30, 70), 0.6)
+        T.text(surface, "nano-bot", (cx + 3, cy + 4), size=96, color=(0, 0, 0), bold=True, anchor="center", alpha=140)
+        T.text(surface, "nano-bot", (cx, cy), size=96, color=T.TEXT, bold=True, anchor="center")
+        T.text(surface, "Program a swarm. Send it into the body. Outscore the rival.",
+               (cx, cy + 66), size=16, color=T.TEXT_DIM, anchor="center")
 
         for btn in self.buttons:
             btn.draw(surface)
+        T.text(surface, "Enter to play · Esc comes back here from any screen", (cx, H - 26), size=11,
+               color=T.TEXT_FAINT, anchor="center")
         draw_hover_tooltips(surface, self.buttons)
 
-    # --- actions ---
+    # --- actions
 
-    def _open_match_window(self) -> None:
+    def _play(self):
         if self.on_open_playback:
             self.on_open_playback(None)
 
-    def _open_editor(self) -> None:
+    def _watch_last(self):
+        if self.on_open_playback and os.path.exists(LAST_MATCH):
+            self.on_open_playback(LAST_MATCH)
+
+    def _open_editor(self):
         if self.on_open_editor:
             self.on_open_editor()
 
-    def _open_tournament(self) -> None:
+    def _open_tournament(self):
         if self.on_open_tournament:
             self.on_open_tournament()
 
-    def _open_guide(self) -> None:
-        # The guide was only reachable by browsing the repo on disk —
-        # the app itself never mentioned it existed.
+    def _open_guide(self):
         try:
             webbrowser.open("file://" + GUIDE_PATH)
         except Exception as e:
             print(f"Could not open guide: {e}")
 
-    def _quit(self) -> None:
+    def _quit(self):
         if self.on_quit:
             self.on_quit()

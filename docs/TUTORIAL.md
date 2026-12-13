@@ -25,8 +25,8 @@ python run_headless.py --map maps/bone_maze.json \
     --strategy_b strategies/example_strategy.py --seed 5
 ```
 
-…or launch `python main.py`, pick your file in the match window, and
-press **Run Match** to watch it.
+…or launch `python main.py`, press **Play**, click the Cyan or Amber card
+to pick your file, and press **Start match** to watch it.
 
 ---
 

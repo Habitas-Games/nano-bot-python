@@ -292,8 +292,8 @@ class MapEditorSidebar:
         return handled
 
     def draw(self, surface: "pygame.Surface") -> None:
-        pygame.draw.rect(surface, (38, 38, 38), self.rect)
-        pygame.draw.line(surface, (20, 20, 20), (self.rect.left, 0), (self.rect.left, self.rect.height), 2)
+        pygame.draw.rect(surface, (24, 19, 30), self.rect)
+        pygame.draw.line(surface, (52, 42, 62), (self.rect.left, 0), (self.rect.left, self.rect.height), 1)
 
         tx = self.rect.x + PADDING
         draw_text(surface, "Map Editor", (tx, 8), size=16, color=(235, 235, 235))

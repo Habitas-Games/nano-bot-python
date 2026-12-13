@@ -169,7 +169,7 @@ class TournamentScreen:
                     return
 
     def draw(self, surface: "pygame.Surface") -> None:
-        surface.fill((18, 20, 26))
+        surface.fill((16, 12, 20))
         # State set here, not only in handle_event — otherwise the button
         # renders one event late (or never, if no events arrive).
         editing = not self.started or self.finished
@@ -211,7 +211,7 @@ class TournamentScreen:
         if not self.finished:
             draw_text(surface, f"Running: {self.completed}/{self.total} matches complete", (20, y + 8), size=14)
             bar_rect = pygame.Rect(20, y + 33, 400, 18)
-            pygame.draw.rect(surface, (45, 48, 58), bar_rect)
+            pygame.draw.rect(surface, (34, 27, 42), bar_rect)
             if self.total > 0:
                 fill_w = int(bar_rect.width * self.completed / self.total)
                 pygame.draw.rect(surface, (90, 200, 120), (bar_rect.x, bar_rect.y, fill_w, bar_rect.height))
@@ -241,7 +241,7 @@ class TournamentScreen:
         for path in window:
             name = os.path.basename(path)
             row = pygame.Rect(LIST_X, y, 300, COMPETITOR_ROW_H - 3)
-            pygame.draw.rect(surface, (34, 37, 46), row, border_radius=3)
+            pygame.draw.rect(surface, (34, 27, 42), row, border_radius=6)
             label = font.render(name, True, (215, 218, 228))
             surface.blit(label, (row.x + 8, row.y + 3))
             # full path as a hint when it's from outside strategies/

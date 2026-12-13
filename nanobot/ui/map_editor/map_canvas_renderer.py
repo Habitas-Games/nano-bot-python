@@ -58,7 +58,7 @@ class MapCanvasRenderer:
                   selection: dict, azn_hover_index: int,
                   preview_rect: tuple[int, int, int, int] | None = None,
                   pending_hazard: list[tuple[int, int]] | None = None) -> None:
-        pygame.draw.rect(surface, (51, 51, 51), canvas_rect)
+        pygame.draw.rect(surface, (9, 6, 12), canvas_rect)
         prev_clip = surface.get_clip()
         surface.set_clip(canvas_rect)
 
@@ -82,41 +82,50 @@ class MapCanvasRenderer:
         return pygame.Rect(int(sx), int(sy), math.ceil(size), math.ceil(size))
 
     def _draw_cells(self, surface, m: MapData, canvas_rect, zoom, scroll_x, scroll_y, brush_cursor_pos) -> None:
-        # Grid lines are drawn onto a separate SRCALPHA overlay and blitted
-        # once at the end, rather than via pygame.draw.rect(..., GRID_COLOR)
-        # directly on the main surface per cell — confirmed pygame.draw.rect
-        # ignores the alpha channel and draws fully opaque on a surface
-        # without its own per-pixel alpha, so a translucent grid color was
-        # silently being drawn as flat opaque instead, however dark the RGB
-        # happened to be. One shared overlay also avoids 6,400+ individual
-        # alpha-surface allocations for an 80x80 map.
-        grid_overlay = pygame.Surface(canvas_rect.size, pygame.SRCALPHA)
+        """Same living-tissue terrain as the match screen (arena.bake_terrain),
+        re-baked only when a cell changes or the zoom does, plus editing aids:
+        a faint grid, an arrow on every bloodstream cell and the brush cursor."""
+        from nanobot.ui.playback.arena import bake_terrain
+        size = CELL_SIZE * zoom
+        sig = (m.width, m.height, tuple((c["density"], c["stream_dir"]) for c in m._cells))
+        if getattr(self, "_bake_sig", None) != sig:
+            self._bake = bake_terrain(m, 24, zones=False)
+            self._bake_sig = sig
+            self._bake_scaled = None
+        target = (max(1, round(m.width * size)), max(1, round(m.height * size)))
+        if getattr(self, "_bake_scaled", None) is None or self._bake_scaled.get_size() != target:
+            self._bake_scaled = pygame.transform.smoothscale(self._bake, target)
+        surface.blit(self._bake_scaled, (canvas_rect.x - scroll_x, canvas_rect.y - scroll_y))
 
+        grid_overlay = pygame.Surface(canvas_rect.size, pygame.SRCALPHA)
         for y in range(m.height):
             for x in range(m.width):
-                cell = m._cells[y * m.width + x]
                 r = self._cell_screen_rect(x, y, canvas_rect, zoom, scroll_x, scroll_y)
                 if r.right < canvas_rect.left or r.left > canvas_rect.right:
                     continue
                 if r.bottom < canvas_rect.top or r.top > canvas_rect.bottom:
                     continue
-
-                if cell["stream_dir"] == StreamDir.NONE:
-                    tex = self.terrain_textures.get(cell["density"])
-                    if tex:
-                        surface.blit(self._scaled(tex, r.width), r.topleft)
-                    else:
-                        pygame.draw.rect(surface, (128, 128, 128), r)
-                else:
-                    self._draw_stream_cell(surface, r, cell["stream_dir"])
-
+                cell = m._cells[y * m.width + x]
+                if cell["stream_dir"] != StreamDir.NONE and size >= 8:
+                    self._draw_stream_arrow(surface, r, cell["stream_dir"])
                 if (x, y) == tuple(brush_cursor_pos):
                     pygame.draw.rect(surface, BRUSH_COLOR, r, width=2)
-
                 overlay_r = pygame.Rect(r.x - canvas_rect.x, r.y - canvas_rect.y, r.width, r.height)
-                pygame.draw.rect(grid_overlay, GRID_COLOR, overlay_r, width=1)
-
+                pygame.draw.rect(grid_overlay, (255, 255, 255, 14), overlay_r, width=1)
         surface.blit(grid_overlay, canvas_rect.topleft)
+
+    def _draw_stream_arrow(self, surface, r: pygame.Rect, stream_dir: StreamDir) -> None:
+        center = pygame.Vector2(r.center)
+        direction = _stream_to_vec(stream_dir)
+        arrow_length = r.width * 0.5 - 3.5
+        base = center - direction * arrow_length * 0.5
+        tip = center + direction * arrow_length
+        col = (255, 196, 204)
+        pygame.draw.line(surface, col, base, tip, 2)
+        perp = pygame.Vector2(-direction.y, direction.x) * 2.5
+        head_base = tip - direction * 3.5
+        pygame.draw.line(surface, col, tip, head_base + perp, 2)
+        pygame.draw.line(surface, col, tip, head_base - perp, 2)
 
     def _draw_stream_cell(self, surface, r: pygame.Rect, stream_dir: StreamDir) -> None:
         if stream_dir in (StreamDir.EAST, StreamDir.WEST):
