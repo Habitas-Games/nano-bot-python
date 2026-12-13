@@ -129,7 +129,9 @@ implemented and verified by example strategies that exercise them.
 | TRN-01 | Round-robin over a **user-chosen field of competitors** (added via a file browser, one at a time or several per visit with multi-select; removable per row; long fields scroll) on a **user-chosen set of maps** ("Maps..." multi-select; default: every shipped map). *Revision 4 (v0.0.17): replaces "everything in strategies/"; maps became selectable in v0.0.20.* | ✅ |
 | TRN-02/03 | Results accumulate into a leaderboard (W/L/D, points), shown in-app and exported to `tournament_results.json`; every match's replay is saved. | ✅ |
 | TRN-04 | DQ'd strategies (load error, timeout) appear on the leaderboard as DQ, never silently skipped. One failed match cannot kill the run. | ✅ |
-| TRN-05 | A dedicated summary view highlights the top finishers. | ✅ (ranks 1–3 get podium colors; standings render live while the tournament runs, and it can be re-run without restarting the app) |
+| TRN-05 | A dedicated summary view highlights the top finishers. | ✅ (v0.0.39: a podium for the top three; standings render live while the tournament runs, and it can be re-run without restarting the app) |
+| TRN-06 | **Both sides** (v0.0.39): optionally play every pairing twice with sides swapped, same map and seed, so neither strategy is favoured by its starting zone. Also `run_tournament.py --both-sides`. | ✅ |
+| TRN-07 | **Following a run** (v0.0.39): the match being played, standings with recent form, a head-to-head table and a results feed; any result opens its replay, and the match screen's Menu button returns to the tournament. Leaving doesn't stop a run; Stop does. The field, arenas and both-sides choice are remembered. | ✅ |
 
 ## 5. Non-Functional Requirements
 

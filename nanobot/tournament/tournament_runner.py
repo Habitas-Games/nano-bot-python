@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 
 from nanobot.core.map_loader import load_from_file
 from nanobot.core.match_log import MatchLog
@@ -21,15 +22,23 @@ class TournamentRunner:
         self.results: list[dict] = []
 
         self.on_progress_updated = None   # callback(completed: int, total: int)
+        self.on_match_started = None      # callback(index: int, entry: dict)
         self.on_match_finished = None     # callback(result: dict)
         self.on_tournament_finished = None  # callback()
 
         self._thread: threading.Thread | None = None
         self._lock = threading.Lock()
         self._abort = False
+        self.replays_dir = "replays"
 
-    def start(self, strategy_paths: list[str], map_paths: list[str]) -> None:
-        self.schedule = self._build_schedule(strategy_paths, map_paths)
+    def start(self, strategy_paths: list[str], map_paths: list[str], both_sides: bool = False,
+              replays_dir: str | None = None) -> None:
+        """`both_sides` plays every pairing twice, swapping who is Cyan
+        (player 0) and who is Amber, on the same seed — it cancels out any
+        side advantage a map has."""
+        if replays_dir:
+            self.replays_dir = replays_dir
+        self.schedule = self._build_schedule(strategy_paths, map_paths, both_sides)
         self.results = []
         self._abort = False
         self._thread = threading.Thread(target=self._thread_main, args=(strategy_paths,), daemon=True)
@@ -45,7 +54,7 @@ class TournamentRunner:
     # --- schedule builder ---
 
     @staticmethod
-    def _build_schedule(strategies: list[str], maps: list[str]) -> list[dict]:
+    def _build_schedule(strategies: list[str], maps: list[str], both_sides: bool = False) -> list[dict]:
         sched = []
         seed = 0
         for m in maps:
@@ -57,6 +66,14 @@ class TournamentRunner:
                         "player_b": strategies[j],
                         "seed": seed,
                     })
+                    if both_sides:
+                        # The return leg: same map, same seed, sides swapped.
+                        sched.append({
+                            "map": m,
+                            "player_a": strategies[j],
+                            "player_b": strategies[i],
+                            "seed": seed,
+                        })
                     seed += 1
         return sched
 
@@ -69,6 +86,8 @@ class TournamentRunner:
             if self._abort:
                 break
 
+            if self.on_match_started:
+                self.on_match_started(i, entry)
             try:
                 self._run_one_match(i, entry, total)
             except Exception as e:
@@ -98,10 +117,12 @@ class TournamentRunner:
             self._record_error(entry, "map_load_failed")
             return
 
+        t0 = time.perf_counter()
         sim = SimulationCore(map_data, [entry["player_a"], entry["player_b"]], int(entry["seed"]))
         log = sim.run()
+        duration = time.perf_counter() - t0
 
-        replay_path = self._replay_path(entry, i)
+        replay_path = os.path.join(self.replays_dir, os.path.basename(self._replay_path(entry, i)))
         if not log.save_to_file(replay_path):
             # The match itself still completed with valid results worth
             # keeping in the leaderboard — just the replay file write
@@ -121,6 +142,8 @@ class TournamentRunner:
             "replay_path": replay_path,
             "dq_a": self._was_dq(log, 0),
             "dq_b": self._was_dq(log, 1),
+            "seed": int(entry["seed"]),
+            "duration": duration,
         }
 
         with self._lock:
@@ -150,10 +173,16 @@ class TournamentRunner:
         return True
 
     def _record_error(self, entry: dict, reason: str) -> None:
+        result = {
+            "match_index": self.schedule.index(entry) if entry in self.schedule else -1,
+            "map": entry["map"],
+            "player_a": entry["player_a"],
+            "player_b": entry["player_b"],
+            "error": reason,
+        }
         with self._lock:
-            self.results.append({
-                "map": entry["map"],
-                "player_a": entry["player_a"],
-                "player_b": entry["player_b"],
-                "error": reason,
-            })
+            self.results.append(result)
+        # The leaderboard skips error results; a screen still wants to
+        # show that the match happened and failed.
+        if self.on_match_finished:
+            self.on_match_finished(result)

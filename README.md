@@ -68,8 +68,11 @@ float up from the beacons that earned them.
 **Watch last match** reopens the most recent match. **Map editor**
 (Ctrl+S save, Ctrl+Z undo, middle-drag pans from any tool, and it warns
 before discarding unsaved changes) uses the same tissue look as the game.
-**Tournament** runs a round-robin over competitors you add explicitly
-(multi-select supported), across every shipped map, with live standings.
+**Tournament** ("The Trials") runs a round-robin: add competitors as
+cards, pick the arenas, and optionally play every pairing from both sides.
+While it runs you see the match being played, live standings with each
+strategy's recent form, a head-to-head table and a results feed; click any
+result to watch its replay. It ends on a podium for the top three.
 
 ## Writing a strategy
 
@@ -160,6 +163,7 @@ python run_headless.py --map maps/bone_maze.json \
 
 # Round-robin tournament over everything in strategies/ and maps/
 python run_tournament.py
+python run_tournament.py --both-sides   # also play each pairing with sides swapped
 ```
 
 ## Project layout
@@ -236,10 +240,12 @@ pip install -r requirements-dev.txt
 pytest tests/
 ```
 
-408 tests cover the core simulation engine, the map-editor logic, and the
+418 tests cover the core simulation engine, the map-editor logic, and the
 match screen and main menu (`tests/test_match_screen.py` drives them
 headlessly with `SDL_VIDEODRIVER=dummy`: setup, simulating, playback,
-effects, scrubbing, selection, the result card and rematch). The rest of
+effects, scrubbing, selection, the result card and rematch), plus the
+map editor and the tournament screen (`tests/test_map_editor.py`,
+`tests/test_tournament_screen.py`). The rest of
 the pygame input layer (map-editor tools) was verified via scripted
 integration checks driving real
 pygame events headlessly (`SDL_VIDEODRIVER=dummy`) and real CLI runs

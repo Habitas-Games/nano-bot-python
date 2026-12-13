@@ -73,6 +73,12 @@ class App:
         self.playback._apply_choice("map", map_path)
         self.playback._open_setup()
 
+    def _watch_tournament_match(self, replay_path: str) -> None:
+        """A result clicked on the tournament screen: play its replay, and
+        let the match screen's Menu button lead back to the tournament."""
+        self._open_playback(replay_path)
+        self.playback.on_back_to_menu = self._open_tournament
+
     def _open_playback(self, replay_path: str | None) -> None:
         self.playback = PlaybackViewer(self.screen.get_size(), replay_path)
         self.playback.on_back_to_menu = self._back_to_menu
@@ -82,6 +88,7 @@ class App:
         if self.tournament is None:
             self.tournament = TournamentScreen(self.screen.get_size())
             self.tournament.on_back = self._back_to_menu
+            self.tournament.on_watch = self._watch_tournament_match
         self.current = self.tournament
 
     def _back_to_menu(self) -> None:

@@ -15,6 +15,8 @@ def main() -> int:
     parser.add_argument("--strategies", default="strategies/*.py")
     parser.add_argument("--maps", default="maps/*.json")
     parser.add_argument("--out", default="replays/tournament_results.json")
+    parser.add_argument("--both-sides", action="store_true",
+                        help="also play every pairing with sides swapped (same map, same seed)")
     args = parser.parse_args()
 
     strategy_paths = sorted(glob.glob(args.strategies))
@@ -45,7 +47,7 @@ def main() -> int:
     runner.on_progress_updated = on_progress
     runner.on_match_finished = on_match_finished
 
-    runner.start(strategy_paths, map_paths)
+    runner.start(strategy_paths, map_paths, both_sides=args.both_sides)
     runner.wait()
 
     saved = leaderboard.save_to_file(args.out)

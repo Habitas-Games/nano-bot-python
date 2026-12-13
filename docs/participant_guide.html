@@ -158,6 +158,30 @@
   <figcaption>A match in progress: scoreboard and tug-of-war bar on top, the play-by-play and the selected bot on the right, the timeline below</figcaption>
 </figure>
 
+<p>
+  <strong>Tournament</strong> (main menu) runs <em>The Trials</em>: a round-robin
+  between every pair of competitors on every arena you pick. Add strategies as
+  cards (<em>+ Add competitors</em> or <em>Add all examples</em>), toggle the
+  arenas, and leave <em>Play both sides</em> on to play each pairing twice with
+  the sides swapped — same map, same seed — so neither strategy is helped by its
+  starting corner. The summary shows how many matches that is and roughly how
+  long it will take; <strong>Enter</strong> starts it.
+</p>
+<p>
+  While it runs you see the match being played, then three tabs
+  (<strong>Tab</strong> switches): <em>Standings</em> (wins, draws, losses,
+  points and the last five results), <em>Head-to-head</em> (every pairing's
+  W–D–L) and <em>Matches</em>. <strong>Click any result to watch its
+  replay</strong> — the match screen's Menu button brings you back. You can leave
+  with ‹ Menu while it runs; <em>Stop</em> ends it early. It finishes on a
+  podium, and the table is saved to <code>replays/tournament_results.json</code>.
+</p>
+
+<figure>
+  <img src="../assets/screens/tournament.jpg" alt="The Trials: podium, final standings and the results feed" class="shot">
+  <figcaption><em>The Trials</em> — the podium and final standings; click a result on the right to watch it</figcaption>
+</figure>
+
 <div class="callout">
   <div class="callout-title">File format</div>
   Your strategy must subclass <code>NanoStrategy</code> (from
