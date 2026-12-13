@@ -236,7 +236,7 @@ pip install -r requirements-dev.txt
 pytest tests/
 ```
 
-385 tests cover the core simulation engine, the map-editor logic, and the
+408 tests cover the core simulation engine, the map-editor logic, and the
 match screen and main menu (`tests/test_match_screen.py` drives them
 headlessly with `SDL_VIDEODRIVER=dummy`: setup, simulating, playback,
 effects, scrubbing, selection, the result card and rematch). The rest of

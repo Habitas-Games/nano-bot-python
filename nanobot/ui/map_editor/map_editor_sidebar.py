@@ -1,324 +1,380 @@
-"""Right-hand control panel for the map editor. Builds Button widgets and
-exposes user intent through plain callback attributes (on_density,
-on_stream_dir, on_tool, on_load, on_save, on_clear, on_undo) — the pygame
-equivalent of the Godot sidebar's Signals."""
+"""Right-hand inspector for the map editor.
+
+Drawn immediate-mode: every frame it lays out the panel for the active
+tool, records a hit-rect + action for everything clickable, and the next
+click is matched against those. That keeps the panel free to change shape
+with the tool (terrain swatches, stream directions, zone owners, patrol
+speed, the selected element...) without a widget tree to keep in sync.
+
+Sections, top to bottom: the active tool and its options, the map's own
+settings, and a live "Ready to play?" checklist."""
 
 from __future__ import annotations
 
 import pygame
 
-from nanobot.core.map_data import Density, StreamDir
-from nanobot.ui import icons
-from nanobot.ui.widgets import Button, ButtonGroup, draw_hover_tooltips, draw_text, get_font
+from nanobot.core import map_loader
+from nanobot.core.map_data import Density, MapData, StreamDir
+from nanobot.ui import theme as T
+from nanobot.ui.map_editor.map_canvas_renderer import draw_arrow
 
-PANEL_WIDTH = 250
-PADDING = 10
-ROW_HEIGHT = 30
+PANEL_WIDTH = 288
+PAD = 16
+
+TOOL_INFO = {
+    # name: (title, key, hint)
+    "terrain": ("Tissue brush", "B", "Click or drag to paint. Right-click fills a connected area."),
+    "stream":  ("Bloodstream", "S", "Drag along a channel. With the current a step costs 2 turns less; against it, 2 more."),
+    "habitas": ("Habitas Point", "H", "Click to place. A Needle on a point scores for its owner every turn."),
+    "azn":     ("AZN node", "A", "Click to place. Collectors harvest AZN here to feed Needles."),
+    "zone":    ("Injection zone", "Z", "Drag a rectangle. Each swarm's commander starts inside its own zone."),
+    "hazard":  ("White cell", "W", "Click waypoints for a patrol; right-click or Enter to finish. One point makes a guard."),
+    "edit":    ("Select & move", "V", "Click anything to select it, drag to move it. Drag a zone's corner to resize."),
+    "delete":  ("Eraser", "X", "Click or drag to remove elements and reset tissue to Low."),
+    "pan":     ("Hand", "Space", "Drag to move around. Middle-drag or hold Space with any tool."),
+}
+
+DENSITY_INFO = [
+    (Density.LOW, "Low", "2 turns a step"),
+    (Density.MEDIUM, "Medium", "3 turns a step"),
+    (Density.HIGH, "High", "4 turns a step"),
+    (Density.BONE, "Bone", "blocks all"),
+]
+STREAM_INFO = [
+    (StreamDir.NORTH, "North"), (StreamDir.EAST, "East"),
+    (StreamDir.SOUTH, "South"), (StreamDir.WEST, "West"),
+]
+
+
+def _swatch(density: Density, size: int) -> "pygame.Surface":
+    from nanobot.ui.playback.arena import bake_terrain
+    m = MapData(3, 3)
+    for y in range(3):
+        for x in range(3):
+            m.set_cell(x, y, density, StreamDir.NONE)
+    if density == Density.BONE:
+        for x, y in ((0, 0), (2, 0), (0, 2), (2, 2)):
+            m.set_cell(x, y, Density.LOW, StreamDir.NONE)
+    s = bake_terrain(m, size, zones=False)
+    return s.subsurface((size // 2, size // 2, size * 2, size * 2)).copy()
 
 
 class MapEditorSidebar:
-    def __init__(self, screen_size: tuple[int, int]):
-        screen_width, screen_height = screen_size
-        self.rect = pygame.Rect(screen_width - PANEL_WIDTH, 0, PANEL_WIDTH, screen_height)
-
-        self.on_density = None       # callback(Density)
-        self.on_stream_dir = None    # callback(StreamDir)
-        self.on_tool = None          # callback(str)
-        self.on_zone_player = None   # callback(int) — 0-indexed owner for new zones
-        self.on_new = None
-        self.on_load = None
-        self.on_save = None
-        self.on_clear = None
-        self.on_undo = None
-        self.on_redo = None
-        self.on_azn_delta = None     # callback(int) — +/- step for starting AZN
-        self.on_bonus_delta = None   # callback(int) — +/- step for the hold-all bonus
-
-        self._starting_azn_display = 150
-        self._bonus_display = 0
-
-        self.terrain_group = ButtonGroup()
-        self.stream_group = ButtonGroup()
-        self.zone_player_group = ButtonGroup()
-        self.tool_group = ButtonGroup()  # Habitas/AZN/Zone/Pan/Edit/Delete — mutually exclusive, tracks active_tool_name
-        self._tool_buttons_by_name: dict[str, Button] = {}
-        self.undo_btn: Button | None = None
-        self._action_buttons: list[Button] = []
-
-        # Header y-positions, recorded while _build() lays out the actual
-        # buttons rather than recomputed by hand in draw() from a parallel
-        # set of arithmetic — those two used to drift out of sync the
-        # moment either one changed without the other being updated too.
-        self._headers: list[tuple[str, int]] = []
-
-        self._build()
+    def __init__(self, screen_size: tuple[int, int], top: int = 0, bottom: int = 0):
+        self.top, self.bottom = top, bottom
+        self.rect = pygame.Rect(0, 0, 0, 0)
+        self.resize(screen_size)
+        self._hits: list[tuple[pygame.Rect, callable, str]] = []
+        self._hover = (-1, -1)
+        self._swatches: dict[Density, pygame.Surface] = {}
 
     def resize(self, screen_size: tuple[int, int]) -> None:
-        screen_width, screen_height = screen_size
-        old_x = self.rect.x
-        self.rect.x = screen_width - PANEL_WIDTH
-        self.rect.height = screen_height
+        w, h = screen_size
+        self.rect = pygame.Rect(w - PANEL_WIDTH, self.top, PANEL_WIDTH, h - self.top - self.bottom)
 
-        # Shift every button by the same delta rather than rebuilding from
-        # scratch — a full _build() would reset whichever density/stream/
-        # tool button is currently pressed back to the hardcoded defaults,
-        # discarding the user's actual selection. Confirmed this was a real,
-        # visible bug before this fix: after widening the window, buttons
-        # stayed frozen at their old x position while the panel background
-        # (drawn from self.rect directly) moved to track the new width.
-        dx = self.rect.x - old_x
-        if dx:
-            for group in (self.terrain_group, self.stream_group, self.tool_group, self.zone_player_group):
-                for btn in group.buttons:
-                    btn.rect.x += dx
-            for btn in self._action_buttons:
-                btn.rect.x += dx
-            for attr in ("_azn_value_center", "_azn_label_pos", "_bonus_value_center", "_bonus_label_pos"):
-                px, py = getattr(self, attr)
-                setattr(self, attr, (px + dx, py))
+    # --- events -----------------------------------------------------------
 
-    def _build(self) -> None:
-        self._headers = []
-        x = self.rect.x + PADDING
-        y = 10
+    def handle_event(self, event) -> bool:
+        if event.type == pygame.MOUSEMOTION:
+            self._hover = event.pos
+            return False
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.rect.collidepoint(event.pos):
+            for rect, action, _tip in reversed(self._hits):
+                if rect.collidepoint(event.pos) and action:
+                    action()
+                    return True
+            return True  # clicks on the panel never fall through to the canvas
+        if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEWHEEL):
+            pos = getattr(event, "pos", None) or pygame.mouse.get_pos()
+            return self.rect.collidepoint(pos)
+        return False
 
-        y += 24  # title
+    # --- drawing helpers --------------------------------------------------
 
-        # Terrain
-        self._headers.append(("Terrain", y))
-        y += 18
-        size = 48
-        densities = [Density.LOW, Density.MEDIUM, Density.HIGH, Density.BONE]
-        labels = {Density.LOW: "LOW", Density.MEDIUM: "MED", Density.HIGH: "HIGH", Density.BONE: "BONE"}
-        tooltips = {
-            Density.LOW: "Low density — 2 turns/step",
-            Density.MEDIUM: "Medium density — 3 turns/step",
-            Density.HIGH: "High density — 4 turns/step",
-            Density.BONE: "Bone — impassable",
-        }
-        for i, d in enumerate(densities):
-            bx = x + (i % 4) * (size + 2)
-            by = y + (i // 4) * (size + 2)
-            btn = Button((bx, by, size, size), labels[d],
-                         on_click=lambda d=d: self._select_density(d), pressed=(d == Density.LOW),
-                         tooltip=tooltips[d])
-            self.terrain_group.add(btn)
-        y += size + 10
+    def _hit(self, rect, action, tip: str = "") -> bool:
+        r = pygame.Rect(rect)
+        self._hits.append((r, action, tip))
+        return r.collidepoint(self._hover)
 
-        # Streams
-        self._headers.append(("Stream Direction", y))
-        y += 18
-        dirs = [StreamDir.NORTH, StreamDir.SOUTH, StreamDir.EAST, StreamDir.WEST]
-        dir_labels = {StreamDir.NORTH: "^", StreamDir.SOUTH: "v", StreamDir.EAST: ">", StreamDir.WEST: "<"}
-        dir_names = {StreamDir.NORTH: "North", StreamDir.SOUTH: "South", StreamDir.EAST: "East", StreamDir.WEST: "West"}
-        for i, sd in enumerate(dirs):
-            bx = x + i * (size + 2)
-            btn = Button((bx, y, size, size), dir_labels[sd],
-                         on_click=lambda sd=sd: self._select_stream(sd), pressed=(sd == StreamDir.NORTH),
-                         tooltip=f"Stream direction: {dir_names[sd]}")
-            self.stream_group.add(btn)
-        y += size + 10
+    def _button(self, s, rect, label: str, action, *, primary=False, danger=False, enabled=True, tip=""):
+        r = pygame.Rect(rect)
+        hov = self._hit(r, action if enabled else None, tip) and enabled
+        if primary and enabled:
+            col = T.mix(T.ACCENT, (255, 255, 255), 0.15) if hov else T.ACCENT
+            pygame.draw.rect(s, col, r, border_radius=8)
+            fg = T.BG
+        else:
+            base = T.PANEL_HI if hov else T.mix(T.PANEL, T.PANEL_HI, 0.5)
+            pygame.draw.rect(s, base, r, border_radius=8)
+            edge = T.DANGER if (danger and hov) else T.LINE
+            pygame.draw.rect(s, edge, r, 1, border_radius=8)
+            fg = (T.DANGER if danger else T.TEXT) if enabled else T.TEXT_FAINT
+        T.text(s, label, r.center, size=13, color=fg, bold=primary, anchor="center")
 
-        # Elements — icon buttons (tooltips carry the name) instead of
-        # full-width text rows, so the row of tools reads at a glance
-        # instead of as a stack of labels you have to read one by one.
-        self._headers.append(("Elements", y))
-        y += 18
-        for i, (icon_fn, tool_name, name) in enumerate([
-            (icons.habitas_icon, "habitas", "Place Habitas"),
-            (icons.azn_icon, "azn", "Place AZN"),
-            (icons.zone_icon, "zone", "Place Zone"),
-            (icons.white_cell_icon, "hazard", "White Cell patrol (click waypoints, right-click to finish)"),
-        ]):
-            bx = x + i * (size + 2)
-            btn = Button((bx, y, size, size), "", on_click=lambda t=tool_name: self._select_tool(t),
-                         tooltip=name, icon=icon_fn(28))
-            self.tool_group.add(btn)
-            self._tool_buttons_by_name[tool_name] = btn
-        y += size + 10
+    def _stepper(self, s, y, label, value_text, value_color, on_minus, on_plus, tip, minus="−", plus="+"):
+        x = self.rect.x + PAD
+        w = self.rect.w - 2 * PAD
+        T.text(s, label, (x, y + 15), size=13, color=T.TEXT_DIM, anchor="midleft")
+        bw = 30
+        right = x + w
+        self._button(s, (right - bw, y, bw, 30), plus, on_plus, tip=tip)
+        self._button(s, (right - bw * 2 - 70, y, bw, 30), minus, on_minus, tip=tip)
+        T.text(s, value_text, (right - bw - 35, y + 15), size=15, color=value_color, bold=True, anchor="center")
+        return y + 38
 
-        # Zone owner — which player a newly-placed injection zone belongs
-        # to (MAP-08: the editor previously always placed player-1 zones,
-        # so a full 2-player map couldn't be authored without hand-editing
-        # the JSON).
-        self._headers.append(("Zone Owner", y))
-        y += 18
-        for i, label in enumerate(["P1", "P2"]):
-            btn = Button((x + i * 50, y, 46, 26), label, pressed=(i == 0),
-                         on_click=lambda idx=i: self._select_zone_player(idx),
-                         tooltip=f"New zones belong to Player {i + 1}")
-            self.zone_player_group.add(btn)
-        y += 26 + 10
+    def _section(self, s, y, title, right: str = "") -> int:
+        x = self.rect.x + PAD
+        T.text(s, title, (x, y), size=11, color=T.TEXT_FAINT, bold=True)
+        if right:
+            T.text(s, right, (self.rect.right - PAD, y), size=11, color=T.TEXT_FAINT, anchor="topright")
+        return y + 20
 
-        # Tools
-        self._headers.append(("Tools", y))
-        y += 18
-        for i, (icon_fn, tool_name, name) in enumerate([
-            (icons.pan_icon, "pan", "Pan"),
-            (icons.edit_icon, "edit", "Edit"),
-            (icons.delete_icon, "delete", "Delete"),
-        ]):
-            bx = x + i * (size + 2)
-            btn = Button((bx, y, size, size), "", on_click=lambda t=tool_name: self._select_tool(t),
-                         tooltip=name, icon=icon_fn(28))
-            self.tool_group.add(btn)
-            self._tool_buttons_by_name[tool_name] = btn
-        y += size + 10
+    def _wrap(self, s, text, x, y, w, size=12, color=T.TEXT_DIM, max_lines=4) -> int:
+        f = T.font(size)
+        words, line, lines = text.split(), "", []
+        for word in words:
+            test = (line + " " + word).strip()
+            if f.size(test)[0] > w and line:
+                lines.append(line)
+                line = word
+            else:
+                line = test
+        if line:
+            lines.append(line)
+        for ln in lines[:max_lines]:
+            T.text(s, ln, (x, y), size=size, color=color)
+            y += size + 5
+        return y
 
-        # Map settings: the starting AZN budget and the SCO-03 hold-all
-        # bonus — both per-map JSON fields that were write-only from the
-        # editor's perspective until they got these steppers.
-        self._headers.append(("Map Settings", y))
-        y += 18
-        half = (PANEL_WIDTH - 2 * PADDING - 8) // 2
-        right_x = x + PANEL_WIDTH - 2 * PADDING - 34
-        self.azn_minus_btn = Button((x + 52, y, 34, 26), "-25",
-                                    on_click=lambda: self._fire_azn_delta(-25),
-                                    tooltip="Both players start each match with this AZN budget")
-        self.azn_plus_btn = Button((right_x, y, 34, 26), "+25",
-                                   on_click=lambda: self._fire_azn_delta(25))
-        self._azn_label_pos = (x, y + 7)
-        self._azn_value_center = (x + 52 + 34 + (right_x - x - 52 - 34) // 2, y + 13)
-        self._action_buttons.extend([self.azn_minus_btn, self.azn_plus_btn])
-        y += 26 + 4
-        self.bonus_minus_btn = Button((x + 52, y, 34, 26), "-10",
-                                      on_click=lambda: self._fire_bonus_delta(-10),
-                                      tooltip="Extra points/turn while one player holds EVERY Habitas Point (0 = off)")
-        self.bonus_plus_btn = Button((right_x, y, 34, 26), "+10",
-                                     on_click=lambda: self._fire_bonus_delta(10),
-                                     tooltip="Extra points/turn while one player holds EVERY Habitas Point")
-        self._bonus_label_pos = (x, y + 7)
-        self._bonus_value_center = (self._azn_value_center[0], y + 13)
-        self._action_buttons.extend([self.bonus_minus_btn, self.bonus_plus_btn])
-        y += 26 + 10
+    # --- main draw --------------------------------------------------------
 
-        # File row 1: New + Load share a row (the sidebar is near its
-        # height budget at the 1024x640 minimum window size).
-        btn_new = Button((x, y, half, ROW_HEIGHT), "New",
-                         on_click=lambda: self._fire("on_new"),
-                         tooltip="Blank map with a size you choose (warns about unsaved changes)")
-        btn_load = Button((x + half + 8, y, half, ROW_HEIGHT), "Load",
-                          on_click=lambda: self._fire("on_load"),
-                          tooltip="Open a map from maps/ (warns about unsaved changes)")
-        self._action_buttons.extend([btn_new, btn_load])
-        y += ROW_HEIGHT + 4
-        for label, attr, tip in [("Save", "on_save", "Save to maps/ (Ctrl+S)"),
-                                  ("Clear Map", "on_clear", "Wipe the whole map (undoable)")]:
-            btn = Button((x, y, PANEL_WIDTH - 2 * PADDING, ROW_HEIGHT), label,
-                         on_click=lambda a=attr: self._fire(a), tooltip=tip)
-            self._action_buttons.append(btn)
-            y += ROW_HEIGHT + 4
-        y += 6
+    def draw(self, surface, ed) -> None:
+        """`ed` is the MapEditorScreen — the panel reads its state and calls
+        its methods directly."""
+        self._hits = []
+        r = self.rect
+        pygame.draw.rect(surface, T.PANEL, r)
+        pygame.draw.line(surface, T.LINE, r.topleft, r.bottomleft)
+        prev_clip = surface.get_clip()
+        surface.set_clip(r)
+        x, w = r.x + PAD, r.w - 2 * PAD
+        y = r.y + 16
 
-        # History
-        self._headers.append(("History", y))
-        y += 18
-        self.undo_btn = Button((x, y, half, ROW_HEIGHT), "Undo",
-                                on_click=lambda: self._fire("on_undo"), tooltip="Ctrl+Z")
-        self.undo_btn.enabled = False
-        self.redo_btn = Button((x + half + 8, y, half, ROW_HEIGHT), "Redo",
-                                on_click=lambda: self._fire("on_redo"), tooltip="Ctrl+Y / Ctrl+Shift+Z")
-        self.redo_btn.enabled = False
-        self._action_buttons.extend([self.undo_btn, self.redo_btn])
+        # ---- active tool ----
+        title, key, hint = TOOL_INFO[ed.active_tool_name]
+        T.text(surface, title, (x, y), size=17, color=T.TEXT, bold=True)
+        T.pill(surface, key, (r.right - PAD, y + 1), T.TEXT_DIM, size=10, anchor="topright")
+        y += 28
+        status = ed.tool_notice()
+        y = self._wrap(surface, status or hint, x, y, w, color=T.GOLD if status else T.TEXT_DIM)
+        y += 10
+        y = getattr(self, "_opts_" + ed.active_tool_name, self._opts_none)(surface, ed, y)
 
-    def _select_density(self, d: Density) -> None:
-        if self.on_density:
-            self.on_density(d)
+        # ---- map settings ----
+        y += 8
+        pygame.draw.line(surface, T.LINE, (x, y), (x + w, y))
+        y += 14
+        y = self._section(surface, y, "MAP", f"{ed.doc.width} × {ed.doc.height} cells")
+        y = self._stepper(surface, y, "Starting AZN", str(ed.doc.starting_azn), T.GOOD,
+                          lambda: ed._change_starting_azn(-25), lambda: ed._change_starting_azn(25),
+                          "The AZN each swarm starts with")
+        bonus = ed.doc.bonus_hold_all
+        y = self._stepper(surface, y, "Hold-all bonus", f"+{bonus}" if bonus else "off",
+                          T.GOLD if bonus else T.TEXT_FAINT,
+                          lambda: ed._change_bonus(-10), lambda: ed._change_bonus(10),
+                          "Extra points per turn while one swarm holds every Habitas Point")
 
-    def _select_stream(self, sd: StreamDir) -> None:
-        if self.on_stream_dir:
-            self.on_stream_dir(sd)
+        # ---- checklist ----
+        y += 8
+        pygame.draw.line(surface, T.LINE, (x, y), (x + w, y))
+        y += 14
+        checks = self.checklist(ed.doc)
+        ready = all(level != "error" for level, _ in checks)
+        y = self._section(surface, y, "READY TO PLAY?")
+        for level, text in checks:
+            if y > r.bottom - 56:
+                T.text(surface, "…", (x, y), size=12, color=T.TEXT_FAINT)
+                y += 16
+                break
+            col = {"ok": T.GOOD, "warn": T.GOLD, "error": T.DANGER}[level]
+            mark = {"ok": "✓", "warn": "!", "error": "✗"}[level]
+            T.text(surface, mark, (x + 6, y), size=13, color=col, bold=True, anchor="midtop")
+            T.text(surface, T.ellipsize(text, 12, w - 22), (x + 20, y + 1), size=12,
+                   color=T.TEXT if level == "ok" else col)
+            y += 19
+        if ready:
+            T.text(surface, "Press ▶ Test play to try it.", (x, y + 4), size=11, color=T.TEXT_FAINT)
 
-    def _select_tool(self, name: str) -> None:
-        if self.on_tool:
-            self.on_tool(name)
+        # ---- danger zone ----
+        self._button(surface, (x, r.bottom - 44, w, 30), "Clear map", ed._clear_map, danger=True,
+                     tip="Wipe tissue and every element (Ctrl+Z undoes it)")
+        surface.set_clip(prev_clip)
+        self._draw_tooltip(surface)
 
-    def _select_zone_player(self, idx: int) -> None:
-        if self.on_zone_player:
-            self.on_zone_player(idx)
+    # --- per-tool options -------------------------------------------------
 
-    def set_active_tool(self, name: str) -> None:
-        """Highlight whichever of Habitas/AZN/Zone/Pan/Edit/Delete is active,
-        or none of them if the active tool is Terrain/Stream (those show
-        their current value via terrain_group/stream_group instead)."""
-        for tool_name, btn in self._tool_buttons_by_name.items():
-            btn.pressed = (tool_name == name)
+    def _opts_none(self, s, ed, y):
+        return y
 
-    def _fire(self, attr: str) -> None:
-        cb = getattr(self, attr, None)
-        if cb:
-            cb()
+    def _opts_terrain(self, s, ed, y):
+        x, w = self.rect.x + PAD, self.rect.w - 2 * PAD
+        cw, ch = (w - 8) // 2, 58
+        for i, (d, name, cost) in enumerate(DENSITY_INFO):
+            cx, cy = x + (i % 2) * (cw + 8), y + (i // 2) * (ch + 8)
+            rect = pygame.Rect(cx, cy, cw, ch)
+            sel = ed.selected_density == d
+            hov = self._hit(rect, lambda d=d: ed._on_density_selected(d), f"{name} tissue — key {i + 1}")
+            T.panel(s, rect, color=T.PANEL_HI if (sel or hov) else T.mix(T.PANEL, T.PANEL_HI, 0.4),
+                    border=T.ACCENT if sel else T.LINE, radius=8)
+            if d not in self._swatches:
+                self._swatches[d] = _swatch(d, 20)
+            sw = self._swatches[d]
+            s.blit(sw, (rect.x + 8, rect.y + 9))
+            pygame.draw.rect(s, T.LINE, (rect.x + 8, rect.y + 9, 40, 40), 1, border_radius=4)
+            T.text(s, name, (rect.x + 56, rect.y + 12), size=13, color=T.TEXT, bold=sel)
+            T.text(s, T.ellipsize(cost, 11, rect.right - rect.x - 62), (rect.x + 56, rect.y + 31), size=11, color=T.TEXT_DIM)
+            T.text(s, str(i + 1), (rect.right - 8, rect.y + 6), size=10, color=T.TEXT_FAINT, anchor="topright")
+        return y + 2 * (ch + 8)
 
-    def _fire_azn_delta(self, delta: int) -> None:
-        if self.on_azn_delta:
-            self.on_azn_delta(delta)
+    def _opts_stream(self, s, ed, y):
+        x, w = self.rect.x + PAD, self.rect.w - 2 * PAD
+        cw, ch = (w - 8) // 2, 46
+        for i, (sd, name) in enumerate(STREAM_INFO):
+            cx, cy = x + (i % 2) * (cw + 8), y + (i // 2) * (ch + 8)
+            rect = pygame.Rect(cx, cy, cw, ch)
+            sel = ed.selected_stream_dir == sd
+            hov = self._hit(rect, lambda sd=sd: ed._on_stream_selected(sd), f"Flow {name.lower()} — key {i + 1}")
+            T.panel(s, rect, color=T.PANEL_HI if (sel or hov) else T.mix(T.PANEL, T.PANEL_HI, 0.4),
+                    border=T.ACCENT if sel else T.LINE, radius=8)
+            icon = pygame.Rect(rect.x + 8, rect.y + 7, 32, 32)
+            pygame.draw.rect(s, (120, 26, 40), icon, border_radius=6)
+            draw_arrow(s, icon.center, sd, 10, (255, 200, 208), 2)
+            T.text(s, name, (rect.x + 50, rect.centery), size=13, color=T.TEXT, bold=sel, anchor="midleft")
+            T.text(s, str(i + 1), (rect.right - 8, rect.y + 6), size=10, color=T.TEXT_FAINT, anchor="topright")
+        return y + 2 * (ch + 8)
 
-    def _fire_bonus_delta(self, delta: int) -> None:
-        if self.on_bonus_delta:
-            self.on_bonus_delta(delta)
+    def _opts_zone(self, s, ed, y):
+        x, w = self.rect.x + PAD, self.rect.w - 2 * PAD
+        cw = (w - 8) // 2
+        for p in (0, 1):
+            rect = pygame.Rect(x + p * (cw + 8), y, cw, 58)
+            col = T.player_color(p)
+            sel = ed.zone_player == p
+            hov = self._hit(rect, lambda p=p: ed._set_zone_player(p), f"New zones belong to {T.PLAYER_NAMES[p]} — key {p + 1}")
+            T.panel(s, rect, color=T.mix(T.PANEL, col, 0.14) if (sel or hov) else T.mix(T.PANEL, T.PANEL_HI, 0.4),
+                    border=col if sel else T.LINE, radius=8)
+            T.text(s, T.PLAYER_NAMES[p], (rect.x + 12, rect.y + 10), size=14, color=col, bold=True)
+            n = sum(1 for z in ed.doc.injection_zones if z["player"] == p)
+            T.text(s, f"{n} zone{'s' if n != 1 else ''}", (rect.x + 12, rect.y + 32), size=11, color=T.TEXT_DIM)
+            T.text(s, str(p + 1), (rect.right - 8, rect.y + 6), size=10, color=T.TEXT_FAINT, anchor="topright")
+        return y + 66
 
-    def set_starting_azn(self, value: int) -> None:
-        self._starting_azn_display = value
+    def _opts_hazard(self, s, ed, y):
+        x, w = self.rect.x + PAD, self.rect.w - 2 * PAD
+        tool = ed.tools["hazard"]
+        T.text(s, "Moves every", (x, y), size=12, color=T.TEXT_DIM)
+        y += 20
+        cw = (w - 16) // 3
+        for i, n in enumerate((1, 2, 3)):
+            rect = pygame.Rect(x + i * (cw + 8), y, cw, 30)
+            sel = tool.move_every == n
+            hov = self._hit(rect, lambda n=n: ed._set_hazard_speed(n), f"Key {n}")
+            T.panel(s, rect, color=T.PANEL_HI if (sel or hov) else T.mix(T.PANEL, T.PANEL_HI, 0.4),
+                    border=T.ACCENT if sel else T.LINE, radius=8)
+            T.text(s, "turn" if n == 1 else f"{n} turns", rect.center, size=12,
+                   color=T.TEXT if sel else T.TEXT_DIM, bold=sel, anchor="center")
+        y += 40
+        if tool.pending:
+            hw = (w - 8) // 2
+            self._button(s, (x, y, hw, 30), "Finish patrol", ed._finish_patrol, primary=True, tip="Enter / right-click")
+            self._button(s, (x + hw + 8, y, hw, 30), "Undo point", ed._undo_patrol_point, tip="Backspace")
+            y += 38
+        T.text(s, f"{len(ed.doc.hazards)} white cell{'s' if len(ed.doc.hazards) != 1 else ''} on this map",
+               (x, y), size=11, color=T.TEXT_FAINT)
+        return y + 20
 
-    def set_bonus(self, value: int) -> None:
-        self._bonus_display = value
+    def _opts_habitas(self, s, ed, y):
+        n = len(ed.doc.habitas_points)
+        T.text(s, f"{n} Habitas Point{'s' if n != 1 else ''} on this map", (self.rect.x + PAD, y), size=12, color=T.TEXT_DIM)
+        return y + 24
 
-    def set_undo_enabled(self, enabled: bool) -> None:
-        if self.undo_btn:
-            self.undo_btn.enabled = enabled
+    def _opts_azn(self, s, ed, y):
+        total = sum(a["quantity"] for a in ed.doc.azn_nodes)
+        y = self._stepper(s, y, "New nodes hold", str(ed.azn_default), T.GOOD,
+                          lambda: ed._change_azn_default(-5), lambda: ed._change_azn_default(5),
+                          "AZN in each node you place from now on")
+        T.text(s, f"{len(ed.doc.azn_nodes)} nodes · {total} AZN in total", (self.rect.x + PAD, y),
+               size=12, color=T.TEXT_DIM)
+        return y + 24
 
-    def set_redo_enabled(self, enabled: bool) -> None:
-        if self.redo_btn:
-            self.redo_btn.enabled = enabled
+    def _opts_edit(self, s, ed, y):
+        x, w = self.rect.x + PAD, self.rect.w - 2 * PAD
+        kind, idx = ed.edit_selected_type, ed.edit_selected_index
+        if not kind or idx < 0:
+            T.text(s, "Nothing selected", (x, y), size=12, color=T.TEXT_FAINT)
+            return y + 24
+        doc = ed.doc
+        if kind == "azn" and idx < len(doc.azn_nodes):
+            node = doc.azn_nodes[idx]
+            T.text(s, f"AZN node at {tuple(node['position'])}", (x, y), size=13, color=T.TEXT, bold=True)
+            y += 24
+            y = self._stepper(s, y, "Holds", str(node["quantity"]), T.GOOD,
+                              lambda: ed._nudge_selected_azn(-5), lambda: ed._nudge_selected_azn(5),
+                              "AZN in this node (Enter to type a number)")
+        elif kind == "habitas" and idx < len(doc.habitas_points):
+            T.text(s, f"Habitas Point at {tuple(doc.habitas_points[idx])}", (x, y), size=13, color=T.TEXT, bold=True)
+            y += 28
+        elif kind == "zone" and idx < len(doc.injection_zones):
+            z = doc.injection_zones[idx]
+            rx, ry, rw, rh = z["rect"]
+            T.text(s, f"{T.PLAYER_NAMES[z['player']]} zone", (x, y), size=13, color=T.player_color(z["player"]), bold=True)
+            T.text(s, f"{rw} × {rh} at ({rx}, {ry})", (x, y + 20), size=12, color=T.TEXT_DIM)
+            y += 44
+            self._button(s, (x, y, w, 30), f"Give to {T.PLAYER_NAMES[1 - z['player']]}", ed._flip_selected_zone)
+            y += 38
+        else:
+            T.text(s, "Selected", (x, y), size=13, color=T.TEXT)
+            y += 28
+        self._button(s, (x, y, w, 30), "Delete", ed._delete_selected, danger=True, tip="Delete key")
+        return y + 38
 
-    def handle_event(self, event: "pygame.event.Event") -> bool:
-        if event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-            pos = event.pos
-            if not self.rect.collidepoint(pos) and event.type == pygame.MOUSEBUTTONDOWN:
-                return False
+    def _opts_delete(self, s, ed, y):
+        return y
 
-        handled = False
-        if self.terrain_group.handle_event(event):
-            handled = True
-        if self.stream_group.handle_event(event):
-            handled = True
-        if self.tool_group.handle_event(event):
-            handled = True
-        if self.zone_player_group.handle_event(event):
-            handled = True
-        for btn in self._action_buttons:
-            if btn.handle_event(event):
-                handled = True
-        return handled
+    def _opts_pan(self, s, ed, y):
+        return y
 
-    def draw(self, surface: "pygame.Surface") -> None:
-        pygame.draw.rect(surface, (24, 19, 30), self.rect)
-        pygame.draw.line(surface, (52, 42, 62), (self.rect.left, 0), (self.rect.left, self.rect.height), 1)
+    # --- checklist & tooltip ---------------------------------------------
 
-        tx = self.rect.x + PADDING
-        draw_text(surface, "Map Editor", (tx, 8), size=16, color=(235, 235, 235))
-        for label, header_y in self._headers:
-            draw_text(surface, label, (tx, header_y), size=11, color=(160, 165, 180))
+    @staticmethod
+    def checklist(doc: MapData) -> list[tuple[str, str]]:
+        out: list[tuple[str, str]] = []
+        for p in (0, 1):
+            has = any(z["player"] == p for z in doc.injection_zones)
+            if has:
+                out.append(("ok", f"{T.PLAYER_NAMES[p]} injection zone"))
+            else:
+                out.append(("error" if not doc.injection_zones else "warn",
+                            f"No {T.PLAYER_NAMES[p]} injection zone"))
+        n = len(doc.habitas_points)
+        out.append(("ok", f"{n} Habitas Point{'s' if n != 1 else ''}") if n else ("error", "No Habitas Points"))
+        total = sum(a["quantity"] for a in doc.azn_nodes)
+        out.append(("ok", f"{len(doc.azn_nodes)} AZN nodes · {total} AZN") if doc.azn_nodes else ("error", "No AZN nodes"))
+        for e in map_loader.validate(doc):
+            if e.startswith("Need at least"):
+                continue  # already covered above
+            out.append(("error", e.replace("Player 1", "Cyan").replace("Player 2", "Amber")))
+        return out
 
-        self.terrain_group.draw(surface)
-        self.stream_group.draw(surface)
-        self.tool_group.draw(surface)
-        self.zone_player_group.draw(surface)
-        for btn in self._action_buttons:
-            btn.draw(surface)
-
-        draw_text(surface, "AZN", self._azn_label_pos, size=11, color=(170, 175, 190))
-        value = get_font(14).render(str(self._starting_azn_display), True, (230, 210, 120))
-        surface.blit(value, value.get_rect(center=self._azn_value_center))
-        draw_text(surface, "Bonus", self._bonus_label_pos, size=11, color=(170, 175, 190))
-        bonus_color = (150, 220, 160) if self._bonus_display > 0 else (120, 124, 138)
-        bval = get_font(14).render(str(self._bonus_display) if self._bonus_display else "off", True, bonus_color)
-        surface.blit(bval, bval.get_rect(center=self._bonus_value_center))
-
-        # Tooltips drawn last so they overlay everything else — via the
-        # shared widgets helper (this sidebar used to be the only place in
-        # the app that rendered tooltips at all).
-        tooltip_buttons = [btn for group in (self.terrain_group, self.stream_group,
-                                              self.tool_group, self.zone_player_group)
-                           for btn in group.buttons]
-        draw_hover_tooltips(surface, tooltip_buttons + self._action_buttons)
+    def _draw_tooltip(self, s) -> None:
+        for rect, _a, tip in self._hits:
+            if tip and rect.collidepoint(self._hover):
+                f = T.font(12)
+                tw, th = f.size(tip)
+                box = pygame.Rect(0, 0, tw + 16, th + 10)
+                box.bottomright = (rect.right, rect.top - 6)
+                if box.left < self.rect.left + 4:
+                    box.left = self.rect.left + 4
+                T.panel(s, box, color=(12, 9, 16), border=T.LINE, radius=6)
+                T.text(s, tip, (box.x + 8, box.y + 5), size=12, color=T.TEXT)
+                return

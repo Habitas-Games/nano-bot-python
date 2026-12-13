@@ -1,263 +1,289 @@
-"""All drawing for the map editor canvas. Pygame port of the Godot
-project's map_canvas_renderer.gd (see nano-bot's v0.0.3 refactor) — same
-responsibilities, same draw order, same selection-highlight colors."""
+"""All drawing for the map editor canvas.
+
+The map is drawn with the match screen's own art (arena.bake_terrain for
+the tissue, Arena.draw_azn / draw_habitas / draw_hazards for the markers),
+so what you build is exactly what you'll watch. On top of that come the
+editing aids the match doesn't need: a faint grid, an arrow on every
+bloodstream cell, zone outlines with their owner's name, patrol routes,
+selection rings and the brush cursor."""
 
 from __future__ import annotations
 
 import math
-import os
 
 import pygame
 
 from nanobot.core.map_data import Density, MapData, StreamDir
-from nanobot.ui.widgets import get_font
+from nanobot.ui import theme as T
 
 CELL_SIZE = 16
-STREAM_COLOR = (179, 64, 64)
-# A flat opaque black grid read as graph paper laid over the tissue
-# rather than texture seams within it — softened to a translucent, warm
-# dark tone so it still marks cell boundaries (needed for precise
-# editing) without fighting the tissue palette's reds/greens/purples.
-GRID_COLOR = (25, 12, 12, 70)
-BRUSH_COLOR = (255, 255, 255)
-
-ASSETS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets")
-
-
-def _load(rel_path: str) -> "pygame.Surface | None":
-    path = os.path.join(ASSETS_DIR, rel_path)
-    if not os.path.exists(path):
-        return None
-    return pygame.image.load(path).convert_alpha()
+BAKE_CS = 24          # tissue is baked once at this cell size, then scaled
+LIVE_REBAKE_S = 0.12  # while a brush stroke is in progress, rebake at most this often
 
 
 class MapCanvasRenderer:
     def __init__(self):
-        self.terrain_textures = {
-            Density.LOW: _load("tiles/tile_low.png"),
-            Density.MEDIUM: _load("tiles/tile_medium.png"),
-            Density.HIGH: _load("tiles/tile_high.png"),
-            Density.BONE: _load("tiles/tile_bone.png"),
-        }
-        self.stream_h_texture = _load("tiles/tile_stream_h.png")
-        self.stream_v_texture = _load("tiles/tile_stream_v.png")
-        self.habitas_texture = _load("markers/habitas_neutral.png")
-        self.azn_texture = _load("markers/azn_node.png")
-        self._scaled_cache: dict[tuple[int, int], "pygame.Surface"] = {}
+        from nanobot.ui.playback.arena import Arena
+        self.arena = Arena()
+        self._bake = None
+        self._bake_sig = None
+        self._bake_scaled = None
+        self._last_bake_t = -1.0
+        self._bake_cs = 0
+        self._bake_cells = None
+        self._bake_cost = 0.0
+        self.live = False  # set by the editor while a brush stroke is in progress
 
-    def _scaled(self, tex: "pygame.Surface", size: int) -> "pygame.Surface":
-        key = (id(tex), size)
-        cached = self._scaled_cache.get(key)
-        if cached is None or cached.get_width() != size:
-            cached = pygame.transform.smoothscale(tex, (size, size))
-            self._scaled_cache[key] = cached
-        return cached
+    # --- public -----------------------------------------------------------
+
+    def update(self, dt: float) -> None:
+        self.arena.update(dt)
 
     def draw_all(self, surface: "pygame.Surface", m: MapData, canvas_rect: pygame.Rect,
-                  zoom: float, scroll_x: int, scroll_y: int, brush_cursor_pos: tuple[int, int],
-                  selection: dict, azn_hover_index: int,
-                  preview_rect: tuple[int, int, int, int] | None = None,
-                  pending_hazard: list[tuple[int, int]] | None = None) -> None:
-        pygame.draw.rect(surface, (9, 6, 12), canvas_rect)
+                 zoom: float, scroll_x: int, scroll_y: int, brush_cursor_pos: tuple[int, int],
+                 selection: dict, azn_hover_index: int,
+                 preview_rect: tuple[int, int, int, int] | None = None,
+                 pending_hazard: list[tuple[int, int]] | None = None,
+                 brush_color=(255, 255, 255), show_grid: bool = True) -> None:
+        pygame.draw.rect(surface, T.VOID, canvas_rect)
         prev_clip = surface.get_clip()
         surface.set_clip(canvas_rect)
 
-        self._draw_cells(surface, m, canvas_rect, zoom, scroll_x, scroll_y, brush_cursor_pos)
-        self._draw_zones(surface, m, canvas_rect, zoom, scroll_x, scroll_y, selection)
-        self._draw_habitas(surface, m, canvas_rect, zoom, scroll_x, scroll_y, selection)
-        self._draw_azn(surface, m, canvas_rect, zoom, scroll_x, scroll_y, selection, azn_hover_index)
-        self._draw_hazards(surface, m, canvas_rect, zoom, scroll_x, scroll_y)
+        cs = CELL_SIZE * zoom
+        origin = (canvas_rect.x - scroll_x, canvas_rect.y - scroll_y)
+        map_rect = pygame.Rect(round(origin[0]), round(origin[1]), round(m.width * cs), round(m.height * cs))
+
+        # A soft rim so the map reads as a specimen on a dark table.
+        T.panel(surface, map_rect.inflate(8, 8), color=T.VOID, border=T.LINE, radius=6)
+        self._draw_cells(surface, m, map_rect, cs)
+        if show_grid and cs >= 7:
+            self._draw_grid(surface, m, map_rect, cs, canvas_rect)
+        self._draw_stream_arrows(surface, m, origin, cs, canvas_rect)
+        self._draw_zones(surface, m, origin, cs, selection)
+
+        a = self.arena
+        a.draw_habitas(surface, origin, cs, [{"pos": tuple(p), "owner": -1} for p in m.habitas_points])
+        a.draw_azn(surface, origin, cs, [{"pos": tuple(n["position"]), "qty": n["quantity"]} for n in m.azn_nodes])
+        self._draw_patrols(surface, m, origin, cs, selection)
+        a.draw_hazards(surface, origin, cs, [{"pos": tuple(h["path"][0]), "id": i, "alive": True}
+                                             for i, h in enumerate(m.hazards) if h.get("path")])
+        self._draw_selection(surface, m, origin, cs, selection)
+        self._draw_azn_labels(surface, m, origin, cs, azn_hover_index, selection)
+
         if pending_hazard:
-            self._draw_pending_hazard(surface, pending_hazard, canvas_rect, zoom, scroll_x, scroll_y)
+            self._draw_pending_hazard(surface, pending_hazard, origin, cs)
         if preview_rect:
-            self._draw_preview_rect(surface, preview_rect, canvas_rect, zoom, scroll_x, scroll_y)
+            self._draw_preview_rect(surface, preview_rect, origin, cs)
+        if m.is_in_bounds(*brush_cursor_pos):
+            self._draw_brush(surface, brush_cursor_pos, origin, cs, brush_color)
 
         surface.set_clip(prev_clip)
 
-    def _cell_screen_rect(self, x: int, y: int, canvas_rect: pygame.Rect,
-                           zoom: float, scroll_x: int, scroll_y: int) -> pygame.Rect:
-        size = CELL_SIZE * zoom
-        sx = canvas_rect.x + x * size - scroll_x
-        sy = canvas_rect.y + y * size - scroll_y
-        return pygame.Rect(int(sx), int(sy), math.ceil(size), math.ceil(size))
+    # --- terrain ----------------------------------------------------------
 
-    def _draw_cells(self, surface, m: MapData, canvas_rect, zoom, scroll_x, scroll_y, brush_cursor_pos) -> None:
-        """Same living-tissue terrain as the match screen (arena.bake_terrain),
-        re-baked only when a cell changes or the zoom does, plus editing aids:
-        a faint grid, an arrow on every bloodstream cell and the brush cursor."""
+    def _draw_cells(self, surface, m: MapData, map_rect: pygame.Rect, cs: float) -> None:
+        cells = [(c["density"], c["stream_dir"]) for c in m._cells]
+        sig = (m.width, m.height)
+        now = pygame.time.get_ticks() / 1000.0
+        # Big maps bake at a smaller cell size (the bake is scaled to the
+        # zoom anyway, and a 200x200 map at 24 px would be 4800 px square).
+        full_cs = max(6, min(BAKE_CS, 2400 // max(m.width, m.height)))
+        stale = self._bake_sig != sig or self._bake_cells != cells
+        if self.live:
+            # Mid-stroke, re-bake only once the last bake's cost has been
+            # paid back several times over, so the brush never stutters;
+            # cells painted in between show as flat patches (below).
+            gap = max(LIVE_REBAKE_S, self._bake_cost * 4)
+            if stale and (self._bake is None or now - self._last_bake_t >= gap):
+                self._rebake(m, sig, cells, full_cs, now)
+        elif stale or self._bake_cs != full_cs:
+            self._rebake(m, sig, cells, full_cs, now)
+        if self._bake_scaled is None or self._bake_scaled.get_size() != map_rect.size:
+            self._bake_scaled = pygame.transform.smoothscale(self._bake, (max(1, map_rect.w), max(1, map_rect.h)))
+        surface.blit(self._bake_scaled, map_rect.topleft)
+        if self._bake_cells != cells and self._bake_sig == sig:
+            from nanobot.ui.playback.arena import BONE, STREAM, TISSUE
+            for i, (now_c, was) in enumerate(zip(cells, self._bake_cells)):
+                if now_c != was:
+                    x, y = i % m.width, i // m.width
+                    col = STREAM if now_c[1] != StreamDir.NONE else (BONE if now_c[0] == Density.BONE else TISSUE[now_c[0]])
+                    pygame.draw.rect(surface, col, (map_rect.x + x * cs, map_rect.y + y * cs, math.ceil(cs), math.ceil(cs)))
+
+    def _rebake(self, m, sig, cells, bake_cs, now) -> None:
         from nanobot.ui.playback.arena import bake_terrain
-        size = CELL_SIZE * zoom
-        sig = (m.width, m.height, tuple((c["density"], c["stream_dir"]) for c in m._cells))
-        if getattr(self, "_bake_sig", None) != sig:
-            self._bake = bake_terrain(m, 24, zones=False)
-            self._bake_sig = sig
-            self._bake_scaled = None
-        target = (max(1, round(m.width * size)), max(1, round(m.height * size)))
-        if getattr(self, "_bake_scaled", None) is None or self._bake_scaled.get_size() != target:
-            self._bake_scaled = pygame.transform.smoothscale(self._bake, target)
-        surface.blit(self._bake_scaled, (canvas_rect.x - scroll_x, canvas_rect.y - scroll_y))
+        t0 = pygame.time.get_ticks()
+        self._bake = bake_terrain(m, bake_cs, zones=False)
+        self._bake_cost = (pygame.time.get_ticks() - t0) / 1000.0
+        self._bake_sig = sig
+        self._bake_cells = cells
+        self._bake_cs = bake_cs
+        self._bake_scaled = None
+        self._last_bake_t = pygame.time.get_ticks() / 1000.0
 
-        grid_overlay = pygame.Surface(canvas_rect.size, pygame.SRCALPHA)
+    def _draw_grid(self, surface, m: MapData, map_rect: pygame.Rect, cs: float, clip: pygame.Rect) -> None:
+        area = map_rect.clip(clip)
+        if not area.w or not area.h:
+            return
+        grid = pygame.Surface(area.size, pygame.SRCALPHA)
+        alpha = 16 if cs < 14 else 22
+        x0 = int((area.x - map_rect.x) / cs)
+        for gx in range(x0, m.width + 1):
+            px = round(map_rect.x + gx * cs) - area.x
+            if px > area.w:
+                break
+            pygame.draw.line(grid, (255, 255, 255, alpha), (px, 0), (px, area.h))
+        y0 = int((area.y - map_rect.y) / cs)
+        for gy in range(y0, m.height + 1):
+            py = round(map_rect.y + gy * cs) - area.y
+            if py > area.h:
+                break
+            pygame.draw.line(grid, (255, 255, 255, alpha), (0, py), (area.w, py))
+        surface.blit(grid, area.topleft)
+
+    def _draw_stream_arrows(self, surface, m: MapData, origin, cs: float, clip: pygame.Rect) -> None:
+        if cs < 8:
+            return
+        col = (255, 190, 200)
         for y in range(m.height):
+            cy = origin[1] + (y + 0.5) * cs
+            if cy < clip.top - cs or cy > clip.bottom + cs:
+                continue
             for x in range(m.width):
-                r = self._cell_screen_rect(x, y, canvas_rect, zoom, scroll_x, scroll_y)
-                if r.right < canvas_rect.left or r.left > canvas_rect.right:
+                sd = m._cells[y * m.width + x]["stream_dir"]
+                if sd == StreamDir.NONE:
                     continue
-                if r.bottom < canvas_rect.top or r.top > canvas_rect.bottom:
+                cx = origin[0] + (x + 0.5) * cs
+                if cx < clip.left - cs or cx > clip.right + cs:
                     continue
-                cell = m._cells[y * m.width + x]
-                if cell["stream_dir"] != StreamDir.NONE and size >= 8:
-                    self._draw_stream_arrow(surface, r, cell["stream_dir"])
-                if (x, y) == tuple(brush_cursor_pos):
-                    pygame.draw.rect(surface, BRUSH_COLOR, r, width=2)
-                overlay_r = pygame.Rect(r.x - canvas_rect.x, r.y - canvas_rect.y, r.width, r.height)
-                pygame.draw.rect(grid_overlay, (255, 255, 255, 14), overlay_r, width=1)
-        surface.blit(grid_overlay, canvas_rect.topleft)
+                draw_arrow(surface, (cx, cy), sd, cs * 0.34, col, max(1, int(cs * 0.09)))
 
-    def _draw_stream_arrow(self, surface, r: pygame.Rect, stream_dir: StreamDir) -> None:
-        center = pygame.Vector2(r.center)
-        direction = _stream_to_vec(stream_dir)
-        arrow_length = r.width * 0.5 - 3.5
-        base = center - direction * arrow_length * 0.5
-        tip = center + direction * arrow_length
-        col = (255, 196, 204)
-        pygame.draw.line(surface, col, base, tip, 2)
-        perp = pygame.Vector2(-direction.y, direction.x) * 2.5
-        head_base = tip - direction * 3.5
-        pygame.draw.line(surface, col, tip, head_base + perp, 2)
-        pygame.draw.line(surface, col, tip, head_base - perp, 2)
+    # --- zones, patrols, selection ---------------------------------------
 
-    def _draw_stream_cell(self, surface, r: pygame.Rect, stream_dir: StreamDir) -> None:
-        if stream_dir in (StreamDir.EAST, StreamDir.WEST):
-            tex = self.stream_h_texture
-            if tex:
-                scaled = self._scaled(tex, r.width)
-                if stream_dir == StreamDir.WEST:
-                    scaled = pygame.transform.flip(scaled, True, False)
-                surface.blit(scaled, r.topleft)
-            else:
-                pygame.draw.rect(surface, (102, 51, 51), r)
-        else:
-            tex = self.stream_v_texture
-            if tex:
-                scaled = self._scaled(tex, r.width)
-                if stream_dir == StreamDir.NORTH:
-                    scaled = pygame.transform.flip(scaled, False, True)
-                surface.blit(scaled, r.topleft)
-            else:
-                pygame.draw.rect(surface, (102, 51, 51), r)
+    def _zone_rect(self, zone, origin, cs) -> pygame.Rect:
+        rx, ry, rw, rh = zone["rect"]
+        return pygame.Rect(round(origin[0] + rx * cs), round(origin[1] + ry * cs), round(rw * cs), round(rh * cs))
 
-        center = pygame.Vector2(r.center)
-        direction = _stream_to_vec(stream_dir)
-        arrow_length = r.width * 0.5 - 3.5
-
-        base = center - direction * arrow_length * 0.5
-        tip = center + direction * arrow_length
-        pygame.draw.line(surface, STREAM_COLOR, base, tip, 2)
-
-        perp = pygame.Vector2(-direction.y, direction.x) * 2.5
-        head_base = tip - direction * 3.5
-        pygame.draw.line(surface, STREAM_COLOR, tip, head_base + perp, 2)
-        pygame.draw.line(surface, STREAM_COLOR, tip, head_base - perp, 2)
-
-    def _draw_zones(self, surface, m: MapData, canvas_rect, zoom, scroll_x, scroll_y, selection) -> None:
+    def _draw_zones(self, surface, m: MapData, origin, cs: float, selection) -> None:
         for i, zone in enumerate(m.injection_zones):
-            rx, ry, rw, rh = zone["rect"]
-            tl = self._cell_screen_rect(rx, ry, canvas_rect, zoom, scroll_x, scroll_y)
-            br = self._cell_screen_rect(rx + rw - 1, ry + rh - 1, canvas_rect, zoom, scroll_x, scroll_y)
-            rect = pygame.Rect(tl.left, tl.top, br.right - tl.left, br.bottom - tl.top)
-
-            color = (64, 140, 255) if zone["player"] == 0 else (255, 77, 64)
-            overlay = pygame.Surface(rect.size, pygame.SRCALPHA)
-            overlay.fill((*color, 50))
-            surface.blit(overlay, rect.topleft)
-
+            rect = self._zone_rect(zone, origin, cs)
+            if rect.w <= 0 or rect.h <= 0:
+                continue
+            col = T.player_color(zone["player"])
+            fill = pygame.Surface(rect.size, pygame.SRCALPHA)
+            fill.fill(T.with_alpha(col, 46))
+            surface.blit(fill, rect.topleft)
+            pygame.draw.rect(surface, col, rect, width=2, border_radius=3)
+            name = T.PLAYER_NAMES[zone["player"]].upper() if zone["player"] < len(T.PLAYER_NAMES) else f"P{zone['player'] + 1}"
+            if rect.w >= 40 and rect.h >= 18:
+                T.text(surface, name, (rect.x + 5, rect.y + 3), size=10, color=col, bold=True)
             if selection.get("type") == "zone" and selection.get("index") == i:
-                hl = pygame.Surface(rect.size, pygame.SRCALPHA)
-                hl.fill((255, 255, 255, 76))
-                surface.blit(hl, rect.topleft)
-
-                handle = 8
+                pygame.draw.rect(surface, (255, 255, 255), rect.inflate(4, 4), width=1, border_radius=4)
                 for corner in (rect.topleft, rect.topright, rect.bottomleft, rect.bottomright):
-                    pygame.draw.rect(surface, (255, 255, 0),
-                                      pygame.Rect(corner[0] - handle // 2, corner[1] - handle // 2, handle, handle))
+                    h = pygame.Rect(0, 0, 9, 9)
+                    h.center = corner
+                    pygame.draw.rect(surface, (255, 255, 255), h, border_radius=2)
+                    pygame.draw.rect(surface, col, h, width=2, border_radius=2)
 
-    def _draw_habitas(self, surface, m: MapData, canvas_rect, zoom, scroll_x, scroll_y, selection) -> None:
-        for i, hp in enumerate(m.habitas_points):
-            r = self._cell_screen_rect(hp[0], hp[1], canvas_rect, zoom, scroll_x, scroll_y)
-            if self.habitas_texture:
-                surface.blit(self._scaled(self.habitas_texture, r.width), r.topleft)
-            if selection.get("type") == "habitas" and selection.get("index") == i:
-                hl = pygame.Surface(r.size, pygame.SRCALPHA)
-                hl.fill((255, 255, 0, 102))
-                surface.blit(hl, r.topleft)
-
-    def _draw_azn(self, surface, m: MapData, canvas_rect, zoom, scroll_x, scroll_y, selection, azn_hover_index) -> None:
-        for i, azn in enumerate(m.azn_nodes):
-            pos = azn["position"]
-            r = self._cell_screen_rect(pos[0], pos[1], canvas_rect, zoom, scroll_x, scroll_y)
-            if self.azn_texture:
-                surface.blit(self._scaled(self.azn_texture, r.width), r.topleft)
-            if selection.get("type") == "azn" and selection.get("index") == i:
-                hl = pygame.Surface(r.size, pygame.SRCALPHA)
-                hl.fill((255, 255, 0, 102))
-                surface.blit(hl, r.topleft)
-
-        if 0 <= azn_hover_index < len(m.azn_nodes):
-            azn = m.azn_nodes[azn_hover_index]
-            r = self._cell_screen_rect(azn["position"][0], azn["position"][1], canvas_rect, zoom, scroll_x, scroll_y)
-            font = get_font(12)
-            label = font.render(str(azn["quantity"]), True, (255, 255, 255))
-            surface.blit(label, label.get_rect(center=(r.centerx, r.top - 10)))
-
-    def _draw_hazards(self, surface, m: MapData, canvas_rect, zoom, scroll_x, scroll_y) -> None:
-        """White-cell hazards: patrol path as a faint dashed-ish polyline,
-        plus a pale blob at the start point. The editor has no hazard tool
-        yet (they're authored in the map JSON), but a creator loading a
-        hazard-bearing map must be able to see where they patrol — invisible
-        hazards that silently round-trip through save would be a trap."""
-        for hz in m.hazards:
-            pts = [self._cell_screen_rect(p[0], p[1], canvas_rect, zoom, scroll_x, scroll_y).center
-                   for p in hz["path"]]
+    def _draw_patrols(self, surface, m: MapData, origin, cs: float, selection) -> None:
+        for i, hz in enumerate(m.hazards):
+            path = hz.get("path") or []
+            pts = [(origin[0] + (p[0] + 0.5) * cs, origin[1] + (p[1] + 0.5) * cs) for p in path]
+            selected = selection.get("type") == "hazard" and selection.get("index") == i
+            col = (235, 238, 255) if selected else (200, 205, 230)
             if len(pts) > 1:
-                pygame.draw.lines(surface, (225, 228, 244), False, pts, 1)
-            r = self._cell_screen_rect(hz["path"][0][0], hz["path"][0][1], canvas_rect, zoom, scroll_x, scroll_y)
-            pygame.draw.circle(surface, (238, 240, 248), r.center, max(4, r.width // 2 - 1))
-            pygame.draw.circle(surface, (160, 168, 205), r.center, max(2, r.width // 4))
+                loop = pts + [pts[0]]
+                for a, b in zip(loop, loop[1:]):
+                    _dashed(surface, col, a, b, max(1, int(cs * 0.08)), max(4.0, cs * 0.5))
+            for p in pts[1:]:
+                pygame.draw.circle(surface, col, p, max(2, cs * 0.16))
 
-    def _draw_pending_hazard(self, surface, path: list[tuple[int, int]],
-                              canvas_rect, zoom, scroll_x, scroll_y) -> None:
-        """The patrol being authored right now (hazard tool): green while
-        under construction to distinguish it from committed patrols'
-        white, with numbered waypoints so the loop order is unambiguous."""
-        pts = [self._cell_screen_rect(p[0], p[1], canvas_rect, zoom, scroll_x, scroll_y).center
-               for p in path]
+    def _draw_selection(self, surface, m: MapData, origin, cs: float, selection) -> None:
+        kind, idx = selection.get("type"), selection.get("index", -1)
+        pos = None
+        if kind == "habitas" and 0 <= idx < len(m.habitas_points):
+            pos = m.habitas_points[idx]
+        elif kind == "azn" and 0 <= idx < len(m.azn_nodes):
+            pos = m.azn_nodes[idx]["position"]
+        elif kind == "hazard" and 0 <= idx < len(m.hazards) and m.hazards[idx].get("path"):
+            pos = m.hazards[idx]["path"][0]
+        if pos is None:
+            return
+        c = (origin[0] + (pos[0] + 0.5) * cs, origin[1] + (pos[1] + 0.5) * cs)
+        r = max(8, cs * 0.95) + math.sin(self.arena.clock * 6) * 1.5
+        _aacircle(surface, (255, 255, 255), c, r, 2)
+
+    def _draw_azn_labels(self, surface, m: MapData, origin, cs: float, hover: int, selection) -> None:
+        """Quantities float above the nodes when zoomed in enough to read
+        them, and always for the hovered / selected node."""
+        sel = selection.get("index") if selection.get("type") == "azn" else -1
+        for i, n in enumerate(m.azn_nodes):
+            if cs < 22 and i not in (hover, sel):
+                continue
+            x, y = n["position"]
+            c = (origin[0] + (x + 0.5) * cs, origin[1] + y * cs - 2)
+            T.pill(surface, str(n["quantity"]), c, T.GOOD, size=10, anchor="midbottom")
+
+    def _draw_pending_hazard(self, surface, path, origin, cs: float) -> None:
+        """The patrol being drawn right now, numbered so the loop order is
+        unambiguous; green to tell it apart from finished patrols."""
+        pts = [(origin[0] + (p[0] + 0.5) * cs, origin[1] + (p[1] + 0.5) * cs) for p in path]
         if len(pts) > 1:
-            pygame.draw.lines(surface, (120, 220, 140), False, pts, 2)
-        font = get_font(11)
+            pygame.draw.lines(surface, T.GOOD, False, pts, 2)
         for i, pt in enumerate(pts):
-            pygame.draw.circle(surface, (120, 220, 140), pt, 6)
-            pygame.draw.circle(surface, (25, 60, 32), pt, 6, width=1)
-            label = font.render(str(i + 1), True, (15, 30, 18))
-            surface.blit(label, label.get_rect(center=pt))
+            r = max(7, cs * 0.32)
+            pygame.draw.circle(surface, T.GOOD, pt, r)
+            T.text(surface, str(i + 1), pt, size=10, color=(10, 30, 16), bold=True, anchor="center")
 
-    def _draw_preview_rect(self, surface, preview_rect, canvas_rect, zoom, scroll_x, scroll_y) -> None:
+    def _draw_preview_rect(self, surface, preview_rect, origin, cs: float) -> None:
         rx, ry, rw, rh = preview_rect
         if rw <= 0 or rh <= 0:
             return
-        tl = self._cell_screen_rect(rx, ry, canvas_rect, zoom, scroll_x, scroll_y)
-        br = self._cell_screen_rect(rx + rw - 1, ry + rh - 1, canvas_rect, zoom, scroll_x, scroll_y)
-        rect = pygame.Rect(tl.left, tl.top, br.right - tl.left, br.bottom - tl.top)
-        overlay = pygame.Surface(rect.size, pygame.SRCALPHA)
-        overlay.fill((255, 255, 255, 38))
-        surface.blit(overlay, rect.topleft)
-        pygame.draw.rect(surface, (255, 255, 255), rect, width=2)
+        rect = pygame.Rect(round(origin[0] + rx * cs), round(origin[1] + ry * cs), round(rw * cs), round(rh * cs))
+        fill = pygame.Surface(rect.size, pygame.SRCALPHA)
+        fill.fill((255, 255, 255, 34))
+        surface.blit(fill, rect.topleft)
+        pygame.draw.rect(surface, (255, 255, 255), rect, width=2, border_radius=3)
+        T.pill(surface, f"{rw} × {rh}", (rect.centerx, rect.bottom + 4), T.TEXT, size=10, anchor="midtop")
+
+    def _draw_brush(self, surface, pos, origin, cs: float, color) -> None:
+        r = pygame.Rect(round(origin[0] + pos[0] * cs), round(origin[1] + pos[1] * cs), math.ceil(cs), math.ceil(cs))
+        pygame.draw.rect(surface, (0, 0, 0), r.inflate(2, 2), width=1, border_radius=3)
+        pygame.draw.rect(surface, color, r, width=2, border_radius=3)
 
 
-def _stream_to_vec(direction: StreamDir) -> "pygame.Vector2":
-    return {
-        StreamDir.NORTH: pygame.Vector2(0, -1),
-        StreamDir.SOUTH: pygame.Vector2(0, 1),
-        StreamDir.EAST: pygame.Vector2(1, 0),
-        StreamDir.WEST: pygame.Vector2(-1, 0),
-    }.get(direction, pygame.Vector2(0, 0))
+# --- small drawing helpers (also used by the sidebar's previews) ----------
+
+def stream_vec(direction: StreamDir) -> tuple[int, int]:
+    return {StreamDir.NORTH: (0, -1), StreamDir.SOUTH: (0, 1),
+            StreamDir.EAST: (1, 0), StreamDir.WEST: (-1, 0)}.get(direction, (0, 0))
+
+
+def draw_arrow(surface, center, direction: StreamDir, length: float, color, width: int = 2) -> None:
+    dx, dy = stream_vec(direction)
+    cx, cy = center
+    tip = (cx + dx * length, cy + dy * length)
+    tail = (cx - dx * length, cy - dy * length)
+    pygame.draw.line(surface, color, tail, tip, width)
+    head = length * 0.65
+    px, py = -dy, dx
+    for s in (1, -1):
+        pygame.draw.line(surface, color, tip, (tip[0] - dx * head + px * head * 0.7 * s,
+                                               tip[1] - dy * head + py * head * 0.7 * s), width)
+
+
+def _dashed(surface, color, a, b, width: int, dash: float) -> None:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    dist = math.hypot(dx, dy)
+    if dist < 1:
+        return
+    n = max(1, int(dist / dash))
+    for i in range(0, n, 2):
+        t0, t1 = i / n, min(1.0, (i + 1) / n)
+        pygame.draw.line(surface, color, (a[0] + dx * t0, a[1] + dy * t0), (a[0] + dx * t1, a[1] + dy * t1), width)
+
+
+def _aacircle(surface, color, center, radius, width) -> None:
+    if hasattr(pygame.draw, "aacircle"):
+        pygame.draw.aacircle(surface, color, center, radius, width)
+    else:
+        pygame.draw.circle(surface, color, center, radius, width)

@@ -13,7 +13,7 @@ class AznTool(EditorTool):
         if ops.find_element_at(self.editor.doc, *grid_pos)["type"] != "none":
             return True
         self.editor.history.save_state(self.editor.doc)
-        ops.place_azn(self.editor.doc, *grid_pos, DEFAULT_QUANTITY)
+        ops.place_azn(self.editor.doc, *grid_pos, getattr(self.editor, "azn_default", DEFAULT_QUANTITY))
         return True
 
     def get_status_text(self) -> str:

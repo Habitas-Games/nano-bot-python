@@ -63,7 +63,15 @@ class App:
         if self.editor is None:
             self.editor = MapEditorScreen(self.screen.get_size())
             self.editor.on_back_to_menu = self._back_to_menu
+            self.editor.on_play_map = self._play_map
         self.current = self.editor
+
+    def _play_map(self, map_path: str) -> None:
+        """The editor's "Test play": open the New match card with this map
+        already chosen."""
+        self._open_playback(None)
+        self.playback._apply_choice("map", map_path)
+        self.playback._open_setup()
 
     def _open_playback(self, replay_path: str | None) -> None:
         self.playback = PlaybackViewer(self.screen.get_size(), replay_path)
@@ -111,7 +119,8 @@ class App:
                     # since MapEditorScreen uses a bare self.modal dict and
                     # PlaybackViewer uses a self.picker FilePickerModal —
                     # different shapes, same "is something open" question.
-                    has_modal = getattr(self.current, "modal", None) is not None
+                    has_modal = (getattr(self.current, "modal", None) is not None
+                                 or getattr(self.current, "wants_escape", False))
                     has_picker = any(
                         getattr(getattr(self.current, name, None), "is_open", False)
                         for name in ("picker", "browser"))

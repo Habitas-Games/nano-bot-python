@@ -946,28 +946,36 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
   (pick it in the match window) and tournaments.
 </p>
 
+<figure>
+  <img src="../assets/screens/editor.jpg" alt="The map editor: tools on the left, the map in the middle, the inspector and the Ready to play checklist on the right" class="shot">
+  <figcaption>The map editor — tools on the left, the inspector and the <em>Ready to play?</em> checklist on the right</figcaption>
+</figure>
+
 <h2>The tools</h2>
+<p>Pick a tool from the column on the left or press its key. The panel on the right shows its options; keys <strong>1–4</strong> pick them.</p>
 <table>
-  <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+  <thead><tr><th>Tool</th><th>Key</th><th>What it does</th></tr></thead>
   <tbody>
-    <tr><td class="mono">Terrain</td><td>Pick LOW/MED/HIGH/BONE, then click-drag to paint. Right-click flood-fills. BONE is impassable — it's how you build walls, mazes and chokepoints.</td></tr>
-    <tr><td class="mono">Stream</td><td>Pick a direction (^ v &gt; &lt;), then paint bloodstream cells. Moving with the arrow costs −2, against it +2 — lay one-way lanes to create fast (and committal) routes.</td></tr>
-    <tr><td class="mono">Habitas</td><td>Click to place a scoring point. Every one must be reachable from both spawn zones — that's where needles go.</td></tr>
-    <tr><td class="mono">AZN</td><td>Click to place a resource node (default 30). Switch to <em>Edit</em>, click the node, press Enter to type a custom quantity.</td></tr>
-    <tr><td class="mono">Zone</td><td>Drag a rectangle for an injection zone. The <em>Zone Owner</em> toggle (P1/P2) sets whose it is — a playable map needs one per player, usually in opposite corners.</td></tr>
-    <tr><td class="mono">White Cell</td><td>Click passable cells to lay a patrol route (numbered as you go), <em>right-click or Enter</em> to finish it — one waypoint makes a stationary guard, more make a loop. Keys 1/2/3 set its speed (a step every 1/2/3 turns). Right-click an existing patrol's waypoint to delete it. Backspace removes the last pending point.</td></tr>
-    <tr><td class="mono">Pan / Edit / Delete</td><td>Move around (middle-drag pans from any tool); select-and-drag elements or resize zones by their corners; erase terrain and elements. Ctrl+Z undoes, Ctrl+Y (or Ctrl+Shift+Z) redoes, Ctrl+S saves.</td></tr>
+    <tr><td class="mono">Tissue brush</td><td class="mono">B</td><td>Pick Low, Medium, High or Bone, then click-drag to paint. Right-click flood-fills a connected area. Bone is impassable — it's how you build walls, mazes and chokepoints.</td></tr>
+    <tr><td class="mono">Bloodstream</td><td class="mono">S</td><td>Pick a direction, then paint stream cells. Moving with the current costs −2 turns, against it +2 — lay one-way lanes to create fast (and committal) routes.</td></tr>
+    <tr><td class="mono">Habitas Point</td><td class="mono">H</td><td>Click to place a scoring point. Every one must be reachable from both spawn zones — that's where needles go.</td></tr>
+    <tr><td class="mono">AZN node</td><td class="mono">A</td><td>Click to place a resource node. The panel sets how much AZN new nodes hold (30 by default).</td></tr>
+    <tr><td class="mono">Injection zone</td><td class="mono">Z</td><td>Drag a rectangle. Choose <em>Cyan</em> or <em>Amber</em> in the panel first — a playable map needs one per swarm, usually in opposite corners.</td></tr>
+    <tr><td class="mono">White cell</td><td class="mono">W</td><td>Click passable cells to lay a patrol route (numbered as you go); <em>right-click, Enter</em> or <em>Finish patrol</em> ends it — one waypoint makes a stationary guard, more make a loop. The panel (or keys 1/2/3) sets its speed. Right-click an existing patrol's waypoint to delete it; Backspace removes the last pending point.</td></tr>
+    <tr><td class="mono">Select &amp; move</td><td class="mono">V</td><td>Click a Habitas Point, AZN node or zone to select it; drag to move it, drag a zone's corner to resize it. The panel edits the selection: an AZN node's amount, which swarm owns a zone, or Delete.</td></tr>
+    <tr><td class="mono">Eraser</td><td class="mono">X</td><td>Click-drag to remove elements and reset tissue to Low.</td></tr>
+    <tr><td class="mono">Hand</td><td class="mono">Space</td><td>Drag to move around. Holding Space (or middle-dragging) pans from any tool. Scroll zooms toward the cursor, <strong>F</strong> fits the whole map, <strong>G</strong> hides the grid.</td></tr>
   </tbody>
 </table>
+<p>Ctrl+Z undoes, Ctrl+Y (or Ctrl+Shift+Z) redoes, Ctrl+N starts a new map, Ctrl+O opens one, Ctrl+S saves. The status bar at the bottom describes the cell under the cursor.</p>
 
 <p>
-  <strong>Map Settings</strong> (sidebar): <strong>AZN</strong> is the build budget both
-  players begin with — the shipped maps use 150; lower it to force early economy,
-  raise it for build-heavy openings. <strong>Bonus</strong> is the hold-all bonus
-  (see §6 Scoring): extra points per turn while one player holds every Habitas
-  Point — "off" by default; Heart Chambers uses +50. A big bonus rewards
-  aggressive full-map play; on maps with many points it's nearly uncollectable
-  and mostly decorative.
+  <strong>Map settings</strong> (right panel): <strong>Starting AZN</strong> is the build budget both
+  swarms begin with — the shipped maps use 150; lower it to force early economy,
+  raise it for build-heavy openings. <strong>Hold-all bonus</strong> (see §6 Scoring) is
+  extra points per turn while one swarm holds every Habitas Point — "off" by default;
+  Heart Chambers uses +50. A big bonus rewards aggressive full-map play; on maps with
+  many points it's nearly uncollectable and mostly decorative.
 </p>
 
 <h2>What makes a map fair and fun</h2>
@@ -981,10 +989,10 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
 
 <h2>Saving &amp; playing your map</h2>
 <ul>
-  <li><strong>Save</strong> (Ctrl+S) validates first: no objectives, objectives on impassable terrain, fully-boned zones and boned patrol waypoints are all flagged before writing (you can save anyway — the list tells you what to fix).</li>
+  <li>The <strong>Ready to play?</strong> checklist in the right panel updates as you edit: both swarms' zones, Habitas Points, AZN nodes, and anything sitting on impassable terrain. <strong>Save</strong> (Ctrl+S) shows the same problems before writing — you can save anyway.</li>
   <li>The filename becomes the map's display name (<code>marrow_gauntlet.json</code> → "Marrow Gauntlet") — that name is how replays find the map again, so avoid saving two maps with the same name.</li>
-  <li>The editor warns before <em>New</em> or <em>Load</em> discard unsaved changes, and the top bar shows the current file with an <code>* unsaved</code> marker.</li>
-  <li>To play it: match window → <em>Map:</em> picker → your file. To verify balance quickly, run it headless from both sides: <code>python run_headless.py --map maps/your_map.json --strategy_a ... --strategy_b ...</code> then swap a/b.</li>
+  <li>The editor warns before <em>New</em> or <em>Open</em> discard unsaved changes, and the top bar marks the map <em>unsaved</em> until you save.</li>
+  <li>To play it: press <strong>▶ Test play</strong> (Ctrl+Enter). It saves the map if needed and opens the New match card with your map already chosen — pick two strategies and start. To verify balance quickly, run it headless from both sides: <code>python run_headless.py --map maps/your_map.json --strategy_a ... --strategy_b ...</code> then swap a/b.</li>
 </ul>
 
 
