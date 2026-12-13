@@ -1,0 +1,1417 @@
+{
+	"name": "Starved Marrow",
+	"width": 41,
+	"height": 41,
+	"default_density": "medium",
+	"starting_azn": 80,
+	"cells": [
+		{
+			"x": 0,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 1,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 2,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 3,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 4,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 5,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 6,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 7,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 8,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 9,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 10,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 11,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 12,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 13,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 14,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 15,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 16,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 17,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 18,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 19,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 20,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 21,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 22,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 23,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 24,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 25,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 26,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 27,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 28,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 29,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 30,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 31,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 32,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 33,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 34,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 35,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 36,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 37,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 38,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 39,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 0,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 1,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 1,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 2,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 2,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 3,
+			"density": "bone"
+		},
+		{
+			"x": 3,
+			"y": 3,
+			"density": "low"
+		},
+		{
+			"x": 4,
+			"y": 3,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 3,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 4,
+			"density": "bone"
+		},
+		{
+			"x": 4,
+			"y": 4,
+			"density": "low"
+		},
+		{
+			"x": 5,
+			"y": 4,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 4,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 5,
+			"density": "bone"
+		},
+		{
+			"x": 5,
+			"y": 5,
+			"density": "low"
+		},
+		{
+			"x": 6,
+			"y": 5,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 5,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 6,
+			"density": "bone"
+		},
+		{
+			"x": 6,
+			"y": 6,
+			"density": "low"
+		},
+		{
+			"x": 7,
+			"y": 6,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 6,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 7,
+			"density": "bone"
+		},
+		{
+			"x": 7,
+			"y": 7,
+			"density": "low"
+		},
+		{
+			"x": 8,
+			"y": 7,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 7,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 8,
+			"density": "bone"
+		},
+		{
+			"x": 8,
+			"y": 8,
+			"density": "low"
+		},
+		{
+			"x": 9,
+			"y": 8,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 8,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 9,
+			"density": "bone"
+		},
+		{
+			"x": 9,
+			"y": 9,
+			"density": "low"
+		},
+		{
+			"x": 10,
+			"y": 9,
+			"density": "low"
+		},
+		{
+			"x": 14,
+			"y": 9,
+			"density": "bone"
+		},
+		{
+			"x": 15,
+			"y": 9,
+			"density": "bone"
+		},
+		{
+			"x": 16,
+			"y": 9,
+			"density": "bone"
+		},
+		{
+			"x": 17,
+			"y": 9,
+			"density": "bone"
+		},
+		{
+			"x": 18,
+			"y": 9,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 9,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 10,
+			"density": "bone"
+		},
+		{
+			"x": 10,
+			"y": 10,
+			"density": "low"
+		},
+		{
+			"x": 11,
+			"y": 10,
+			"density": "low"
+		},
+		{
+			"x": 14,
+			"y": 10,
+			"density": "bone"
+		},
+		{
+			"x": 15,
+			"y": 10,
+			"density": "bone"
+		},
+		{
+			"x": 16,
+			"y": 10,
+			"density": "bone"
+		},
+		{
+			"x": 17,
+			"y": 10,
+			"density": "bone"
+		},
+		{
+			"x": 18,
+			"y": 10,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 10,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 11,
+			"density": "bone"
+		},
+		{
+			"x": 11,
+			"y": 11,
+			"density": "low"
+		},
+		{
+			"x": 12,
+			"y": 11,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 11,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 12,
+			"density": "bone"
+		},
+		{
+			"x": 12,
+			"y": 12,
+			"density": "low"
+		},
+		{
+			"x": 13,
+			"y": 12,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 12,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 13,
+			"density": "bone"
+		},
+		{
+			"x": 13,
+			"y": 13,
+			"density": "low"
+		},
+		{
+			"x": 14,
+			"y": 13,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 13,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 14,
+			"density": "bone"
+		},
+		{
+			"x": 9,
+			"y": 14,
+			"density": "bone"
+		},
+		{
+			"x": 10,
+			"y": 14,
+			"density": "bone"
+		},
+		{
+			"x": 14,
+			"y": 14,
+			"density": "low"
+		},
+		{
+			"x": 15,
+			"y": 14,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 14,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 15,
+			"density": "bone"
+		},
+		{
+			"x": 9,
+			"y": 15,
+			"density": "bone"
+		},
+		{
+			"x": 10,
+			"y": 15,
+			"density": "bone"
+		},
+		{
+			"x": 15,
+			"y": 15,
+			"density": "low"
+		},
+		{
+			"x": 16,
+			"y": 15,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 15,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 16,
+			"density": "bone"
+		},
+		{
+			"x": 9,
+			"y": 16,
+			"density": "bone"
+		},
+		{
+			"x": 10,
+			"y": 16,
+			"density": "bone"
+		},
+		{
+			"x": 16,
+			"y": 16,
+			"density": "low"
+		},
+		{
+			"x": 17,
+			"y": 16,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 16,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 17,
+			"density": "bone"
+		},
+		{
+			"x": 9,
+			"y": 17,
+			"density": "bone"
+		},
+		{
+			"x": 10,
+			"y": 17,
+			"density": "bone"
+		},
+		{
+			"x": 17,
+			"y": 17,
+			"density": "low"
+		},
+		{
+			"x": 18,
+			"y": 17,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 17,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 18,
+			"density": "bone"
+		},
+		{
+			"x": 9,
+			"y": 18,
+			"density": "bone"
+		},
+		{
+			"x": 10,
+			"y": 18,
+			"density": "bone"
+		},
+		{
+			"x": 18,
+			"y": 18,
+			"density": "low"
+		},
+		{
+			"x": 19,
+			"y": 18,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 18,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 19,
+			"density": "bone"
+		},
+		{
+			"x": 19,
+			"y": 19,
+			"density": "low"
+		},
+		{
+			"x": 20,
+			"y": 19,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 19,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 20,
+			"density": "bone"
+		},
+		{
+			"x": 19,
+			"y": 20,
+			"density": "low"
+		},
+		{
+			"x": 20,
+			"y": 20,
+			"density": "low"
+		},
+		{
+			"x": 21,
+			"y": 20,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 20,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 21,
+			"density": "bone"
+		},
+		{
+			"x": 20,
+			"y": 21,
+			"density": "low"
+		},
+		{
+			"x": 21,
+			"y": 21,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 21,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 22,
+			"density": "bone"
+		},
+		{
+			"x": 21,
+			"y": 22,
+			"density": "low"
+		},
+		{
+			"x": 22,
+			"y": 22,
+			"density": "low"
+		},
+		{
+			"x": 30,
+			"y": 22,
+			"density": "bone"
+		},
+		{
+			"x": 31,
+			"y": 22,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 22,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 23,
+			"density": "bone"
+		},
+		{
+			"x": 22,
+			"y": 23,
+			"density": "low"
+		},
+		{
+			"x": 23,
+			"y": 23,
+			"density": "low"
+		},
+		{
+			"x": 30,
+			"y": 23,
+			"density": "bone"
+		},
+		{
+			"x": 31,
+			"y": 23,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 23,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 24,
+			"density": "bone"
+		},
+		{
+			"x": 23,
+			"y": 24,
+			"density": "low"
+		},
+		{
+			"x": 24,
+			"y": 24,
+			"density": "low"
+		},
+		{
+			"x": 30,
+			"y": 24,
+			"density": "bone"
+		},
+		{
+			"x": 31,
+			"y": 24,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 24,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 25,
+			"density": "bone"
+		},
+		{
+			"x": 24,
+			"y": 25,
+			"density": "low"
+		},
+		{
+			"x": 25,
+			"y": 25,
+			"density": "low"
+		},
+		{
+			"x": 30,
+			"y": 25,
+			"density": "bone"
+		},
+		{
+			"x": 31,
+			"y": 25,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 25,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 26,
+			"density": "bone"
+		},
+		{
+			"x": 25,
+			"y": 26,
+			"density": "low"
+		},
+		{
+			"x": 26,
+			"y": 26,
+			"density": "low"
+		},
+		{
+			"x": 30,
+			"y": 26,
+			"density": "bone"
+		},
+		{
+			"x": 31,
+			"y": 26,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 26,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 27,
+			"density": "bone"
+		},
+		{
+			"x": 26,
+			"y": 27,
+			"density": "low"
+		},
+		{
+			"x": 27,
+			"y": 27,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 27,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 28,
+			"density": "bone"
+		},
+		{
+			"x": 27,
+			"y": 28,
+			"density": "low"
+		},
+		{
+			"x": 28,
+			"y": 28,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 28,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 29,
+			"density": "bone"
+		},
+		{
+			"x": 28,
+			"y": 29,
+			"density": "low"
+		},
+		{
+			"x": 29,
+			"y": 29,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 29,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 30,
+			"density": "bone"
+		},
+		{
+			"x": 22,
+			"y": 30,
+			"density": "bone"
+		},
+		{
+			"x": 23,
+			"y": 30,
+			"density": "bone"
+		},
+		{
+			"x": 24,
+			"y": 30,
+			"density": "bone"
+		},
+		{
+			"x": 25,
+			"y": 30,
+			"density": "bone"
+		},
+		{
+			"x": 26,
+			"y": 30,
+			"density": "bone"
+		},
+		{
+			"x": 29,
+			"y": 30,
+			"density": "low"
+		},
+		{
+			"x": 30,
+			"y": 30,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 30,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 31,
+			"density": "bone"
+		},
+		{
+			"x": 22,
+			"y": 31,
+			"density": "bone"
+		},
+		{
+			"x": 23,
+			"y": 31,
+			"density": "bone"
+		},
+		{
+			"x": 24,
+			"y": 31,
+			"density": "bone"
+		},
+		{
+			"x": 25,
+			"y": 31,
+			"density": "bone"
+		},
+		{
+			"x": 26,
+			"y": 31,
+			"density": "bone"
+		},
+		{
+			"x": 30,
+			"y": 31,
+			"density": "low"
+		},
+		{
+			"x": 31,
+			"y": 31,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 31,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 32,
+			"density": "bone"
+		},
+		{
+			"x": 31,
+			"y": 32,
+			"density": "low"
+		},
+		{
+			"x": 32,
+			"y": 32,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 32,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 33,
+			"density": "bone"
+		},
+		{
+			"x": 32,
+			"y": 33,
+			"density": "low"
+		},
+		{
+			"x": 33,
+			"y": 33,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 33,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 34,
+			"density": "bone"
+		},
+		{
+			"x": 33,
+			"y": 34,
+			"density": "low"
+		},
+		{
+			"x": 34,
+			"y": 34,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 34,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 35,
+			"density": "bone"
+		},
+		{
+			"x": 34,
+			"y": 35,
+			"density": "low"
+		},
+		{
+			"x": 35,
+			"y": 35,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 35,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 36,
+			"density": "bone"
+		},
+		{
+			"x": 35,
+			"y": 36,
+			"density": "low"
+		},
+		{
+			"x": 36,
+			"y": 36,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 36,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 37,
+			"density": "bone"
+		},
+		{
+			"x": 36,
+			"y": 37,
+			"density": "low"
+		},
+		{
+			"x": 37,
+			"y": 37,
+			"density": "low"
+		},
+		{
+			"x": 40,
+			"y": 37,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 38,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 38,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 39,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 39,
+			"density": "bone"
+		},
+		{
+			"x": 0,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 1,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 2,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 3,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 4,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 5,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 6,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 7,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 8,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 9,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 10,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 11,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 12,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 13,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 14,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 15,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 16,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 17,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 18,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 19,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 20,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 21,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 22,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 23,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 24,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 25,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 26,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 27,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 28,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 29,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 30,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 31,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 32,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 33,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 34,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 35,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 36,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 37,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 38,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 39,
+			"y": 40,
+			"density": "bone"
+		},
+		{
+			"x": 40,
+			"y": 40,
+			"density": "bone"
+		}
+	],
+	"habitas_points": [
+		{
+			"x": 20,
+			"y": 20
+		},
+		{
+			"x": 30,
+			"y": 10
+		},
+		{
+			"x": 10,
+			"y": 30
+		}
+	],
+	"azn_nodes": [
+		{
+			"x": 20,
+			"y": 25,
+			"quantity": 40
+		},
+		{
+			"x": 20,
+			"y": 15,
+			"quantity": 40
+		},
+		{
+			"x": 8,
+			"y": 8,
+			"quantity": 15
+		},
+		{
+			"x": 32,
+			"y": 32,
+			"quantity": 15
+		}
+	],
+	"injection_zones": [
+		{
+			"player": 0,
+			"x1": 3,
+			"y1": 3,
+			"x2": 3,
+			"y2": 3
+		},
+		{
+			"player": 1,
+			"x1": 37,
+			"y1": 37,
+			"x2": 37,
+			"y2": 37
+		}
+	],
+	"hazards": []
+}

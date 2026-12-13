@@ -227,3 +227,18 @@ def test_watching_from_tournament_returns_to_it(screen, scratch, monkeypatch):
     assert app.current is app.playback and app.playback.path == "/tmp/x.json"
     app.playback.on_back_to_menu()
     assert app.current is app.tournament
+
+
+def test_many_arenas_fit_or_scroll(ts, scratch):
+    import shutil
+    extra = []
+    for i, src in enumerate(tu.TournamentScreen._shipped_maps() * 2):
+        dst = scratch / f"extra_{i}.json"
+        shutil.copy(src, dst)
+        extra.append(str(dst))
+    ts._add_maps(extra)
+    ts.arena_scroll = 999
+    frame(ts)  # clamps instead of drawing past the end
+    assert 0 < ts.arena_scroll < len(ts.all_maps())
+    shown = [tip for _r, _a, tip in ts._hits if tip == "Click to include or leave out"]
+    assert 0 < len(shown) < len(ts.all_maps())

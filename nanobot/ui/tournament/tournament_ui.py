@@ -111,6 +111,8 @@ class TournamentScreen:
         self.tab = 0
         self.scroll = 0
         self.feed_scroll = 0
+        self.arena_scroll = 0
+        self._arena_rect = pygame.Rect(0, 0, 0, 0)
         self.clock = 0.0
         self._row_y: dict[str, float] = {}
         self._confetti: list[list] = []
@@ -326,6 +328,8 @@ class TournamentScreen:
             mx, _my = pygame.mouse.get_pos()
             if self.started and mx > self.screen_size[0] - FEED_W:
                 self.feed_scroll = max(0, self.feed_scroll - event.y * 3)
+            elif not self.started and self._arena_rect.collidepoint(mx, pygame.mouse.get_pos()[1]):
+                self.arena_scroll = max(0, self.arena_scroll - event.y)
             else:
                 self.scroll = max(0, self.scroll - event.y * 3)
         elif event.type == pygame.KEYDOWN:
@@ -503,15 +507,24 @@ class TournamentScreen:
         y = self._section(s, right.x, right.y, "ARENAS", f"{len(self._maps_in_play())} of {len(self.all_maps())}")
         self._btn(s, (right.right - 108, right.y - 6, 108, 28), "Other map…", self._open_maps_browser, size=12,
                   tip="Add a map from anywhere")
-        for path in self.all_maps():
-            r = pygame.Rect(right.x, y, right.w, 66)
-            if r.bottom > right.bottom - 210:
-                break
+        maps = self.all_maps()
+        area = pygame.Rect(right.x, y, right.w, right.bottom - 214 - y)
+        self._arena_rect = area
+        # Rows shrink to fit; past the smallest size the list scrolls.
+        step = max(46, min(74, area.h // max(1, len(maps))))
+        row_h = step - 8
+        visible = max(1, area.h // step)
+        self.arena_scroll = max(0, min(self.arena_scroll, len(maps) - visible))
+        prev = s.get_clip()
+        s.set_clip(area)
+        for i, path in enumerate(maps[self.arena_scroll:self.arena_scroll + visible]):
+            r = pygame.Rect(right.x, y + i * step, right.w, row_h)
             on = path in self.selected_maps
             hov = self._hit(r, lambda p=path: self._toggle_map(p), "Click to include or leave out")
             T.panel(s, r, color=T.PANEL_HI if hov else T.PANEL, border=T.ACCENT if on else T.LINE, radius=10)
             got = self._thumb(path)
-            tr = pygame.Rect(r.x + 8, r.y + 8, 50, 50)
+            th = row_h - 16
+            tr = pygame.Rect(r.x + 8, r.y + 8, th, th)
             pygame.draw.rect(s, T.VOID, tr, border_radius=6)
             if got:
                 t, m = got
@@ -520,16 +533,23 @@ class TournamentScreen:
                 if not on:
                     img.set_alpha(90)
                 s.blit(img, img.get_rect(center=tr.center))
-                T.text(s, derive_map_name(path), (r.x + 70, r.y + 14), size=14, color=T.TEXT if on else T.TEXT_DIM, bold=on)
-                T.text(s, f"{m.width} × {m.height} · {len(m.habitas_points)} points · {len(m.hazards)} white cells",
-                       (r.x + 70, r.y + 36), size=11, color=T.TEXT_FAINT)
+                tx = tr.right + 12
+                cells = len(m.hazards)
+                T.text(s, derive_map_name(path), (tx, r.centery - 2), size=14, color=T.TEXT if on else T.TEXT_DIM,
+                       bold=on, anchor="bottomleft")
+                T.text(s, f"{m.width} × {m.height} · {len(m.habitas_points)} points · "
+                          f"{cells} white cell{'s' if cells != 1 else ''}",
+                       (tx, r.centery + 3), size=11, color=T.TEXT_FAINT, anchor="topleft")
             box = pygame.Rect(r.right - 30, r.centery - 9, 18, 18)
             pygame.draw.rect(s, T.ACCENT if on else T.BG, box, border_radius=5)
             pygame.draw.rect(s, T.ACCENT if on else T.LINE, box, 1, border_radius=5)
             if on:
                 pygame.draw.lines(s, T.BG, False, [(box.x + 4, box.centery), (box.x + 8, box.bottom - 5),
                                                    (box.right - 4, box.y + 5)], 2)
-            y += 74
+        s.set_clip(prev)
+        if len(maps) > visible:
+            T.text(s, f"scroll for more · {self.arena_scroll + 1}–{self.arena_scroll + visible} of {len(maps)}",
+                   (area.right, area.bottom + 2), size=11, color=T.TEXT_FAINT, anchor="topright")
 
         # Rules + summary, pinned to the bottom of the column.
         y = right.bottom - 196

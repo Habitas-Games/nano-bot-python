@@ -293,11 +293,34 @@
   pale, pulsing blobs that loop along fixed routes and bite the nearest bot
   (yours <em>or</em> the enemy's) within contact range each turn. They have HP and can
   be shot down by NanoCollectors; NanoWalls block their movement and NanoBlockers slow
-  them. Both shipped maps have patrols: <em>Bone Maze</em> runs two in its
-  corridors, and <em>Heart Chambers</em> has one riding its bloodstream circuit
-  plus one orbiting the central chamber — route around them, wall them off,
-  or clear them out.
+  them. <em>Bone Maze</em> runs two in its corridors, <em>Heart Chambers</em> has one
+  riding its bloodstream circuit plus one orbiting the central chamber, and
+  <em>Immune Storm</em> has five — route around them, wall them off, or clear them out.
 </p>
+
+<h2>The shipped maps</h2>
+<p>
+  Eight maps ship in <code>maps/</code>. Every one is built with 180° rotational
+  symmetry, so Cyan and Amber get the same map, and each one asks a different question
+  of your strategy — run a tournament across all of them to find out where yours is weak.
+</p>
+<figure>
+  <img src="../assets/screens/maps.jpg" alt="The eight shipped maps" class="shot">
+  <figcaption>Top: Bone Maze, Heart Chambers, Marrow Junction, Spinal Canal. Bottom: Lymph Node, Immune Storm, Circulation, Starved Marrow.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Map</th><th>Size</th><th>What it tests</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">Bone Maze</td><td>50×50</td><td>Pathing through a marrow labyrinth with stream arteries and two patrols.</td></tr>
+    <tr><td class="mono">Heart Chambers</td><td>60×60</td><td>A one-way bloodstream circuit, valve chokepoints and a contested central chamber; +50/turn for holding every point.</td></tr>
+    <tr><td class="mono">Marrow Junction</td><td>50×50</td><td>Walled-off corners with their own AZN, and a central point everyone wants.</td></tr>
+    <tr><td class="mono">Spinal Canal</td><td>63×31</td><td><strong>Chokepoints and fighting.</strong> Three long lanes with only a few crossings; the prize sits in the middle lane behind thick tissue and a patrol. The top lane flows toward Amber, the bottom toward Cyan.</td></tr>
+    <tr><td class="mono">Lymph Node</td><td>57×57</td><td><strong>Expansion.</strong> Seven points on open ground, twelve small AZN nodes spread out, and +60/turn for holding every point. One needle is not enough here.</td></tr>
+    <tr><td class="mono">Immune Storm</td><td>51×51</td><td><strong>Hazards.</strong> Five white cells; the richest AZN sits inside their loops, the safe nodes near home are small.</td></tr>
+    <tr><td class="mono">Circulation</td><td>61×61</td><td><strong>Streams.</strong> A clockwise bloodstream ring around a walled core with four gates: fast one way, slow the other; +40/turn for holding every point.</td></tr>
+    <tr><td class="mono">Starved Marrow</td><td>41×41</td><td><strong>Tight decisions.</strong> Small, only 80 starting AZN and 110 on the whole map, three points. Contact comes early and every build counts. Each side lands on one fixed cell.</td></tr>
+  </tbody>
+</table>
 
 <h2>Fog of war</h2>
 <p>
@@ -805,9 +828,10 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
 
 <p>
   <code>strategies/example_strategy.py</code> is the minimal starter — it walks the NanoAI
-  to the nearest Habitas Point and plants an empty NanoNeedle there: a guaranteed
-  5 pts/turn baseline with no economy at all.
-  <code>strategies/example_strategy_v2.py</code> adds the full economic loop in
+  to the nearest Habitas Point, plants a NanoNeedle, then builds one collector to feed
+  that needle and spends any spare AZN on needles at more free points. No defence, no
+  scouting: it beats some demos on some maps and loses to most.
+  <code>strategies/example_strategy_v2.py</code> adds defence to the economic loop in
   about 130 lines. Here is what it does turn by turn:
 </p>
 

@@ -47,13 +47,41 @@ you can watch, not just a table that fills in.
 
 ## Tests
 
-- New `tests/test_tournament_screen.py` (10 tests): both-sides schedule,
+- New `tests/test_tournament_screen.py` (11 tests): both-sides schedule,
   field editing and persistence, start guards, a full run to the podium,
   watching a result, a broken map shown as an error, Stop, and the app's
-  watch-and-return flow. 418 tests pass.
+  watch-and-return flow, and a long arena list that shrinks to fit or scrolls. 419 tests pass.
 
 ## Example strategies
 
 - `example_adaptive.py` is no longer shared in the repo (it was too strong
   for a public example). The first-run matchup is now full roster vs
   combat, and the tests use full roster.
+
+## Five new maps
+
+All with 180° rotational symmetry (Cyan and Amber get the same map), each
+aimed at one skill:
+
+- **Spinal Canal** (63 × 31): three long lanes with a few crossings, the
+  prize in the middle behind thick tissue and a patrol; the top lane flows
+  toward Amber, the bottom toward Cyan.
+- **Lymph Node** (57 × 57): seven points on open ground, twelve small AZN
+  nodes, +60/turn for holding every point.
+- **Immune Storm** (51 × 51): five white cells; the rich AZN sits inside
+  their loops.
+- **Circulation** (61 × 61): a clockwise bloodstream ring around a walled
+  core with four gates; +40/turn for holding every point.
+- **Starved Marrow** (41 × 41): 80 starting AZN, 110 on the map, three
+  points, one fixed landing cell per side.
+
+Every shipped strategy played every other on each map from both sides,
+over two seeds (six for Starved Marrow): no errors, no draws, side wins
+within a few games of even, and a different set of strategies does well on
+each map. The participant guide's map chapter has a picture of all eight.
+
+## A slightly better starter
+
+`example_strategy.py` now builds one collector after its first needle and
+feeds it, instead of only planting empty needles. It went from 0 wins in
+108 games against the other examples to 26, and still loses to v2.

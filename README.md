@@ -74,6 +74,17 @@ While it runs you see the match being played, live standings with each
 strategy's recent form, a head-to-head table and a results feed; click any
 result to watch its replay. It ends on a podium for the top three.
 
+## Maps
+
+Eight maps ship in `maps/`, all with 180° rotational symmetry so both sides
+get the same map. Besides Bone Maze, Heart Chambers and Marrow Junction,
+five are built to test one skill each: **Spinal Canal** (long lanes and
+chokepoints), **Lymph Node** (seven points, many small AZN nodes:
+expansion), **Immune Storm** (five white cells guarding the rich AZN),
+**Circulation** (a clockwise bloodstream ring around a walled core) and
+**Starved Marrow** (small, 80 starting AZN, early contact). The
+participant guide's map chapter shows them all.
+
 ## Writing a strategy
 
 **What is this, really?** A treatment is failing somewhere past the skin.
@@ -235,7 +246,7 @@ pip install -r requirements-dev.txt
 pytest tests/
 ```
 
-418 tests cover the core simulation engine, the map-editor logic, and the
+419 tests cover the core simulation engine, the map-editor logic, and the
 match screen and main menu (`tests/test_match_screen.py` drives them
 headlessly with `SDL_VIDEODRIVER=dummy`: setup, simulating, playback,
 effects, scrubbing, selection, the result card and rematch), plus the
