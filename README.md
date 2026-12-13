@@ -140,11 +140,6 @@ strategy, not a snippet:
   and feeds two Habitas Points to out-score a single-needle turtle,
   deliberately defense-light so an aggressor can punish it (the
   "economy" corner of the strategy rock-paper-scissors).
-- `example_adaptive.py` — **the advanced demo (currently top of the
-  tournament).** Reacts to what it sees rather than running a fixed
-  plan: scouts, defends reactively, clears white cells (nothing else
-  does), expands only when safe, and picks targets by true path cost
-  (its own Dijkstra) instead of straight-line distance.
 
 The demo strategies form a loose **rock-paper-scissors**: aggression
 (`example_combat`) beats the greedy two-needle economy

@@ -51,3 +51,9 @@ you can watch, not just a table that fills in.
   field editing and persistence, start guards, a full run to the podium,
   watching a result, a broken map shown as an error, Stop, and the app's
   watch-and-return flow. 418 tests pass.
+
+## Example strategies
+
+- `example_adaptive.py` is no longer shared in the repo (it was too strong
+  for a public example). The first-run matchup is now full roster vs
+  combat, and the tests use full roster.

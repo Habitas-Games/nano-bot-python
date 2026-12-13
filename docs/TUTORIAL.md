@@ -264,9 +264,6 @@ aggression  beats  greedy economy  beats  turtle defense  beats  aggression
 
 There is no single best plan — pick one and cover its weakness.
 
-`strategies/example_adaptive.py` implements all of the above and tops
-the tournament; read it once you've got Stage 3 working.
-
 ---
 
 ## Where to go next

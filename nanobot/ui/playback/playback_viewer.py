@@ -58,7 +58,7 @@ TYPE_SHORT = {"NanoAI": "Commander", "NanoCollector": "Collector", "NanoContaine
 
 # Shown on a first run, before the player has ever picked anything: a
 # real, lively matchup instead of an empty form.
-FIRST_RUN = ("marrow_junction.json", "example_adaptive.py", "example_combat.py")
+FIRST_RUN = ("marrow_junction.json", "example_full_roster.py", "example_combat.py")
 
 
 def _stem(path: str | None) -> str:

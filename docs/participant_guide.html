@@ -876,13 +876,6 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
       feeds <strong>two</strong> Habitas Points to out-score a single fortified
       needle (double the 20-point base). Deliberately defence-light, so an
       aggressor can punish its spread — that trade-off is the point.</li>
-  <li><code>example_adaptive.py</code> — <strong>the advanced demo, and the one to
-      study last.</strong> It reacts to what it sees instead of running a fixed plan:
-      scouts with a watchtower Explorer, defends reactively, <em>clears white cells</em>
-      (the only strategy that does — <code>defend()</code> works on hazards and they
-      never respawn), expands to a second point only while unthreatened, and picks
-      targets by <strong>true path cost</strong> (its own Dijkstra) rather than the
-      straight-line guess every other demo uses. It currently tops the tournament.</li>
 </ul>
 
 <p>

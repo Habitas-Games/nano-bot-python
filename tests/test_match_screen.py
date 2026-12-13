@@ -21,7 +21,7 @@ from nanobot.ui.playback.arena import Arena, bake_terrain
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 MAP = os.path.join(ROOT, "maps", "marrow_junction.json")
-P0 = os.path.join(ROOT, "strategies", "example_adaptive.py")
+P0 = os.path.join(ROOT, "strategies", "example_full_roster.py")
 P1 = os.path.join(ROOT, "strategies", "example_combat.py")
 SIZE = (1280, 800)
 

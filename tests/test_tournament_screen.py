@@ -20,7 +20,7 @@ from nanobot.ui.tournament import tournament_ui as tu
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 SIZE = (1280, 800)
-STRATS = [os.path.join(ROOT, "strategies", f"{n}.py") for n in ("example_adaptive", "example_combat", "example_defense")]
+STRATS = [os.path.join(ROOT, "strategies", f"{n}.py") for n in ("example_full_roster", "example_combat", "example_defense")]
 
 
 @pytest.fixture(scope="module")

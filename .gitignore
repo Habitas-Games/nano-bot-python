@@ -5,3 +5,6 @@ replays/*.json
 !replays/.gitkeep
 .pytest_cache/
 .nanobot_prefs.json
+
+# Kept locally only (not shared): too strong for the public examples
+strategies/example_adaptive.py
