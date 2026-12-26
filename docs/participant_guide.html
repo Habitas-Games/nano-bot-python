@@ -633,7 +633,8 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
 <p>
   Every turn each side earns points from its live needles, and the points
   <strong>add up over the whole match</strong>. The match ends after turn 1 500 (or when
-  one side has no bots left), and the bigger total wins.
+  one side has no bots left), and the bigger total wins. If one side is wiped out,
+  the side still standing wins, whatever the points.
 </p>
 
 <div class="formula">
@@ -909,20 +910,20 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
 </ul>
 
 <p>
-  How those demos match up, 48 matches per pair (8 maps × 3 seeds × both sides) —
-  there is no single best plan:
+  Those demos also form a <strong>rock-paper-scissors</strong>, measured over 48 matches
+  per pair (8 maps × 3 seeds × both sides) — there is no single best plan:
 </p>
 <div class="formula" style="font-size:15px">
-  aggression (<span style="color:var(--red)">combat</span>) beats
-  greedy economy (<span style="color:var(--accent)">full_roster</span>) 45/48 ·
-  defended economy (<span style="color:var(--accent2)">strategy_v2</span>) beats
-  aggression 41/48
+  aggression (<span style="color:var(--red)">combat</span>) &nbsp;beats&nbsp;
+  greedy economy (<span style="color:var(--accent)">full_roster</span>) &nbsp;beats&nbsp;
+  turtle defence (<span style="color:var(--accent2)">defense</span>) &nbsp;beats&nbsp;
+  aggression
+  <br><span style="font-size:13px;color:var(--muted)">45/48 · 39/48 · 39/48</span>
 </div>
 <p style="font-size:13px;color:var(--muted)">
-  Pick an archetype and cover its weakness. In the tutorial's tests an undefended
-  economy beats <code>example_combat</code> 14 times out of 24; adding the
-  reactive-defence reflex (<code>nanobot/api/reactive_defense.py</code>) raises that
-  to 18 of 24.
+  Pick an archetype and cover its weakness. A pure economy with no defence beats
+  <code>example_combat</code> 2 times out of 24; adding the reactive-defence reflex
+  (<code>nanobot/api/reactive_defense.py</code>) flips that to 20 of 24.
 </p>
 
 <!-- ── 9. TIPS ─────────────────────────────────────────────────────────────── -->

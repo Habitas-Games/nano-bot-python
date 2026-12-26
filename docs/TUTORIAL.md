@@ -136,19 +136,19 @@ acting at a distance.
 
 ---
 
-## Stage 3 — Survive an attacker
+## Stage 3 — Survive an attacker (the biggest jump you'll make)
 
 Stage 2 looks great until someone shoots it. Measured against
 `example_combat` (8 maps × 3 seeds):
 
 | | vs example_combat |
 |---|---|
-| Stage 2 (no defense) | **14 / 24 wins** |
-| Stage 3 (defended) | **18 / 24 wins** |
+| Stage 2 (no defense) | **2 / 24 wins** |
+| Stage 3 (defended) | **20 / 24 wins** |
 
-An undefended economy is a coin flip against an aggressor: it wins only
-when the raider doesn't find it in time. Defense needs three pieces
-working *together*:
+A pure economy is a free kill: once every one of your bots is gone, the
+match is over and the side still standing wins, whatever the points.
+Defense needs three pieces working *together*:
 
 1. **Vision** — a NanoExplorer (scan 30) parked on the needle. Under fog
    of war you only see enemies inside a friendly bot's scan radius, and
@@ -221,8 +221,8 @@ class MyStrategy(ReactiveDefenseMixin, NanoStrategy):   # <-- inherit the mixin
                     col.move_to(node.position)
 ```
 
-That single change takes you from beating an aggressor about half the
-time to beating it 75% of the time.
+That single change takes you from almost never beating an aggressor to
+beating it ~83% of the time.
 
 **The honest trade-off:** in a *peaceful* match Stage 3 scores slightly
 less than Stage 2 (measured: 166,869 vs 167,792) — the watchtower and walls
@@ -258,12 +258,15 @@ needle (double the 20-point base). But two needles can't both be
 defended, so expand only while nothing is threatening you. Expanding
 under pressure is exactly how a greedy economy loses to an aggressor.
 
-**Know the archetypes.** Measured across 48 matches per pair (v0.0.42
-rules): aggression (`example_combat`) beats the greedy two-needle economy
-(`example_full_roster`) 45 times in 48, and the turtle (`example_defense`)
-29 in 48. A defended economy that feeds its needle often
-(`example_strategy_v2`) beats the aggressor 41 in 48. There is no single
-best plan: pick one and cover its weakness.
+**Know the archetype cycle.** Measured across 48 matches per pair
+(8 maps × 3 seeds × both sides):
+
+```
+aggression  beats  greedy economy  beats  turtle defense  beats  aggression
+   45/48               39/48                  39/48
+```
+
+There is no single best plan — pick one and cover its weakness.
 
 ---
 

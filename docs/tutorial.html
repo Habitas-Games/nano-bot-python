@@ -120,10 +120,10 @@ class MyStrategy(NanoStrategy):
 <p><strong>Measured: 167,792 points on the same three maps — almost 8× Stage 1.</strong></p>
 <p>The golden rule to internalise: <code>collect_from()</code> and <code>transfer_to()</code> only work while the bot is <strong>standing on</strong> the target cell. There is no acting at a distance.</p>
 <hr>
-<h2>Stage 3 — Survive an attacker</h2>
+<h2>Stage 3 — Survive an attacker (the biggest jump you&#x27;ll make)</h2>
 <p>Stage 2 looks great until someone shoots it. Measured against <code>example_combat</code> (8 maps × 3 seeds):</p>
-<table><thead><tr><th></th><th>vs example_combat</th></tr></thead><tbody><tr><td>Stage 2 (no defense)</td><td><strong>14 / 24 wins</strong></td></tr><tr><td>Stage 3 (defended)</td><td><strong>18 / 24 wins</strong></td></tr></tbody></table>
-<p>An undefended economy is a coin flip against an aggressor: it wins only when the raider doesn&#x27;t find it in time. Defense needs three pieces working <em>together</em>:</p>
+<table><thead><tr><th></th><th>vs example_combat</th></tr></thead><tbody><tr><td>Stage 2 (no defense)</td><td><strong>2 / 24 wins</strong></td></tr><tr><td>Stage 3 (defended)</td><td><strong>20 / 24 wins</strong></td></tr></tbody></table>
+<p>A pure economy is a free kill: once every one of your bots is gone, the match is over and the side still standing wins, whatever the points. Defense needs three pieces working <em>together</em>:</p>
 <ol><li><strong>Vision</strong> — a NanoExplorer (scan 30) parked on the needle. Under fog of war you only see enemies inside a friendly bot&#x27;s scan radius, and everything except the Explorer is nearly blind while a raider shoots from 12 cells away.</li><li><strong>A reactive wall</strong> — when a raider is spotted, the NanoAI drops a NanoWall on the firing line. Builds resolve <em>before</em> attacks, so the wall beats the shot.</li><li><strong>Shooting back</strong> — your collector is the only bot with a gun.</li></ol>
 <p>All three ship as a reusable mixin, so you don&#x27;t have to write the geometry:</p>
 <pre><code>from nanobot.api.nano_strategy import NanoStrategy
@@ -182,7 +182,7 @@ class MyStrategy(ReactiveDefenseMixin, NanoStrategy):   # &lt;-- inherit the mix
                     col.collect_from(node.position)
                 else:
                     col.move_to(node.position)</code></pre>
-<p>That single change takes you from beating an aggressor about half the time to beating it 75% of the time.</p>
+<p>That single change takes you from almost never beating an aggressor to beating it ~83% of the time.</p>
 <p><strong>The honest trade-off:</strong> in a <em>peaceful</em> match Stage 3 scores slightly less than Stage 2 (measured: 166,869 vs 167,792) — the watchtower and walls cost AZN that would otherwise be sitting in your needle. You&#x27;re buying insurance. It&#x27;s worth it against anything that shoots, which is why the reflex only spends on walls when a raider is actually spotted rather than keeping a permanent fortification up.</p>
 <hr>
 <h2>Stage 4 — Compete for the top</h2>
@@ -190,7 +190,10 @@ class MyStrategy(ReactiveDefenseMixin, NanoStrategy):   # &lt;-- inherit the mix
 <p><strong>Route analysis.</strong> Every simple strategy picks targets by straight-line (Manhattan) distance. That&#x27;s only correct on open maps — with real terrain a node 9 cells away can cost <em>more</em> to reach than one 12 cells away down a clear corridor (movement costs 2/3/4 turns per cell by density, ∓2 on bloodstreams). Running your own Dijkstra over <code>map_info.get_cell(...)</code> to pick the genuinely cheapest target beats the straight-line guess. Two traps when you do: measure from a <strong>stationary</strong> origin (your needle) and <strong>commit</strong> to the chosen target, or the ranking flips every turn as your bot moves and it oscillates without ever arriving — and cache it, because you have a <strong>50 ms per turn</strong> budget.</p>
 <p><strong>Clear white cells.</strong> <code>defend()</code> works on hazards, not just enemy bots, and they never respawn. ~15–25 turns of collector fire permanently removes a patrol that would otherwise tax your supply line forever.</p>
 <p><strong>Expand — but only when safe.</strong> Two needles out-score one fortified needle (double the 20-point base). But two needles can&#x27;t both be defended, so expand only while nothing is threatening you. Expanding under pressure is exactly how a greedy economy loses to an aggressor.</p>
-<p><strong>Know the archetypes.</strong> Measured across 48 matches per pair (v0.0.42 rules): aggression (<code>example_combat</code>) beats the greedy two-needle economy (<code>example_full_roster</code>) 45 times in 48, and the turtle (<code>example_defense</code>) 29 in 48. A defended economy that feeds its needle often (<code>example_strategy_v2</code>) beats the aggressor 41 in 48. There is no single best plan: pick one and cover its weakness.</p>
+<p><strong>Know the archetype cycle.</strong> Measured across 48 matches per pair (8 maps × 3 seeds × both sides):</p>
+<pre><code>aggression  beats  greedy economy  beats  turtle defense  beats  aggression
+   45/48               39/48                  39/48</code></pre>
+<p>There is no single best plan — pick one and cover its weakness.</p>
 <hr>
 <h2>Where to go next</h2>
 <ul><li><a href="strategy_api.html"><code>STRATEGY_API.md</code></a> — complete API reference.</li><li><code>participant_guide.html</code> — mechanics in depth (fog, hazards, line-of-sight, scoring, map making).</li><li><code>strategies/</code> — one focused demo per mechanic; see the guide&#x27;s list.</li><li>Debugging: if your bots freeze, check the match window&#x27;s <strong>play-by-play</strong> panel — crashes and 50 ms overruns are reported there with the exception.</li></ul>

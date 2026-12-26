@@ -18,6 +18,10 @@ no walls, no watchtower — because being beatable by aggression is its
 role in the cycle, not a flaw. One collector keeps a one-needle reserve
 banked (40 AZN) so a needle lost to a raider or a contested AZN node
 can be reclaimed instead of leaving it permanently a point down.
+
+Greedy, not reckless: the second needle goes only on a point on its own
+half of the map. Walking the NanoAI into the contested middle got it
+shot or caught by white cells, and the economy collapsed.
 """
 
 from __future__ import annotations
@@ -63,8 +67,9 @@ class ExampleFullRoster(NanoStrategy):
             self._go_claim(nano_ai, map_info, unclaimed)
         elif len(collectors) < WANT_COLLECTORS and map_info.azn_bank >= BUILD_COLLECTOR_COST:
             self._build_adjacent(nano_ai, map_info, "NanoCollector")
-        elif len(needles) < WANT_NEEDLES and unclaimed and map_info.azn_bank >= BUILD_NEEDLE_COST:
-            self._go_claim(nano_ai, map_info, unclaimed)
+        elif len(needles) < WANT_NEEDLES and self._home_side(map_info, unclaimed) \
+                and map_info.azn_bank >= BUILD_NEEDLE_COST:
+            self._go_claim(nano_ai, map_info, self._home_side(map_info, unclaimed))
         elif needles:
             # Everything's up (or waiting on the reserve to reclaim a lost
             # needle): garrison the nearest needle.
@@ -96,7 +101,7 @@ class ExampleFullRoster(NanoStrategy):
                     c.move_to(self._spawn_pos)
                 continue
             target = needles[i % len(needles)]
-            if c.azn > 0 and (nearest_azn is None or c.azn >= 10):
+            if c.azn > 0 and (nearest_azn is None or c.azn >= 5):
                 if c.position == target.position:
                     c.transfer_to(target.position)
                 else:
@@ -132,6 +137,18 @@ class ExampleFullRoster(NanoStrategy):
         adj = self._adjacent_free(nano_ai.position, map_info)
         if adj != (-1, -1):
             nano_ai.build(bot_type, adj)
+
+    def _home_side(self, map_info: MapInfo, points: list) -> list:
+        """Points on my half of the map: closer to my spawn than to the
+        mirrored spawn opposite it (where the enemy usually starts). A
+        second needle in the contested middle is one the enemy reaches
+        first, so the greedy economy expands only where it can feed it."""
+        if self._spawn_pos is None:
+            return points
+        sx, sy = self._spawn_pos
+        far = (map_info.size[0] - 1 - sx, map_info.size[1] - 1 - sy)
+        return [p for p in points
+                if self._manhattan(p.position, self._spawn_pos) < self._manhattan(p.position, far)]
 
     @staticmethod
     def _find_bot(bots: list[BotProxy], type_name: str) -> "BotProxy | None":

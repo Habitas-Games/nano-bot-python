@@ -189,7 +189,8 @@ default). Build everything else with `NanoAI.build(...)`.
 
 Every turn each side earns points from its live needles, and those points
 **add up over the whole match**. The winner has the bigger total at turn
-1500 (or when only one side has bots left).
+1500. If one side loses every bot, the match ends there and the side still
+standing wins, whatever the points.
 
 - A NanoNeedle on a Habitas Point with 0 AZN: **5 points/turn**.
 - A NanoNeedle with AZN: **20 + 2 × (AZN stored) points/turn**, AZN capped

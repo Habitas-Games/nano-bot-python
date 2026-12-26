@@ -136,9 +136,11 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
         # reactive walls are funded from the starting 150-AZN bank (which
         # covers several walls before the raid arrives — the same way
         # example_strategy_v2 defends without ever banking). Keeping the
-        # collector home to feed and shoot flips the matchup.
+        # collector home to feed and shoot flips the matchup. It delivers
+        # small loads (5 AZN): the needle burns 1 AZN every 10 turns, so
+        # topping it up often keeps it scoring 20+ a turn.
         nearest_azn = self._nearest_azn(map_info, collector.position)
-        if needle is not None and collector.azn > 0 and (nearest_azn is None or collector.azn >= 10):
+        if needle is not None and collector.azn > 0 and (nearest_azn is None or collector.azn >= 5):
             if collector.position == needle.position:
                 collector.transfer_to(needle.position)
             else:

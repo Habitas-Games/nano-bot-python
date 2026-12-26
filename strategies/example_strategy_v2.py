@@ -8,8 +8,7 @@
      a raider is spotted, and shoots back with the collector. A pure
      economy loop with no defense is easy prey for an aggressive
      opponent. With this reflex and small, frequent deliveries it beats
-     example_combat 41 times in 48 (8 maps x 3 seeds x both sides,
-     v0.0.42 rules). See nanobot/api/reactive_defense.py.
+     example_combat 43 times in 48 (8 maps x 3 seeds x both sides). See nanobot/api/reactive_defense.py.
 """
 
 from __future__ import annotations

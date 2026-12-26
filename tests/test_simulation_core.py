@@ -564,7 +564,9 @@ class TestEndConditionsAndWinner:
         # there's no tie to break.
         sim = make_sim()
         sim._totals = {0: 100, 1: 5}
-        sim._bots[0].is_alive = False  # player 0 has fewer bots and less bank...
+        sim.spawn_bot(0, "NanoNeedle", (5, 5))  # still standing (elimination would decide it)
+        sim.spawn_bot(1, "NanoNeedle", (6, 6))
+        sim.spawn_bot(1, "NanoNeedle", (7, 7))  # player 0 has fewer bots and less bank...
         sim._player_azn_bank[0] = 0
         sim._player_azn_bank[1] = 999
         assert sim._determine_winner() == 0  # ...but still wins outright on score alone
@@ -1207,3 +1209,20 @@ class TestLivingBodyMapRoundTrip:
         assert map_loader.save_to_file(m, path)
         reloaded = map_loader.load_from_file(path)
         assert (reloaded.dose_every, reloaded.regrow_every) == (7, 0)
+
+
+class TestEliminationWins:
+    def test_last_side_standing_wins_even_when_behind_on_points(self):
+        sim = make_sim()
+        sim._totals = {0: 50_000, 1: 10}
+        for b in sim._bots:
+            if b.owner_id == 0:
+                b.is_alive = False
+        assert sim._determine_winner() == 1
+
+    def test_points_decide_when_both_sides_survive(self):
+        sim = make_sim()
+        sim._totals = {0: 10, 1: 50_000}
+        assert sim._determine_winner() == 1
+        sim._totals = {0: 50_000, 1: 10}
+        assert sim._determine_winner() == 0

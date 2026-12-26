@@ -558,6 +558,14 @@ class SimulationCore:
         to literally beat another "do nothing" strategy whenever it
         happened to be listed first, with no regard for which one still
         had bots standing."""
+        # Elimination wins (v0.0.43): with points summed over the match, a
+        # side that wiped the other out early could still lose on the
+        # total it had at that moment, so an aggressor was punished for
+        # winning the fight. The last side with bots standing wins.
+        standing = {b.owner_id for b in self._bots if b.is_alive}
+        if len(standing) == 1 and self._player_count > 1:
+            return next(iter(standing))
+
         best_score = max(self._totals.values(), default=0)
         tied = [pid for pid, score in self._totals.items() if score == best_score]
         if len(tied) == 1:
