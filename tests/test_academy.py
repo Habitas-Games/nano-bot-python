@@ -241,6 +241,15 @@ class TestScreens:
         assert v.editor.path == m.work_path and "class MyStrategy" in v.editor.text
         assert not v.live and v.seed_locked and v.match_seed == m.seed
         wait(v, screen)
+        # v0.0.45: opening shows the map only — nothing graded or counted.
+        assert v._preview and v.mission_tracker is None and len(v.log.frames) == 1
+        assert progress.of(m.id)["attempts"] == 0 and not v.playing and v.overlay is None
+        v.update(0.5)
+        assert v.overlay is None   # no result card for code that never ran
+        v.draw(screen)
+        key(v, pygame.K_SPACE)     # Play before any run = Run
+        assert v.running_match and not v._preview
+        wait(v, screen)
         assert v.mission_tracker.stars() == 0
         assert progress.of(m.id)["attempts"] == 1
         v._jump_to(len(v.log.frames) - 1)

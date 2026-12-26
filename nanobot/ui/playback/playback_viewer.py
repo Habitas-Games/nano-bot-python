@@ -153,6 +153,9 @@ class PlaybackViewer:
         self._trace_scroll = 0
         self._trace_h = 0
         self._pause_at_turn: int | None = None
+        # Opening a mission only shows the map (one turn, not graded, not
+        # counted) until the player presses Run (v0.0.45).
+        self._preview = False
         self._code_status = ""          # shown in the editor bar
         self._code_status_bad = False
 
@@ -665,6 +668,8 @@ class PlaybackViewer:
     def _toggle_play(self):
         if self.log is None:
             return
+        if self._preview:
+            return self._run_code()  # nothing to watch yet: Play means Run
         if not self.playing and self.current_frame >= len(self.log.frames) - 1:
             self._jump_to(0)
         self._set_playing(not self.playing)
@@ -728,7 +733,8 @@ class PlaybackViewer:
         self.editor.load(m.work_path)
         self._toolbox_groups = code_panel.toolbox_groups(self.editor.text)
         self.live = False
-        self._code_status = "Change the code, then press Run (Ctrl+Enter)."
+        self._code_status = "Read the goals, change the code, then press Run (Ctrl+Enter)."
+        self._preview = True
         self._restart_match()
 
     def _mission_loaded(self):
@@ -766,6 +772,14 @@ class PlaybackViewer:
                                  else f"Run {self._mission_runs}: the goals aren't met yet — watch what happens.")
             self._code_status_bad = False
 
+    def _preview_loaded(self):
+        """The mission is open but nothing has run: show the map, wait."""
+        self.mission_tracker = None
+        self._jump_to(0)
+        self._set_playing(False)
+        self._result_dismissed = True
+        self._pause_at_turn = None
+
     # ---- the code side (v0.0.44)
 
     def _run_code(self):
@@ -789,6 +803,7 @@ class PlaybackViewer:
             self._code_status, self._code_status_bad = err, True
             return
         self.editor.error_line = None
+        self._preview = False
         self._code_status, self._code_status_bad = "Running…", False
         self._dismissed_errors = set()
         self.overlay = None
@@ -831,6 +846,12 @@ class PlaybackViewer:
         if self.log is None or not self.log.frames:
             return
         frame = self.log.frames[self.current_frame]
+        if self._preview:
+            rows = [("hint", "Nothing has run yet."),
+                    ("dim", "Read the goals on the map, change your code, then press Run (Ctrl+Enter). "
+                            "Each turn, this panel will show what your code told every bot to do.")]
+            self._trace_h = code_panel.draw_trace(surface, self.trace_rect, 0, rows, 0)
+            return
         prev = self.log.frames[self.current_frame - 1] if self.current_frame > 0 else None
         crashed = any(e.get("type") == "strategy_error" and e.get("player") == 0 for e in frame.get("events", []))
         rows = code_panel.explain_turn(frame, prev, 0, self._error_of(0), crashed)
@@ -1227,7 +1248,10 @@ class PlaybackViewer:
                 self._match_result = {"error": f"Not a valid map file: {os.path.basename(map_path)}"}
                 return
             m = self.mission
-            if m is not None:
+            if m is not None and self._preview:
+                # Just the map and the bots' starting places: nothing is graded.
+                log = SimulationCore(map_data, strategy_paths, seed=seed, max_turns=1).run()
+            elif m is not None:
                 tracker, fed = m.tracker(), [0]
 
                 def stop_when(log):
@@ -1366,7 +1390,10 @@ class PlaybackViewer:
                     self._load_replay(result["path"])
                     self._init_selection_from_log()
                     if self.mission is not None and self.log is not None:
-                        self._mission_loaded()
+                        if self._preview:
+                            self._preview_loaded()
+                        else:
+                            self._mission_loaded()
                     if self._live_resume is not None:
                         turn, was_playing = self._live_resume
                         self._live_resume = None
@@ -1782,7 +1809,7 @@ class PlaybackViewer:
             rows = self._mission_rows(self._mission_finished_view())
             w = min(400, self.canvas_rect.width - 24)
             rect = pygame.Rect(self.canvas_rect.x + 12, py, w, mission_ui.mission_card_height(rows))
-            mission_ui.draw_mission_card(surface, rect, self.mission, rows, frame["turn"],
+            mission_ui.draw_mission_card(surface, rect, self.mission, rows, 0 if self._preview else frame["turn"],
                                          os.path.relpath(self.mission.work_path, _ROOT))
             self._mission_card_rect = rect
             py = rect.bottom + 8
@@ -1872,7 +1899,8 @@ class PlaybackViewer:
                              border_top_right_radius=5, border_bottom_right_radius=5)
         T.blit_glow(surface, (split, bar.centery), 16, (255, 255, 255), 0.5)
         pygame.draw.line(surface, (255, 255, 255), (split, bar.y - 3), (split, bar.bottom + 2), 2)
-        T.text(surface, f"TURN {frame['turn']} / {self.log.total_turns}", (cx, 18), size=11, color=T.TEXT_DIM,
+        turn_label = "NOT RUN YET" if self._preview else f"TURN {frame['turn']} / {self.log.total_turns}"
+        T.text(surface, turn_label, (cx, 18), size=11, color=T.TEXT_DIM,
                bold=True, anchor="center")
 
         f28 = T.font(28, True)
