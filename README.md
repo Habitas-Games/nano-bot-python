@@ -95,9 +95,18 @@ from an infection, the bloodstream runs one way, and a rival protocol is in
 the same body racing you for the same sites. Full briefing:
 [`docs/LORE.md`](docs/LORE.md).
 
-**Never programmed before?** Start with
-[`docs/learn_to_program.html`](docs/learn_to_program.html) — eight lessons teaching
-Python from zero, ending in a real strategy that wins on every shipped map.
+**Never programmed before?** Open the **Academy** from the main menu (or press
+**A**): eleven missions inside the game, each teaching one Python idea on a small
+map — calling a method, lists, if/else, loops, remembering state, many bots,
+exploring, fighting back — ending in a real match against the starter strategy.
+The game checks your goals, gives hints when you're stuck, and explains errors in
+plain words. Your mission code lives in `academy/` (not part of the repo).
+Prefer reading? [`docs/learn_to_program.html`](docs/learn_to_program.html) teaches
+the same ideas in eight lessons.
+
+**Starting your own strategy?** On the New match card, **+ New strategy** creates
+`strategies/my_strategy.py` from a commented starter, opens it in your editor,
+makes it Cyan and turns Live on.
 
 **Know Python already?** Follow [`docs/TUTORIAL.md`](docs/TUTORIAL.md) — four runnable
 stages from "plants one needle" to a strategy that beats an aggressor,
@@ -164,7 +173,8 @@ The match screen is also a workbench for your code:
 
 - **Notes** — `bot.say("text")`, `self.mark(cell, "label", "color")` and
   `self.line(a, b)` are drawn over the arena (press **D**).
-- **Crash cards** — an error shows the turn and the line in your file;
+- **Crash cards** — an error shows the turn, the line in your file and a
+  plain-language hint ("Bots don't have `moveto`. Did you mean `bot.move_to((x, y))`?");
   **Go to that turn** and **Details** (the traceback, with Open in editor).
 - **Live** (**L**) — save your strategy or map and the match replays on the
   same seed, back at the turn you were watching.

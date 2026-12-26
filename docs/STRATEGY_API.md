@@ -209,8 +209,8 @@ self.line(collector.position, node, "green")   # line between two cells
 - In the match screen press **D** to switch between Cyan's notes, Amber's
   notes and off.
 - If your code raises, the match goes on (you lose that turn) and a crash
-  card shows the error, the turn and the line in your file. **Details**
-  shows the traceback.
+  card shows the error, the turn, the line in your file and a hint in plain
+  words for common mistakes. **Details** shows the traceback.
 - Press **L** (Live) and every time you save your file the match plays
   again on the same seed and returns to the turn you were on.
 - Press **B** (Test bench) to play your strategy against every other one

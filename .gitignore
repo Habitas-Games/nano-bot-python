@@ -8,3 +8,6 @@ replays/*.json
 
 # Kept locally only (not shared): too strong for the public examples
 strategies/example_adaptive.py
+
+# Academy: each player's own mission code
+/academy/

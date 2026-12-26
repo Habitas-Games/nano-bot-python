@@ -31,6 +31,7 @@ class MainMenu:
         self.on_open_editor = None      # callback()
         self.on_open_playback = None    # callback(replay_path: str | None)
         self.on_open_tournament = None  # callback()
+        self.on_open_academy = None     # callback()
         self.on_quit = None             # callback()
         self.t = 0.0
         rng = random.Random(3)
@@ -48,21 +49,26 @@ class MainMenu:
     def _build_buttons(self):
         W, H = self.screen_size
         cx = W // 2
-        y = int(H * 0.52)
+        y = int(H * 0.47)
         self.btn_play = Button((cx - 130, y, 260, 56), "▶   Play", on_click=self._play,
                                tooltip="Pick a map and two strategies, then watch them fight (Enter)")
         self.btn_play.primary = True
-        y += 56 + 16
-        self.btn_watch = Button((cx - 130, y, 260, 40), "Watch last match", on_click=self._watch_last)
-        y += 40 + 10
+        y += 56 + 14
+        self.btn_academy = Button((cx - 130, y, 260, 44), "Academy · learn to code", on_click=self._open_academy,
+                                  tooltip="Eleven missions that teach Python, one idea at a time (A)")
+        y += 44 + 14
         half = (260 - 10) // 2
-        self.btn_editor = Button((cx - 130, y, half, 40), "Map editor", on_click=self._open_editor)
+        self.btn_watch = Button((cx - 130, y, half, 40), "Watch last", on_click=self._watch_last,
+                                tooltip="Replay the last match you played")
         self.btn_tournament = Button((cx - 130 + half + 10, y, half, 40), "Tournament", on_click=self._open_tournament)
         y += 40 + 10
-        self.btn_guide = Button((cx - 130, y, half, 40), "Guide", on_click=self._open_guide,
+        self.btn_editor = Button((cx - 130, y, half, 40), "Map editor", on_click=self._open_editor)
+        self.btn_guide = Button((cx - 130 + half + 10, y, half, 40), "Guide", on_click=self._open_guide,
                                 tooltip="Opens the participant guide in your browser")
-        self.btn_quit = Button((cx - 130 + half + 10, y, half, 40), "Quit", on_click=self._quit)
-        self.buttons = [self.btn_play, self.btn_watch, self.btn_editor, self.btn_tournament, self.btn_guide, self.btn_quit]
+        y += 40 + 10
+        self.btn_quit = Button((cx - 130, y, 260, 36), "Quit", on_click=self._quit)
+        self.buttons = [self.btn_play, self.btn_academy, self.btn_watch, self.btn_tournament,
+                        self.btn_editor, self.btn_guide, self.btn_quit]
 
     def update(self, dt: float):
         self.t += dt
@@ -71,6 +77,9 @@ class MainMenu:
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             self._play()
+            return
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_a:
+            self._open_academy()
             return
         for btn in self.buttons:
             btn.handle_event(event)
@@ -117,7 +126,7 @@ class MainMenu:
 
         for btn in self.buttons:
             btn.draw(surface)
-        T.text(surface, "Enter to play · Esc comes back here from any screen", (cx, H - 26), size=11,
+        T.text(surface, "Enter to play · A for the Academy · Esc comes back here from any screen", (cx, H - 26), size=11,
                color=T.TEXT_FAINT, anchor="center")
         draw_hover_tooltips(surface, self.buttons)
 
@@ -138,6 +147,10 @@ class MainMenu:
     def _open_tournament(self):
         if self.on_open_tournament:
             self.on_open_tournament()
+
+    def _open_academy(self):
+        if self.on_open_academy:
+            self.on_open_academy()
 
     def _open_guide(self):
         try:

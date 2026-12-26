@@ -142,6 +142,17 @@ implemented and verified by example strategies that exercise them.
 | LAB-03 | **Live rerun** (L): saving either strategy or the map replays the match on the same seed and returns to the turn being watched. | ✅ |
 | LAB-04 | **Test bench** (B, `run_bench.py`): one strategy against every other strategy on every map from both sides, in parallel worker processes, results shown in a grid as they arrive with the win rate; any result can be watched. | ✅ |
 
+### 4.9 The Academy (v0.0.41)
+
+| ID | Requirement | Status |
+|---|---|---|
+| ACA-01 | **Missions**: eleven in-game missions, each teaching one programming idea (method calls, lists and state, if/else, loops and functions, state machines, many objects, filtering and min, reading hazards, exploring, reacting to enemies, a full match). Each has a story, the idea in plain words, a code example, a starter file, a small map drawn as text (`maps/academy/`), required goals and bonus goals, and progressive hints. | ✅ |
+| ACA-02 | **Checked goals**: goals are checked on every frame (reach, visit, own points, store/deliver AZN, mark/line/say, destroy, survive; never-break goals like no losses or no failed builds; end-of-match goals like win). A mission run stops a few turns after every goal is settled. The same check runs on the saved replay, so goals tick off as you watch. Required goals pass (1 star); each bonus adds a star. | ✅ |
+| ACA-03 | **Progress**: best stars, attempts and hints seen per mission are kept in the user's prefs. Missions unlock in order, and a locked one can still be started on purpose. The player's code lives in `academy/` (git-ignored), created from the starter and opened in their editor the first time; "Start over" restores it after a confirmation. | ✅ |
+| ACA-04 | **Plain-language error hints**: common Python mistakes (misspelt API names, positions passed as two numbers, None, empty lists, `=` vs `==`, missing colons, unclosed brackets, indentation, missing strategy class…) get a one-sentence hint saved with the error and shown on the crash card and traceback view. | ✅ |
+| ACA-05 | **New strategy**: the New match card creates `strategies/my_strategy.py` (or `_2`, `_3`…) from a commented starter, makes it Cyan, opens it in the editor and turns Live on. | ✅ |
+| ACA-06 | Every mission's starter loads without errors and doesn't pass; a reference solution in `tests/academy_solutions/` earns every star (checked by the tests). | ✅ |
+
 ## 5. Non-Functional Requirements
 
 | ID | Requirement | Status |

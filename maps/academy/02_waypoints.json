@@ -1,0 +1,643 @@
+{
+ "name": "Academy 2: Waypoints",
+ "width": 22,
+ "height": 13,
+ "default_density": "low",
+ "starting_azn": 150,
+ "cells": [
+  {
+   "x": 0,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 10,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 11,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 12,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 13,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 14,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 15,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 16,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 17,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 18,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 19,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 20,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 0,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 1,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 2,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 2,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 3,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 3,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 4,
+   "density": "bone"
+  },
+  {
+   "x": 8,
+   "y": 4,
+   "density": "bone"
+  },
+  {
+   "x": 9,
+   "y": 4,
+   "density": "bone"
+  },
+  {
+   "x": 10,
+   "y": 4,
+   "density": "bone"
+  },
+  {
+   "x": 11,
+   "y": 4,
+   "density": "bone"
+  },
+  {
+   "x": 12,
+   "y": 4,
+   "density": "bone"
+  },
+  {
+   "x": 13,
+   "y": 4,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 4,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 5,
+   "density": "bone"
+  },
+  {
+   "x": 8,
+   "y": 5,
+   "density": "bone"
+  },
+  {
+   "x": 9,
+   "y": 5,
+   "density": "bone"
+  },
+  {
+   "x": 10,
+   "y": 5,
+   "density": "bone"
+  },
+  {
+   "x": 11,
+   "y": 5,
+   "density": "bone"
+  },
+  {
+   "x": 12,
+   "y": 5,
+   "density": "bone"
+  },
+  {
+   "x": 13,
+   "y": 5,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 5,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 6,
+   "density": "bone"
+  },
+  {
+   "x": 8,
+   "y": 6,
+   "density": "bone"
+  },
+  {
+   "x": 9,
+   "y": 6,
+   "density": "bone"
+  },
+  {
+   "x": 10,
+   "y": 6,
+   "density": "bone"
+  },
+  {
+   "x": 11,
+   "y": 6,
+   "density": "bone"
+  },
+  {
+   "x": 12,
+   "y": 6,
+   "density": "bone"
+  },
+  {
+   "x": 13,
+   "y": 6,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 6,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 7,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 7,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 8,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 8,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 9,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 9,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 1,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 2,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 3,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 4,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 5,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 6,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 7,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 8,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 9,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 10,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 11,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 12,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 13,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 14,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 15,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 16,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 17,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 18,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 19,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 20,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 10,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 1,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 2,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 3,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 4,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 5,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 6,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 7,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 8,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 9,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 10,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 11,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 12,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 13,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 14,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 15,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 16,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 17,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 18,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 19,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 20,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 11,
+   "density": "bone"
+  },
+  {
+   "x": 0,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 1,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 2,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 3,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 4,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 5,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 6,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 7,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 8,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 9,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 10,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 11,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 12,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 13,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 14,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 15,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 16,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 17,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 18,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 20,
+   "y": 12,
+   "density": "bone"
+  },
+  {
+   "x": 21,
+   "y": 12,
+   "density": "bone"
+  }
+ ],
+ "habitas_points": [],
+ "azn_nodes": [],
+ "injection_zones": [
+  {
+   "player": 0,
+   "x1": 2,
+   "y1": 5,
+   "x2": 2,
+   "y2": 5
+  },
+  {
+   "player": 1,
+   "x1": 19,
+   "y1": 12,
+   "x2": 19,
+   "y2": 12
+  }
+ ],
+ "hazards": []
+}

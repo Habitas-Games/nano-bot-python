@@ -25,6 +25,24 @@ NOTE_COLORS = {
 OUTCOME_COLORS = {"win": T.GOOD, "loss": T.DANGER, "draw": T.GOLD}
 
 
+def open_in_editor(path: str) -> str | None:
+    """Open a file in the desktop's default editor. Returns an error message,
+    or None. Tests replace OPENER so nothing is launched."""
+    try:
+        OPENER(path)
+        return None
+    except OSError as e:
+        return f"Couldn't open the file: {e}"
+
+
+def _xdg_open(path: str) -> None:
+    import subprocess
+    subprocess.Popen(["xdg-open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+OPENER = _xdg_open
+
+
 def note_color(name: str, player: int):
     return NOTE_COLORS.get(name) or T.player_color(player)
 
@@ -103,8 +121,24 @@ def crash_card_lines(err: dict | None, timeouts: int, player: int, name: str) ->
             "Each turn has 50 ms; anything slower forfeits that turn.", T.GOLD)
 
 
+def wrap(text: str, size: int, max_w: int, bold: bool = False) -> list[str]:
+    """Split text into lines that fit max_w pixels."""
+    f = T.font(size, bold)
+    lines, cur = [], ""
+    for word in text.split():
+        trial = f"{cur} {word}".strip()
+        if f.size(trial)[0] <= max_w or not cur:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    return lines
+
+
 def draw_crash_card(surface, rect: pygame.Rect, title: str, message: str, detail: str, color,
-                    links: list[tuple[str, pygame.Rect]], mouse) -> None:
+                    links: list[tuple[str, pygame.Rect]], mouse, hint: str = "") -> None:
     T.panel(surface, rect, color=T.mix(T.PANEL, color, 0.08), border=T.mix(T.PANEL, color, 0.6), radius=10)
     pygame.draw.circle(surface, color, (rect.x + 16, rect.y + 17), 5)
     T.text(surface, T.ellipsize(title, 13, rect.width - 64, True), (rect.x + 28, rect.y + 9), size=13,
@@ -113,6 +147,11 @@ def draw_crash_card(surface, rect: pygame.Rect, title: str, message: str, detail
            color=color, mono=True)
     T.text(surface, T.ellipsize(detail, 11, rect.width - 28), (rect.x + 14, rect.y + 50), size=11,
            color=T.TEXT_DIM)
+    if hint:
+        hint = hint.replace("`", "")
+        T.text(surface, "Hint", (rect.x + 14, rect.y + 70), size=11, color=T.GOLD, bold=True)
+        T.text(surface, T.ellipsize(hint, 11, rect.width - 60), (rect.x + 48, rect.y + 70), size=11,
+               color=T.TEXT)
     for label, r in links:
         hover = r.collidepoint(mouse)
         if label == "×":
@@ -134,7 +173,16 @@ def draw_error_detail(surface, card: pygame.Rect, player: int, name: str, path: 
     if path:
         T.text(surface, T.ellipsize(path, 11, card.width - 48), (card.x + 24, card.y + 74), size=11,
                color=T.TEXT_FAINT, mono=True)
-    box = pygame.Rect(card.x + 24, card.y + 98, card.width - 48, card.height - 98 - 112)
+    hint_lines = wrap(err.get("hint", "").replace("`", ""), 13, card.width - 48 - 70) if err.get("hint") else []
+    hint_h = 16 + 20 * len(hint_lines) if hint_lines else 0
+    box = pygame.Rect(card.x + 24, card.y + 98, card.width - 48, card.height - 98 - 112 - hint_h)
+    if hint_lines:
+        hb = pygame.Rect(box.x, box.bottom + 10, box.width, hint_h)
+        pygame.draw.rect(surface, T.mix(T.PANEL, T.GOLD, 0.08), hb, border_radius=10)
+        pygame.draw.rect(surface, T.mix(T.PANEL, T.GOLD, 0.45), hb, 1, border_radius=10)
+        T.text(surface, "Hint", (hb.x + 14, hb.y + 8), size=13, color=T.GOLD, bold=True)
+        for i, ln in enumerate(hint_lines):
+            T.text(surface, ln, (hb.x + 60, hb.y + 8 + 20 * i), size=13, color=T.TEXT)
     pygame.draw.rect(surface, T.VOID, box, border_radius=10)
     pygame.draw.rect(surface, T.LINE, box, 1, border_radius=10)
     y = box.y + 12
@@ -150,7 +198,8 @@ def draw_error_detail(surface, card: pygame.Rect, player: int, name: str, path: 
         y += 20 if not code else 24
     n = err.get("count", 1)
     if err.get("turn", 0) and n > 1:
-        T.text(surface, f"It happened on {n} turns in total — each one was lost.", (card.x + 24, box.bottom + 8),
+        T.text(surface, f"It happened on {n} turns in total — each one was lost.",
+               (card.x + 24, box.bottom + 8 + (hint_h + 10 if hint_lines else 0)),
                size=11, color=T.TEXT_DIM)
 
 

@@ -12,6 +12,8 @@ import random
 import time
 import traceback
 
+from nanobot.core.hints import friendly_hint
+
 from nanobot.core.action_request import ActionRequest, ActionType
 from nanobot.core import bot_type_registry as BotTypeRegistry
 from nanobot.core.grid_pathfinder import GridPathfinder
@@ -45,8 +47,15 @@ def strategy_error(exc: BaseException, path: str, turn: int) -> dict:
         message = f"SyntaxError: {exc.msg}"
     else:
         message = f"{type(exc).__name__}: {exc}"
-    return {"turn": turn, "message": message[:300], "line": line,
-            "traceback": "\n".join(lines + [message])[:2000], "count": 1}
+    err = {"turn": turn, "message": message[:300], "line": line,
+           "traceback": "\n".join(lines + [message])[:2000], "count": 1}
+    try:
+        hint = friendly_hint(exc, (frames[-1].line or "") if frames else "")
+    except Exception:  # a hint must never hide the real error
+        hint = None
+    if hint:
+        err["hint"] = hint
+    return err
 
 
 def load_strategy(path: str) -> tuple[NanoStrategy | None, dict | None]:
@@ -60,6 +69,12 @@ def load_strategy(path: str) -> tuple[NanoStrategy | None, dict | None]:
             err["message"] = f"{message.split(':', 1)[0]}: {err['message']}"[:300]
         else:
             err = {"turn": 0, "message": message[:300], "line": None, "traceback": message, "count": 1}
+            if "no NanoStrategy subclass" in message:
+                err["hint"] = ("The file needs one class built on NanoStrategy, e.g. "
+                               "`class MyStrategy(NanoStrategy):` with `from nanobot.api.nano_strategy "
+                               "import NanoStrategy` at the top.")
+            elif "multiple NanoStrategy subclasses" in message:
+                err["hint"] = "Keep one strategy class per file; move the others to their own files."
         return None, err
 
     if not path:
@@ -107,7 +122,13 @@ def _load_strategy_instance(path: str) -> NanoStrategy | None:
 
 
 class SimulationCore:
-    def __init__(self, map_data: MapData, strategy_paths: list[str], seed: int = 0):
+    def __init__(self, map_data: MapData, strategy_paths: list[str], seed: int = 0,
+                 max_turns: int = MAX_TURNS, stop_when=None):
+        """max_turns and stop_when (v0.0.41 Academy) let a mission run a
+        shorter match: stop_when(log) is called after every recorded frame
+        and ends the match early when it returns True."""
+        self._max_turns = max(1, int(max_turns))
+        self._stop_when = stop_when
         self._map = map_data
         self._strategy_paths = strategy_paths
         self._pathfinder = GridPathfinder(map_data)
@@ -159,8 +180,8 @@ class SimulationCore:
         log.errors = self._errors
         log.timeouts = self._timeouts
 
-        last_turn = MAX_TURNS
-        for turn in range(1, MAX_TURNS + 1):
+        last_turn = self._max_turns
+        for turn in range(1, self._max_turns + 1):
             events: list[dict] = []
 
             self._decrement_timers()
@@ -178,7 +199,7 @@ class SimulationCore:
                               self._azn_nodes, self._habitas_state, events,
                               hazards=self._hazards, debug=self._turn_debug)
 
-            if self._check_end_conditions():
+            if self._check_end_conditions() or (self._stop_when is not None and self._stop_when(log)):
                 last_turn = turn
                 break
 

@@ -25,7 +25,6 @@ import glob
 import math
 import os
 import random
-import subprocess
 import threading
 import time
 
@@ -41,6 +40,10 @@ from nanobot.ui import icons
 from nanobot.ui import theme as T
 from nanobot.tournament.bench import Bench
 from nanobot.ui.playback import lab
+from nanobot.academy import goals as academy_goals
+from nanobot.academy import progress as academy_progress
+from nanobot.academy.missions import map_path as mission_map_path
+from nanobot.ui.academy import mission_ui
 from nanobot.ui.playback.arena import Arena, bake_terrain
 from nanobot.ui.widgets import Button, FileBrowserModal, FilePickerModal, draw_hover_tooltips
 
@@ -54,6 +57,52 @@ MAPS_DIR = os.path.join(_ROOT, "maps")
 REPLAYS_DIR = os.path.join(_ROOT, "replays")
 
 SPEEDS = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0]
+
+NEW_STRATEGY = '''"""My strategy.
+
+what_to_do_next() runs every turn: look at the map, then give each bot one
+command. Save this file while the match screen is open with Live on and the
+match plays again by itself. New to Python? Try the Academy first.
+
+Docs: docs/STRATEGY_API.md · Notes on screen: bot.say(), self.mark(), self.line()
+"""
+
+from nanobot.api.nano_strategy import NanoStrategy
+
+
+def distance(a, b):
+    """Steps between two cells (no diagonals)."""
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+class MyStrategy(NanoStrategy):
+    def __init__(self):
+        super().__init__()
+        # Anything you store on self is remembered between turns.
+
+    def what_to_do_next(self, map_info, my_bots):
+        nano_ai = next((b for b in my_bots if b.type == "NanoAI"), None)
+        if nano_ai is None:
+            return
+
+        # Plant a needle on the nearest free Habitas Point.
+        free = [p for p in map_info.habitas_points if p.owner_id == -1]
+        if not free:
+            nano_ai.say("all taken")
+            return
+        target = min(free, key=lambda p: distance(nano_ai.position, p.position)).position
+        self.mark(target, "target", "yellow")
+        if distance(nano_ai.position, target) == 1:
+            if map_info.azn_bank >= 40:
+                nano_ai.build("NanoNeedle", target)
+            else:
+                nano_ai.say("saving AZN")
+                nano_ai.stop()
+        else:
+            nano_ai.move_to(target)
+
+        # Next: build NanoCollectors to carry AZN into your needles.
+'''
 TURNS_PER_SECOND = 8.0
 MIN_ZOOM, MAX_ZOOM = 0.5, 6.0
 MOBILE = {"NanoAI", "NanoExplorer", "NanoCollector", "NanoContainer", "NanoIPCreator", "NanoBlocker"}
@@ -79,9 +128,17 @@ def _pretty(path: str | None) -> str:
 
 class PlaybackViewer:
     def __init__(self, screen_size: tuple[int, int], replay_path: str | None = None,
-                 autostart: bool = False):
+                 autostart: bool = False, mission=None):
         self.screen_size = screen_size
         self.on_back_to_menu = None
+        # Academy (v0.0.41): a mission runs the player's academy/ file on the
+        # mission's map against its opponent, with goals checked as it plays.
+        self.mission = mission
+        self.on_next_mission = None             # callback(): open the next mission
+        self.mission_tracker = None
+        self._mission_hints = 0
+        self._mission_runs = 0
+        self._mission_card_rect = None
 
         self.arena = Arena()
         self.picker = FilePickerModal()
@@ -157,13 +214,15 @@ class PlaybackViewer:
         self._fill_first_run_defaults()
 
         self._build_controls()
-        if replay_path is not None:
+        if mission is not None:
+            self._start_mission()
+        elif replay_path is not None:
             self._load_replay(replay_path)
             self._init_selection_from_log()
         else:
             self._index_replay()
             self.overlay = "setup"
-        if autostart and self.log is None:
+        if autostart and self.log is None and mission is None:
             self._restart_match()
 
     @property
@@ -227,6 +286,10 @@ class PlaybackViewer:
         self._set_playing(self.log is not None)
 
     def _resolve_map_path(self, map_name: str) -> str | None:
+        if self.selected_map and os.path.exists(self.selected_map):
+            chosen = load_from_file(self.selected_map)
+            if chosen is not None and chosen.map_name == map_name:
+                return self.selected_map
         if not os.path.exists(MAPS_DIR):
             return None
         for fname in sorted(os.listdir(MAPS_DIR)):
@@ -333,6 +396,13 @@ class PlaybackViewer:
         self._recompute_canvas_rect()
         self._build_controls()
         self._clamp_scroll()
+        if self.overlay == "result":
+            self._layout_result()
+
+    @property
+    def escape_back(self):
+        """Where Escape goes when nothing is open: a mission returns to the Academy."""
+        return self._back if self.mission is not None else None
 
     def _recompute_canvas_rect(self):
         pw = PANEL_W if self.panel_open else 0
@@ -395,6 +465,9 @@ class PlaybackViewer:
         self.btn_setup_bench = Button((self.btn_setup_replays.rect.right + 10, card.bottom - 24 - 44, 130, 40),
                                       "Test bench…", on_click=self._start_bench,
                                       tooltip="Play Cyan's strategy against every other one on every map (B)")
+        self.btn_new_strategy = Button((card.right - 52 - 150, card.y + 18, 150, 30), "+ New strategy",
+                                       on_click=self._new_strategy,
+                                       tooltip="Create a strategy file to edit, play it as Cyan and rerun on every save")
         self.btn_setup_close = Button((card.right - 44, card.y + 16, 28, 28), "×", on_click=self._close_overlay,
                                       tooltip="Back to the match (Esc)")
         self._refresh_seed_label()
@@ -411,6 +484,21 @@ class PlaybackViewer:
         self.btn_rematch.primary = True
         self.btn_watch = Button((rc.x + 24 + bw + 10, by, bw, 44), "Watch again", on_click=self._watch_again)
         self.btn_result_new = Button((rc.x + 24 + 2 * (bw + 10), by, bw, 44), "New match", on_click=self._open_setup)
+
+        # Academy buttons.
+        self.btn_m_code = Button((W - 128 - 96 - 40, y + 2, 120, 36), "Open my code", on_click=self._open_mission_code,
+                                 tooltip="Open your file for this mission in your editor (O)")
+        self.btn_m_hint_bar = Button((W - 128, y + 2, 116, 36), "Hint", on_click=self._show_mission_hint_bar,
+                                     tooltip="Show the next hint for this mission (H)")
+        self.btn_m_next = Button((0, 0, 10, 10), "Next mission ›", on_click=self._next_mission)
+        self.btn_m_code_result = Button((0, 0, 10, 10), "Open my code", on_click=self._open_mission_code)
+        self.btn_m_hint = Button((0, 0, 10, 10), "Show a hint", on_click=self._show_mission_hint)
+        if self.mission is not None:
+            self.btn_menu.text = "‹ Academy"
+            self.btn_menu.tooltip = "Back to the Academy (Esc)"
+            self.btn_fit.rect.x = self.btn_m_code.rect.x - 60
+            self.btn_live.rect.x = self.btn_fit.rect.x - 74
+            self.timeline_rect.width = max(60, self.btn_live.rect.left - 16 - self.timeline_rect.x)
 
         # Traceback overlay.
         ec = pygame.Rect(0, 0, min(760, W - 80), min(520, H - 80))
@@ -439,10 +527,19 @@ class PlaybackViewer:
         if self.running_match:
             return []
         if self.overlay == "setup":
-            b = [self.btn_start, self.btn_seed, self.btn_setup_replays, self.btn_setup_bench, self.btn_swap]
+            b = [self.btn_start, self.btn_seed, self.btn_setup_replays, self.btn_setup_bench, self.btn_swap,
+                 self.btn_new_strategy]
             if self.log is not None:
                 b.append(self.btn_setup_close)
             return b + [self.btn_menu]
+        if self.overlay == "result" and self.mission is not None:
+            passed = self.mission_tracker is not None and self.mission_tracker.stars() > 0
+            b = [self.btn_watch, self.btn_m_code_result, self.btn_menu]
+            if passed and self.on_next_mission:
+                b.insert(0, self.btn_m_next)
+            if not passed:
+                b.insert(0, self.btn_m_hint)
+            return b
         if self.overlay == "result":
             return [self.btn_rematch, self.btn_watch, self.btn_result_new, self.btn_menu]
         if self.overlay == "error":
@@ -460,6 +557,12 @@ class PlaybackViewer:
             return b
         if self.log is None:
             return [self.btn_menu] + ([self.btn_bench_top] if self.bench is not None else [])
+        if self.mission is not None:
+            b = [self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_live,
+                 self.btn_m_code, self.btn_m_hint_bar, self.btn_menu, self.btn_panel]
+            if any(self._has_notes):
+                b.append(self.btn_notes)
+            return b
         b = [self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_live, self.btn_replays,
              self.btn_new, self.btn_menu, self.btn_panel]
         if any(self._has_notes):
@@ -477,10 +580,18 @@ class PlaybackViewer:
         if self.map is None or self.canvas_rect.width <= 0:
             return
         pad = 28
+        inset = self._top_inset()
         fit = min((self.canvas_rect.width - pad) / (self.map.width * CELL_SIZE),
-                  (self.canvas_rect.height - pad) / (self.map.height * CELL_SIZE))
+                  (self.canvas_rect.height - pad - inset) / (self.map.height * CELL_SIZE))
         self.zoom = max(MIN_ZOOM, min(MAX_ZOOM, fit))
         self._clamp_scroll()
+
+    def _top_inset(self) -> int:
+        """Room kept free above the map for the mission card."""
+        if self.mission is None:
+            return 0
+        rows = len(self.mission.required) + len(self.mission.bonus)
+        return 12 + mission_ui.mission_card_height([None] * rows) + 4
 
     def _refit(self):
         self.follow_selected = False
@@ -490,8 +601,11 @@ class PlaybackViewer:
         size = self._cs()
         mw = int(self.map.width * size) if self.map else 0
         mh = int(self.map.height * size) if self.map else 0
+        inset = self._top_inset()
         for attr, mp, cp in (("scroll_x", mw, self.canvas_rect.width), ("scroll_y", mh, self.canvas_rect.height)):
-            if mp <= cp:
+            if attr == "scroll_y" and inset and mp <= cp - inset:
+                self.scroll_y = -(inset + (cp - inset - mp) // 2)
+            elif mp <= cp:
                 setattr(self, attr, -(cp - mp) // 2)
             else:
                 setattr(self, attr, max(-40, min(getattr(self, attr), mp - cp + 40)))
@@ -551,6 +665,90 @@ class PlaybackViewer:
     def _back(self):
         if self.on_back_to_menu:
             self.on_back_to_menu()
+
+    # ------------------------------------------------------------- Academy
+
+    def _start_mission(self):
+        m = self.mission
+        self.selected_map = mission_map_path(m)
+        self.selected_p0 = m.work_path
+        self.selected_p1 = m.opponent
+        self.match_seed, self.seed_locked = m.seed, True
+        self.speed_index = 5 if m.max_turns > 900 else 4
+        self._mission_hints = academy_progress.of(m.id)["hints"]
+        self.overlay = None
+        created = m.ensure_work_file()
+        if created:
+            err = lab.open_in_editor(m.work_path)
+            self._flash(err or f"Your file {os.path.relpath(m.work_path, _ROOT)} is open in your editor — "
+                               "change it and save.")
+        self.live = True
+        self._restart_match()
+        self._live_mtimes = self._snapshot_mtimes()
+
+    def _mission_loaded(self):
+        """A mission run finished: check the goals, save progress, play it."""
+        m = self.mission
+        self.mission_tracker = academy_goals.track(m, self.log.frames)
+        t = self.mission_tracker
+        stars = t.stars()
+        first = None
+        if stars:
+            first = max([t.met.get(i, 0) for i, g in enumerate(m.required) if g.kind == "event"] or [0])
+        academy_progress.record_attempt(m.id, stars, first)
+        self._mission_runs += 1
+        if self._mission_runs > 1:
+            total = 1 + len(m.bonus)
+            self._flash(f"Run {self._mission_runs} · " + (f"{stars} of {total} stars" if stars else "not passed yet"))
+        self._live_resume = None
+        self._jump_to(0)
+        self._set_playing(True)
+
+    def _mission_rows(self, finished: bool):
+        turn = self.log.frames[self.current_frame]["turn"] if self.log else 0
+        return mission_ui.goal_rows(self.mission, self.mission_tracker, turn, finished)
+
+    def _mission_finished_view(self) -> bool:
+        return self.log is not None and self.current_frame >= len(self.log.frames) - 1
+
+    def _open_mission_code(self):
+        err = lab.open_in_editor(self.mission.work_path)
+        self._flash(err or f"Opening {os.path.relpath(self.mission.work_path, _ROOT)}…")
+
+    def _show_mission_hint(self):
+        hints = self.mission.hints
+        if self._mission_hints >= len(hints):
+            self._flash("That's every hint for this mission.")
+            return
+        self._mission_hints = academy_progress.reveal_hint(self.mission.id, len(hints))
+        self._layout_result()
+
+    def _next_mission(self):
+        if self.on_next_mission:
+            self.on_next_mission()
+
+    def _layout_result(self):
+        """The mission result card grows with the hints shown."""
+        if self.mission is None or self.log is None:
+            return
+        passed = self.mission_tracker is not None and self.mission_tracker.stars() > 0
+        rows = self._mission_rows(True)
+        w = 560
+        h = mission_ui.mission_result_height(rows, self.mission.hints, self._mission_hints, w, passed)
+        h = min(h, self.canvas_rect.height - 20)
+        rc = pygame.Rect(0, 0, w, h)
+        rc.center = self.canvas_rect.center
+        self.result_rect = rc
+        bw = (w - 48 - 20) // 3
+        by = rc.bottom - 24 - 44
+        primary = self.btn_m_next if passed and self.on_next_mission else self.btn_m_hint
+        primary.rect = pygame.Rect(rc.x + 24, by, bw, 44)
+        self.btn_m_next.primary = passed
+        self.btn_m_hint.primary = not passed
+        self.btn_m_hint.enabled = self._mission_hints < len(self.mission.hints)
+        self.btn_m_hint.text = "Show a hint" if self._mission_hints == 0 else "Another hint"
+        self.btn_watch.rect = pygame.Rect(rc.x + 24 + bw + 10, by, bw, 44)
+        self.btn_m_code_result.rect = pygame.Rect(rc.x + 24 + 2 * (bw + 10), by, bw, 44)
 
     def _open_setup(self):
         self.overlay = "setup"
@@ -644,11 +842,8 @@ class PlaybackViewer:
         path = self._error_path(self.error_player)
         if not path:
             return
-        try:
-            subprocess.Popen(["xdg-open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            self._flash(f"Opening {os.path.basename(path)}…")
-        except OSError as e:
-            self._flash(f"Couldn't open the file: {e}")
+        err = lab.open_in_editor(path)
+        self._flash(err or f"Opening {os.path.basename(path)}…")
 
     def _goto_error_turn(self):
         err = self._error_of(self.error_player)
@@ -719,7 +914,8 @@ class PlaybackViewer:
         self.selected_p0, self.selected_p1 = self.selected_p1, self.selected_p0
 
     def _rematch(self):
-        self.seed_locked = False
+        if self.mission is None:
+            self.seed_locked = False
         self._restart_match()
 
     def _watch_again(self):
@@ -764,6 +960,26 @@ class PlaybackViewer:
             setattr(self, "selected_" + slot, path)
             user_prefs.update(last_strategy_dir=os.path.dirname(path))
 
+    def _new_strategy(self):
+        """Write strategies/my_strategy.py (or _2, _3…) from a commented
+        starter, make it Cyan, open it in the editor and turn Live on."""
+        n, path = 1, os.path.join(STRATEGIES_DIR, "my_strategy.py")
+        while os.path.exists(path):
+            n += 1
+            path = os.path.join(STRATEGIES_DIR, f"my_strategy_{n}.py")
+        try:
+            os.makedirs(STRATEGIES_DIR, exist_ok=True)
+            with open(path, "w") as f:
+                f.write(NEW_STRATEGY)
+        except OSError as e:
+            self._flash(f"Couldn't create {os.path.basename(path)}: {e}")
+            return
+        self.selected_p0 = path
+        self.live = True
+        err = lab.open_in_editor(path)
+        self._flash(err or f"Created strategies/{os.path.basename(path)} as Cyan — start the match, "
+                           "then save the file to rerun it.")
+
     def _open_replay_picker(self):
         files = sorted(glob.glob(os.path.join(REPLAYS_DIR, "*.json")), key=os.path.getmtime, reverse=True)
         files = [f for f in files if not f.endswith("tournament_results.json")]
@@ -807,7 +1023,8 @@ class PlaybackViewer:
             self.overlay = "setup"
             self._flash("Pick a map and both strategies first.")
             return
-        user_prefs.update(last_map=self.selected_map, last_strategies=[self.selected_p0, self.selected_p1])
+        if self.mission is None:
+            user_prefs.update(last_map=self.selected_map, last_strategies=[self.selected_p0, self.selected_p1])
         if not (self.seed_locked and self.match_seed is not None):
             self.match_seed = random.randrange(1_000_000)
         self._refresh_seed_label()
@@ -826,9 +1043,22 @@ class PlaybackViewer:
             if map_data is None:
                 self._match_result = {"error": f"Not a valid map file: {os.path.basename(map_path)}"}
                 return
-            log = SimulationCore(map_data, strategy_paths, seed=seed).run()
+            m = self.mission
+            if m is not None:
+                tracker, fed = m.tracker(), [0]
+
+                def stop_when(log):
+                    while fed[0] < len(log.frames):
+                        tracker.feed(log.frames[fed[0]])
+                        fed[0] += 1
+                    return tracker.should_stop()
+
+                log = SimulationCore(map_data, strategy_paths, seed=seed, max_turns=m.max_turns,
+                                     stop_when=stop_when).run()
+            else:
+                log = SimulationCore(map_data, strategy_paths, seed=seed).run()
             os.makedirs(REPLAYS_DIR, exist_ok=True)
-            out = os.path.join(REPLAYS_DIR, "last_match.json")
+            out = os.path.join(REPLAYS_DIR, "academy_last.json" if m is not None else "last_match.json")
             if not log.save_to_file(out):
                 self._match_result = {"error": f"The match ran but its replay could not be saved to {out}"}
                 return
@@ -948,10 +1178,12 @@ class PlaybackViewer:
                 result = self._match_result or {}
                 if "error" in result:
                     self._flash(result["error"])
-                    self.overlay = "setup"
+                    self.overlay = "setup" if self.mission is None else None
                 else:
                     self._load_replay(result["path"])
                     self._init_selection_from_log()
+                    if self.mission is not None and self.log is not None:
+                        self._mission_loaded()
                     if self._live_resume is not None:
                         turn, was_playing = self._live_resume
                         self._live_resume = None
@@ -992,6 +1224,7 @@ class PlaybackViewer:
         at_end = self.current_frame >= len(self.log.frames) - 1
         if at_end and not self.playing and self.overlay is None and not self._result_dismissed:
             self.overlay = "result"
+            self._layout_result()
 
         if self.follow_selected and self.selected_bot_id is not None:
             p = self._bot_world_pos(self.selected_bot_id)
@@ -1031,6 +1264,16 @@ class PlaybackViewer:
                 if k == pygame.K_b:
                     self._close_overlay()
                 return
+            if self.mission is not None:
+                if k == pygame.K_h:
+                    return self._show_mission_hint_bar()
+                if k == pygame.K_o:
+                    return self._open_mission_code()
+                if self.overlay == "result" and k in (pygame.K_RETURN, pygame.K_KP_ENTER) \
+                        and self.mission_tracker and self.mission_tracker.stars() and self.on_next_mission:
+                    return self._next_mission()
+                if k in (pygame.K_b, pygame.K_n, pygame.K_r):
+                    return
             if k == pygame.K_b:
                 return self._show_bench() if self.bench is not None else self._start_bench()
             if k == pygame.K_l and self.log is not None:
@@ -1193,6 +1436,8 @@ class PlaybackViewer:
 
         if self.overlay == "setup" and not self.running_match:
             self._draw_setup(surface)
+        elif self.overlay == "result" and not self.running_match and self.mission is not None:
+            self._draw_mission_result(surface)
         elif self.overlay == "result" and not self.running_match:
             self._draw_result(surface)
         elif self.overlay == "error" and not self.running_match:
@@ -1267,6 +1512,9 @@ class PlaybackViewer:
         A.draw_streams(surface, origin, cs, SPEEDS[self.speed_index] if self.playing else 0.6, self.canvas_rect)
         A.draw_azn(surface, origin, cs, frame["azn_nodes"])
         A.draw_habitas(surface, origin, cs, frame["habitas_points"])
+        if self.mission is not None and self.mission.art:
+            mission_ui.draw_targets(surface, origin, cs, self.mission.targets, self.mission.target_labels,
+                                    time.monotonic(), self._visited_targets())
 
         last = len(self.log.frames) - 1
         nxt = self.log.frames[min(self.current_frame + 1, last)]
@@ -1327,7 +1575,15 @@ class PlaybackViewer:
             T.pill(surface, f"Map “{self.missing_map_name}” not found — walls and streams are missing",
                    (self.canvas_rect.centerx, self.canvas_rect.y + 12), T.DANGER, anchor="midtop")
         py = self.canvas_rect.y + 12
-        if self.live:
+        if self.mission is not None:
+            rows = self._mission_rows(self._mission_finished_view())
+            w = min(400, self.canvas_rect.width - 24)
+            rect = pygame.Rect(self.canvas_rect.x + 12, py, w, mission_ui.mission_card_height(rows))
+            mission_ui.draw_mission_card(surface, rect, self.mission, rows, frame["turn"],
+                                         os.path.relpath(self.mission.work_path, _ROOT))
+            self._mission_card_rect = rect
+            py = rect.bottom + 8
+        if self.live and self.mission is None:
             r = T.pill(surface, "● LIVE · save a strategy to rerun · L to stop",
                        (self.canvas_rect.x + 12, py), T.DANGER)
             py = r.bottom + 6
@@ -1336,6 +1592,16 @@ class PlaybackViewer:
             py = r.bottom + 6
         self._draw_crash_cards(surface, py + 2)
         surface.set_clip(clip)
+
+    def _visited_targets(self) -> set:
+        """Target cells your bots have stood on up to the current turn."""
+        cells = {tuple(c) for c in self.mission.targets.values()}
+        seen = set()
+        for f in self.log.frames[:self.current_frame + 1]:
+            for b in f["bots"]:
+                if b["owner"] == 0 and b["alive"] and tuple(b["pos"]) in cells:
+                    seen.add(tuple(b["pos"]))
+        return seen
 
     def _draw_crash_cards(self, surface, y):
         self._err_links = []
@@ -1351,7 +1617,8 @@ class PlaybackViewer:
                 continue
             title, msg, detail, color = lab.crash_card_lines(err, tos, p, names[p])
             w = min(460, self.canvas_rect.width - 24)
-            rect = pygame.Rect(self.canvas_rect.x + 12, y, w, 104 if err else 72)
+            hint = (err or {}).get("hint", "")
+            rect = pygame.Rect(self.canvas_rect.x + 12, y, w, (104 + (20 if hint else 0)) if err else 72)
             links = [("×", pygame.Rect(rect.right - 30, rect.y + 4, 24, 24))]
             if err:
                 bx = rect.x + 14
@@ -1359,7 +1626,7 @@ class PlaybackViewer:
                     links.append((f"Go to turn {err['turn']}", pygame.Rect(bx, rect.bottom - 32, 120, 24)))
                     bx += 128
                 links.append(("Show traceback", pygame.Rect(bx, rect.bottom - 32, 130, 24)))
-            lab.draw_crash_card(surface, rect, title, msg, detail, color, links, mouse)
+            lab.draw_crash_card(surface, rect, title, msg, detail, color, links, mouse, hint)
             for label, r in links:
                 action = "close" if label == "×" else ("goto" if label.startswith("Go to") else "details")
                 self._err_links.append((r, action, p))
@@ -1368,6 +1635,8 @@ class PlaybackViewer:
     # --- top: scoreboard
 
     def _names(self):
+        if self.mission is not None:
+            return ["your code", self.mission.opponent_name]
         s = list(self.log.player_strategies) if self.log else []
         return [_pretty(s[0]) if s else "Player 1", _pretty(s[1]) if len(s) > 1 else "Player 2"]
 
@@ -1567,8 +1836,12 @@ class PlaybackViewer:
         pygame.draw.rect(surface, T.PANEL, rect)
         pygame.draw.line(surface, T.LINE, rect.topleft, rect.topright)
         self.btn_live.pressed = self.live
-        for b in (self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_live,
-                  self.btn_replays, self.btn_new):
+        right = (self.btn_m_code, self.btn_m_hint_bar) if self.mission is not None else (self.btn_replays, self.btn_new)
+        if self.mission is not None:
+            left = len(self.mission.hints) - self._mission_hints
+            self.btn_m_hint_bar.text = f"Hint ({left} left)" if left else "No more hints"
+            self.btn_m_hint_bar.enabled = left > 0
+        for b in (self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_live) + right:
             b.draw(surface)
         mouse = pygame.mouse.get_pos()
         for r, i, label in self.speed_rects:
@@ -1684,6 +1957,25 @@ class PlaybackViewer:
                    color=T.TEXT_FAINT, anchor="center")
         T.text(surface, f"Simulating {_pretty(self.selected_p0)} vs {_pretty(self.selected_p1)} · {t:.1f}s",
                (c[0], c[1] + 112), size=12, color=T.TEXT_DIM, anchor="center")
+
+    def _draw_mission_result(self, surface):
+        self._dim(surface, 150)
+        mission_ui.draw_mission_result(surface, self.result_rect, self.mission, self.mission_tracker,
+                                       self._mission_rows(True), self.mission.hints, self._mission_hints,
+                                       self.on_next_mission is not None)
+        for b in self._active_buttons():
+            if b is not self.btn_menu:
+                b.draw(surface)
+        keys = "Enter next mission · " if self.mission_tracker and self.mission_tracker.stars() else "H hint · "
+        T.text(surface, keys + "save your file to try again · Esc to look around",
+               (self.result_rect.centerx, self.result_rect.bottom + 12), size=11, color=T.TEXT_DIM, anchor="midtop")
+
+    def _show_mission_hint_bar(self):
+        """The Hint button under the arena: show the hint on the result card."""
+        self._show_mission_hint()
+        self._set_playing(False)
+        self.overlay = "result"
+        self._layout_result()
 
     def _draw_result(self, surface):
         self._dim(surface, 150)

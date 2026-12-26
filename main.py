@@ -20,6 +20,8 @@ from nanobot.ui.main_menu import MainMenu
 from nanobot.ui.map_editor.map_editor import MapEditorScreen
 from nanobot.ui.playback.playback_viewer import PlaybackViewer
 from nanobot.ui.tournament.tournament_ui import TournamentScreen
+from nanobot.ui.academy.academy_screen import AcademyScreen
+from nanobot.academy.missions import MISSIONS
 
 WINDOW_SIZE = (1280, 800)
 # Below this, verified by screenshot: the menu's Quit button clips off the
@@ -51,11 +53,13 @@ class App:
         self.menu.on_open_editor = self._open_editor
         self.menu.on_open_playback = self._open_playback
         self.menu.on_open_tournament = self._open_tournament
+        self.menu.on_open_academy = self._open_academy
         self.menu.on_quit = self._quit
 
         self.editor: MapEditorScreen | None = None
         self.playback: PlaybackViewer | None = None
         self.tournament: TournamentScreen | None = None
+        self.academy: AcademyScreen | None = None
 
         self.current = self.menu
 
@@ -91,6 +95,23 @@ class App:
             self.tournament.on_watch = self._watch_tournament_match
         self.current = self.tournament
 
+    def _open_academy(self) -> None:
+        if self.academy is None:
+            self.academy = AcademyScreen(self.screen.get_size())
+            self.academy.on_back = self._back_to_menu
+            self.academy.on_start = self._start_mission
+        self.academy.refresh()
+        self.current = self.academy
+
+    def _start_mission(self, mission) -> None:
+        self.playback = PlaybackViewer(self.screen.get_size(), mission=mission)
+        self.playback.on_back_to_menu = self._open_academy
+        i = MISSIONS.index(mission)
+        if i + 1 < len(MISSIONS):
+            nxt = MISSIONS[i + 1]
+            self.playback.on_next_mission = lambda: self._start_mission(nxt)
+        self.current = self.playback
+
     def _back_to_menu(self) -> None:
         self.current = self.menu
 
@@ -115,6 +136,8 @@ class App:
                         self.playback.resize(size)
                     if self.tournament:
                         self.tournament.resize(size)
+                    if self.academy:
+                        self.academy.resize(size)
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and self.current is not self.menu:
                     # If the current screen has an open modal (e.g. the map
                     # editor's save/load dialogs) or an open FilePickerModal
@@ -131,8 +154,11 @@ class App:
                     has_picker = any(
                         getattr(getattr(self.current, name, None), "is_open", False)
                         for name in ("picker", "browser"))
+                    back = getattr(self.current, "escape_back", None)
                     if has_modal or has_picker:
                         self.current.handle_event(event)
+                    elif callable(back):
+                        back()
                     else:
                         self.current = self.menu
                 else:
