@@ -20,10 +20,14 @@ class MatchLog:
         # this field existed — None keeps the viewer's seed display honest
         # ("—") instead of implying an old replay is reproducible with 0.
         self.seed: int | None = None
+        # v0.0.40 Lab: {player: first error (message, line, traceback, turn,
+        # count)} and {player: turns lost to the time limit}.
+        self.errors: dict = {}
+        self.timeouts: dict = {}
 
     def record_frame(self, turn: int, scores: dict, bots: list[NanoBotData],
                       azn_nodes: list[dict], habitas_points: list[dict], events: list[dict],
-                      hazards: list[dict] | None = None) -> None:
+                      hazards: list[dict] | None = None, debug: dict | None = None) -> None:
         frame = {
             "turn": turn,
             "scores": dict(scores),
@@ -38,6 +42,9 @@ class MatchLog:
                  "hp": h["hp"], "alive": h["alive"]}
                 for h in hazards
             ]
+        if debug:
+            # Strategy notes (marks, lines, bot.say) keyed by player.
+            frame["debug"] = {str(p): d for p, d in debug.items()}
         self.frames.append(frame)
 
     def save_to_file(self, path: str) -> bool:
@@ -68,6 +75,10 @@ class MatchLog:
         }
         if self.seed is not None:
             data["seed"] = self.seed
+        if self.errors:
+            data["errors"] = {str(p): e for p, e in self.errors.items()}
+        if self.timeouts:
+            data["timeouts"] = {str(p): n for p, n in self.timeouts.items()}
         return data
 
     @staticmethod
@@ -99,6 +110,8 @@ class MatchLog:
         log.winner_id = int(data.get("winner_id", -1))
         log.seed = int(data["seed"]) if "seed" in data else None
         log.frames = data.get("frames", [])
+        log.errors = data.get("errors", {}) if isinstance(data.get("errors"), dict) else {}
+        log.timeouts = data.get("timeouts", {}) if isinstance(data.get("timeouts"), dict) else {}
         return log
 
     @staticmethod

@@ -12,6 +12,11 @@ The smallest loop that actually competes:
 No defense and no scouting — example_strategy_v2.py adds those. Build
 your own strategy from here by adding bots and logic, not by deleting
 the things this one does.
+
+It also leaves notes for you on the match screen (press D): bot.say()
+puts a short label over a bot, self.mark() circles a cell and
+self.line() draws a line. The game never reads them — they're for
+seeing what your code was thinking on any turn.
 """
 
 from __future__ import annotations
@@ -56,15 +61,19 @@ class ExampleStrategy(NanoStrategy):
             if map_info.azn_bank >= BUILD_COLLECTOR_COST:
                 spot = self._adjacent_free(nano_ai.position, map_info)
                 if spot is not None:
+                    nano_ai.say("building a collector")
                     nano_ai.build("NanoCollector", spot)
                     return
+            nano_ai.say("saving AZN")
             nano_ai.stop()
             return
 
         target_hp = self._nearest_unoccupied_hp(map_info, nano_ai.position)
         if target_hp is None:
+            nano_ai.say("no free points")
             nano_ai.stop()
             return
+        self.mark(target_hp.position, "next needle", "yellow")
 
         if self._manhattan(nano_ai.position, target_hp.position) == 1:
             if map_info.azn_bank >= BUILD_NEEDLE_COST:
@@ -75,6 +84,8 @@ class ExampleStrategy(NanoStrategy):
 
         stand_pos = self._approach_pos(target_hp.position, nano_ai.position, map_info)
         if nano_ai.position != stand_pos:
+            nano_ai.say("heading to a point")
+            self.line(nano_ai.position, stand_pos)
             nano_ai.move_to(stand_pos)
         else:
             nano_ai.stop()
@@ -85,14 +96,18 @@ class ExampleStrategy(NanoStrategy):
         node = self._nearest_azn(map_info, collector.position)
         # Deliver when full enough (or when the map has run dry).
         if collector.azn >= 10 or (node is None and collector.azn > 0):
+            collector.say(f"delivering {collector.azn}")
             if collector.position == self.home:
                 collector.transfer_to(self.home)
             else:
                 collector.move_to(self.home)
         elif node is not None:
+            self.mark(node.position, "", "green")
             if collector.position == node.position:
+                collector.say("collecting")
                 collector.collect_from(node.position)
             else:
+                collector.say("to the AZN")
                 collector.move_to(node.position)
 
     # --- helpers --------------------------------------------------------------

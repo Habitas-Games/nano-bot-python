@@ -13,6 +13,7 @@ class BotProxy:
     def __init__(self, bot: NanoBotData):
         self._bot = bot
         self._queued_action: ActionRequest | None = None
+        self._said: str | None = None
         self.id = 0
         self.type = ""
         self.position = (0, 0)
@@ -61,6 +62,13 @@ class BotProxy:
 
     def self_destruct(self) -> None:
         self._queued_action = ActionRequest.self_destruct()
+
+    # --- debug (v0.0.40): a short note shown above the bot on the match screen ---
+
+    def say(self, text: str) -> None:
+        """Show a short note above this bot for this turn, e.g.
+        bot.say("going home"). Up to 32 characters; the game never reads it."""
+        self._said = str(text)[:32]
 
     def flush_action(self) -> ActionRequest | None:
         a = self._queued_action

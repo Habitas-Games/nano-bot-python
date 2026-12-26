@@ -11,6 +11,10 @@ Layout
 Overlays: "New match" (pick a map and two strategies), "Simulating…",
 and the end-of-match result card.
 
+The Lab (v0.0.40, lab.py draws it): a strategy's own notes (marks, lines,
+bot.say) over the arena (D), crash cards with the traceback, Live rerun
+when a strategy file is saved (L), and the test bench (B).
+
 Only presentation lives here; matches run in SimulationCore on a
 background thread (a strategy-heavy match takes real time and must not
 freeze the window), and replays are the same MatchLog JSON as always."""
@@ -21,6 +25,7 @@ import glob
 import math
 import os
 import random
+import subprocess
 import threading
 import time
 
@@ -34,6 +39,8 @@ from nanobot.core.match_log import MatchLog
 from nanobot.core.simulation_core import SimulationCore
 from nanobot.ui import icons
 from nanobot.ui import theme as T
+from nanobot.tournament.bench import Bench
+from nanobot.ui.playback import lab
 from nanobot.ui.playback.arena import Arena, bake_terrain
 from nanobot.ui.widgets import Button, FileBrowserModal, FilePickerModal, draw_hover_tooltips
 
@@ -97,6 +104,27 @@ class PlaybackViewer:
         self._feed_rects: list = []
         self.toast = ""
         self._toast_t = 0.0
+
+        # The Lab.
+        self.notes_for: int | None = None       # whose notes are drawn (D)
+        self._notes_off = False                  # the player turned them off
+        self._has_notes = [False, False]
+        self._dismissed_errors: set = set()
+        self._err_links: list = []               # (rect, action, player) for the crash cards
+        self.error_player: int | None = None     # traceback overlay
+        self.live = False                         # rerun when a strategy file is saved (L)
+        self._live_mtimes: dict = {}
+        self._live_poll = 0.0
+        self._live_resume: tuple[int, bool] | None = None
+        self._live_queued = ""
+        self._rerun_reason = ""
+        self.bench: Bench | None = None
+        self._bench_mine: str | None = None
+        self._bench_opponents: list[str] = []
+        self._bench_maps: list[str] = []
+        self._bench_map_names: dict = {}
+        self._bench_cells: list = []
+        self._bench_hover: dict | None = None
 
         self.running_match = False
         self._match_thread: threading.Thread | None = None
@@ -189,6 +217,9 @@ class PlaybackViewer:
         self._result_dismissed = False
         self.overlay = None
         self._index_replay()
+        if not self._notes_off and (self.notes_for is None or not self._has_notes[self.notes_for]):
+            self.notes_for = next((p for p in (0, 1) if self._has_notes[p]), None)
+        self._dismissed_errors = set()
         if self.log is not None and self.log.seed is not None:
             self.match_seed = self.log.seed
         self._refresh_seed_label()
@@ -214,11 +245,15 @@ class PlaybackViewer:
         self._stats = [dict(built=0, lost=0, azn=0, kills=0, peak=0) for _ in range(2)]
         self._score_series: list[tuple[int, int]] = []
         self._has_hazards = False
+        self._has_notes = [False, False]
         if self.log is None:
             return
         for i, f in enumerate(self.log.frames):
             if f.get("hazards"):
                 self._has_hazards = True
+            for p in f.get("debug", {}):
+                if p in ("0", "1"):
+                    self._has_notes[int(p)] = True
             for b in f["bots"]:
                 if b["id"] not in self._bot_meta:
                     self._bot_meta[b["id"]] = (b["owner"], b["type"])
@@ -321,17 +356,23 @@ class PlaybackViewer:
                                   tooltip="Open a saved match")
         self.btn_fit = Button((W - 128 - 96 - 60, y + 2, 52, 36), "Fit", on_click=self._refit,
                               tooltip="Fit the whole body on screen (F)")
+        self.btn_live = Button((self.btn_fit.rect.x - 74, y + 2, 66, 36), "Live", on_click=self._toggle_live,
+                               tooltip="Rerun the match on the same seed whenever you save a strategy file (L)")
         x = 142
         self.speed_rects = []
         for i, s in enumerate(SPEEDS):
             label = {0.25: "¼", 0.5: "½"}.get(s, f"{int(s)}")
             self.speed_rects.append((pygame.Rect(x, y + 6, 30, 28), i, label + "×"))
             x += 32
-        self.timeline_rect = pygame.Rect(x + 16, y + 4, max(60, self.btn_fit.rect.left - 16 - (x + 16)), 32)
+        self.timeline_rect = pygame.Rect(x + 16, y + 4, max(60, self.btn_live.rect.left - 16 - (x + 16)), 32)
 
         self.btn_menu = Button((12, 14, 84, 36), "‹ Menu", on_click=self._back, tooltip="Back to the main menu (Esc)")
         self.btn_panel = Button((W - 84, 14, 72, 36), "Panel", on_click=self._toggle_panel,
                                 tooltip="Show / hide the side panel (Tab)")
+        self.btn_notes = Button((W - 84 - 130, 14, 122, 36), "Notes", on_click=self._cycle_notes,
+                                tooltip="Show a strategy's own notes: self.mark, self.line, bot.say (D)")
+        self.btn_bench_top = Button((104, 14, 84, 36), "Bench", on_click=self._show_bench,
+                                    tooltip="Back to the test bench (B)")
 
         # Setup overlay.
         cw, ch = 760, 430
@@ -351,6 +392,9 @@ class PlaybackViewer:
                                tooltip="Locked: the next match plays out exactly the same way")
         self.btn_setup_replays = Button((self.btn_seed.rect.right + 10, card.bottom - 24 - 44, 140, 40),
                                         "Open a replay…", on_click=self._open_replay_picker)
+        self.btn_setup_bench = Button((self.btn_setup_replays.rect.right + 10, card.bottom - 24 - 44, 130, 40),
+                                      "Test bench…", on_click=self._start_bench,
+                                      tooltip="Play Cyan's strategy against every other one on every map (B)")
         self.btn_setup_close = Button((card.right - 44, card.y + 16, 28, 28), "×", on_click=self._close_overlay,
                                       tooltip="Back to the match (Esc)")
         self._refresh_seed_label()
@@ -368,20 +412,61 @@ class PlaybackViewer:
         self.btn_watch = Button((rc.x + 24 + bw + 10, by, bw, 44), "Watch again", on_click=self._watch_again)
         self.btn_result_new = Button((rc.x + 24 + 2 * (bw + 10), by, bw, 44), "New match", on_click=self._open_setup)
 
+        # Traceback overlay.
+        ec = pygame.Rect(0, 0, min(760, W - 80), min(520, H - 80))
+        ec.center = (W // 2, H // 2)
+        self.error_rect = ec
+        self.btn_err_open = Button((ec.x + 24, ec.bottom - 24 - 44, 170, 44), "Open in editor",
+                                   on_click=self._open_error_file, tooltip="Open the strategy file in your editor")
+        self.btn_err_open.primary = True
+        self.btn_err_goto = Button((ec.x + 24 + 180, ec.bottom - 24 - 44, 150, 44), "Go to that turn",
+                                   on_click=self._goto_error_turn)
+        self.btn_err_close = Button((ec.right - 24 - 110, ec.bottom - 24 - 44, 110, 44), "Close",
+                                    on_click=self._close_overlay)
+
+        # Test bench overlay.
+        bc = pygame.Rect(0, 0, max(640, W - 120), max(420, H - 100))
+        bc.center = (W // 2, H // 2)
+        self.bench_rect = bc
+        self.btn_bench_close = Button((bc.right - 44, bc.y + 16, 28, 28), "×", on_click=self._close_overlay,
+                                      tooltip="Close (Esc) — the results stay; B brings them back")
+        self.btn_bench_stop = Button((bc.right - 24 - 120, bc.bottom - 24 - 36, 120, 36), "Stop",
+                                     on_click=self._stop_bench)
+        self.btn_bench_again = Button((bc.right - 24 - 120, bc.bottom - 24 - 36, 120, 36), "Run again",
+                                      on_click=self._rerun_bench)
+
     def _active_buttons(self):
         if self.running_match:
             return []
         if self.overlay == "setup":
-            b = [self.btn_start, self.btn_seed, self.btn_setup_replays, self.btn_swap]
+            b = [self.btn_start, self.btn_seed, self.btn_setup_replays, self.btn_setup_bench, self.btn_swap]
             if self.log is not None:
                 b.append(self.btn_setup_close)
             return b + [self.btn_menu]
         if self.overlay == "result":
             return [self.btn_rematch, self.btn_watch, self.btn_result_new, self.btn_menu]
+        if self.overlay == "error":
+            b = [self.btn_err_close, self.btn_menu]
+            err = self._error_of(self.error_player)
+            if self._error_path(self.error_player):
+                b.insert(0, self.btn_err_open)
+            if err and err.get("turn", 0) > 0:
+                b.insert(0, self.btn_err_goto)
+            return b
+        if self.overlay == "bench":
+            b = [self.btn_bench_close, self.btn_menu]
+            if self.bench is not None:
+                b.insert(0, self.btn_bench_again if self.bench.done else self.btn_bench_stop)
+            return b
         if self.log is None:
-            return [self.btn_menu]
-        return [self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_replays,
-                self.btn_new, self.btn_menu, self.btn_panel]
+            return [self.btn_menu] + ([self.btn_bench_top] if self.bench is not None else [])
+        b = [self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_live, self.btn_replays,
+             self.btn_new, self.btn_menu, self.btn_panel]
+        if any(self._has_notes):
+            b.append(self.btn_notes)
+        if self.bench is not None:
+            b.append(self.btn_bench_top)
+        return b
 
     # ---------------------------------------------------------------- camera
 
@@ -472,11 +557,163 @@ class PlaybackViewer:
         self._set_playing(False)
 
     def _close_overlay(self):
+        if self.overlay in ("error", "bench"):
+            self.overlay = None if self.log is not None else "setup"
+            return
         if self.overlay == "result":
             self._result_dismissed = True
         if self.overlay == "setup" and self.log is None:
             return
         self.overlay = None
+
+    # ------------------------------------------------------------------ the Lab
+
+    def _cycle_notes(self):
+        """Cyan's notes → Amber's → off (only sides that wrote any)."""
+        order = [p for p in (0, 1) if self._has_notes[p]] + [None]
+        i = order.index(self.notes_for) if self.notes_for in order else -1
+        self.notes_for = order[(i + 1) % len(order)]
+        self._notes_off = self.notes_for is None
+        self._flash("Notes off" if self.notes_for is None else f"Showing {T.PLAYER_NAMES[self.notes_for]}'s notes")
+
+    def _notes_label(self) -> str:
+        return "Notes · off" if self.notes_for is None else f"Notes · {T.PLAYER_NAMES[self.notes_for]}"
+
+    def _live_files(self) -> list[str]:
+        return [p for p in (self.selected_p0, self.selected_p1, self.selected_map) if p and os.path.exists(p)]
+
+    def _snapshot_mtimes(self) -> dict:
+        out = {}
+        for p in self._live_files():
+            try:
+                out[p] = os.path.getmtime(p)
+            except OSError:
+                pass
+        return out
+
+    def _toggle_live(self):
+        self.live = not self.live
+        self.btn_live.pressed = self.live
+        if self.live:
+            self._live_mtimes = self._snapshot_mtimes()
+            names = ", ".join(os.path.basename(p) for p in self._live_files()[:2])
+            self._flash(f"Live: save {names} and the match reruns on the same seed")
+        else:
+            self._flash("Live off")
+
+    def _poll_live(self, dt: float):
+        self._live_poll += dt
+        if self._live_poll < 0.5:
+            return
+        self._live_poll = 0.0
+        now = self._snapshot_mtimes()
+        changed = [p for p, t in now.items() if p in self._live_mtimes and t != self._live_mtimes[p]]
+        self._live_mtimes = now
+        if changed:
+            self._live_queued = os.path.basename(changed[0])
+        if self._live_queued and not self.running_match:
+            name, self._live_queued = self._live_queued, ""
+            turn = self.log.frames[self.current_frame]["turn"] if self.log and self.log.frames else 0
+            self._live_resume = (turn, self.playing)
+            self._rerun_reason = f"{name} changed"
+            self.seed_locked = True
+            self._refresh_seed_label()
+            self._restart_match()
+
+    def _error_of(self, player) -> dict | None:
+        if self.log is None or player is None:
+            return None
+        e = self.log.errors.get(str(player)) or self.log.errors.get(player)
+        return e if isinstance(e, dict) else None
+
+    def _timeouts_of(self, player) -> int:
+        if self.log is None:
+            return 0
+        return int(self.log.timeouts.get(str(player), self.log.timeouts.get(player, 0)) or 0)
+
+    def _error_path(self, player) -> str | None:
+        s = self.log.player_strategies if self.log else []
+        return s[player] if player is not None and player < len(s) and os.path.exists(s[player]) else None
+
+    def _show_error(self, player: int):
+        self.error_player = player
+        self.overlay = "error"
+        self._set_playing(False)
+
+    def _open_error_file(self):
+        path = self._error_path(self.error_player)
+        if not path:
+            return
+        try:
+            subprocess.Popen(["xdg-open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self._flash(f"Opening {os.path.basename(path)}…")
+        except OSError as e:
+            self._flash(f"Couldn't open the file: {e}")
+
+    def _goto_error_turn(self):
+        err = self._error_of(self.error_player)
+        self.overlay = None
+        if err and err.get("turn", 0) > 0:
+            self._set_playing(False)
+            self._jump_to_turn(err["turn"])
+
+    # --- test bench
+
+    def _start_bench(self):
+        mine = self.selected_p0
+        if not mine or not os.path.exists(mine):
+            self._flash("Pick Cyan's strategy first — that's the one the bench tests.")
+            return
+        opponents = sorted(glob.glob(os.path.join(STRATEGIES_DIR, "*.py")))
+        maps = sorted(glob.glob(os.path.join(MAPS_DIR, "*.json")))
+        if self.bench is not None and not self.bench.done:
+            self.bench.cancel()
+        self.bench = Bench(mine, opponents, maps, seed=1)
+        if not self.bench.total:
+            self.bench = None
+            self._flash("Nothing to play against: add strategies to strategies/ and maps to maps/.")
+            return
+        self._bench_mine = mine
+        self._bench_opponents = [o for o in opponents if os.path.abspath(o) != os.path.abspath(mine)]
+        self._bench_maps = maps
+        self._bench_map_names = {}
+        for m in maps:
+            md = load_from_file(m)
+            self._bench_map_names[m] = (md.map_name if md and md.map_name else _pretty(m))
+        self.bench.start()
+        self.overlay = "bench"
+        self._set_playing(False)
+
+    def _show_bench(self):
+        if self.bench is not None:
+            self.overlay = "bench"
+            self._set_playing(False)
+
+    def _stop_bench(self):
+        if self.bench is not None:
+            self.bench.cancel()
+
+    def _rerun_bench(self):
+        if self._bench_mine:
+            self.selected_p0 = self._bench_mine
+        self._start_bench()
+
+    def _watch_bench_result(self, r: dict):
+        if r.get("outcome") == "error":
+            self._flash(r.get("error", "That game could not be played."))
+            return
+        mine, opp = r["mine"], r["opponent"]
+        self.selected_map = r["map"]
+        self.selected_p0, self.selected_p1 = (mine, opp) if r["side"] == 0 else (opp, mine)
+        self.match_seed = r["seed"]
+        self.seed_locked = True
+        self._refresh_seed_label()
+        self.overlay = None
+        self._rerun_reason = "from the test bench"
+        self._restart_match()
+
+    def _bench_results_by_key(self) -> dict:
+        return {(r["opponent"], r["map"], r["side"]): r for r in self.bench.snapshot()} if self.bench else {}
 
     def _swap_players(self):
         self.selected_p0, self.selected_p1 = self.selected_p1, self.selected_p0
@@ -715,7 +952,20 @@ class PlaybackViewer:
                 else:
                     self._load_replay(result["path"])
                     self._init_selection_from_log()
+                    if self._live_resume is not None:
+                        turn, was_playing = self._live_resume
+                        self._live_resume = None
+                        self._jump_to_turn(turn)
+                        self._set_playing(was_playing and self.current_frame < len(self.log.frames) - 1)
+                        self._result_dismissed = True
+                        self._flash(f"Rerun done · {self._rerun_reason} · back at turn "
+                                    f"{self.log.frames[self.current_frame]['turn']}")
+                    if self.live:
+                        self._live_mtimes = self._snapshot_mtimes()
+                self._rerun_reason = ""
             return
+        if self.live:
+            self._poll_live(dt)
         if self.log is None or not self.log.frames:
             return
 
@@ -775,6 +1025,18 @@ class PlaybackViewer:
                 if k in (pygame.K_RETURN, pygame.K_KP_ENTER):
                     self._restart_match()
                 return
+            if self.overlay == "error":
+                return
+            if self.overlay == "bench":
+                if k == pygame.K_b:
+                    self._close_overlay()
+                return
+            if k == pygame.K_b:
+                return self._show_bench() if self.bench is not None else self._start_bench()
+            if k == pygame.K_l and self.log is not None:
+                return self._toggle_live()
+            if k == pygame.K_d and self.log is not None and any(self._has_notes):
+                return self._cycle_notes()
             if k == pygame.K_n:
                 return self._open_setup()
             if k == pygame.K_r and self.log is not None:
@@ -818,8 +1080,31 @@ class PlaybackViewer:
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not self.result_rect.collidepoint(event.pos):
                 self._close_overlay()
             return
+        if self.overlay == "error":
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not self.error_rect.collidepoint(event.pos):
+                self._close_overlay()
+            return
+        if self.overlay == "bench":
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                for r, res in self._bench_cells:
+                    if r.collidepoint(event.pos):
+                        return self._watch_bench_result(res)
+            return
         if self.log is None:
             return
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            for r, action, player in self._err_links:
+                if r.collidepoint(event.pos):
+                    if action == "close":
+                        self._dismissed_errors.add(player)
+                    elif action == "goto":
+                        err = self._error_of(player)
+                        self._set_playing(False)
+                        self._jump_to_turn(err["turn"] if err else 0)
+                    elif action == "details":
+                        self._show_error(player)
+                    return
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             for r, i, _ in self.speed_rects:
@@ -910,6 +1195,13 @@ class PlaybackViewer:
             self._draw_setup(surface)
         elif self.overlay == "result" and not self.running_match:
             self._draw_result(surface)
+        elif self.overlay == "error" and not self.running_match:
+            self._draw_error(surface)
+        elif self.overlay == "bench" and not self.running_match:
+            self._draw_bench(surface)
+        if self.bench is not None and self.overlay != "bench" and not self.running_match:
+            self.btn_bench_top.text = "Bench" if self.bench.done else f"Bench {len(self.bench.results)}/{self.bench.total}"
+            self.btn_bench_top.draw(surface)
         if self.running_match:
             self._draw_simulating(surface)
         self.btn_menu.draw(surface)
@@ -918,6 +1210,40 @@ class PlaybackViewer:
         draw_hover_tooltips(surface, self._active_buttons())
         self.picker.draw(surface, self.screen_size)
         self.browser.draw(surface, self.screen_size)
+
+    def _draw_error(self, surface):
+        self._dim(surface, 170)
+        p = self.error_player
+        err = self._error_of(p) or {"message": "No error recorded.", "turn": 0}
+        lab.draw_error_detail(surface, self.error_rect, p, self._names()[p], self._error_path(p), err)
+        for b in self._active_buttons():
+            if b is not self.btn_menu:
+                b.draw(surface)
+
+    def _draw_bench(self, surface):
+        self._dim(surface, 180)
+        if self.bench is None:
+            return
+        results = self._bench_results_by_key()
+        self._bench_cells, self._bench_hover = lab.draw_bench(
+            surface, self.bench_rect, self._bench_mine, self._bench_opponents, self._bench_maps,
+            results, self.bench.summary(), self.bench.total, not self.bench.done, self._bench_map_names,
+            pygame.mouse.get_pos())
+        for b in self._active_buttons():
+            if b is not self.btn_menu:
+                b.draw(surface)
+        if self.bench.failed:
+            T.text(surface, f"The bench stopped: {self.bench.failed}",
+                   (self.bench_rect.x + 24, self.btn_bench_again.rect.centery), size=12, color=T.DANGER,
+                   anchor="midleft")
+        if not self.bench.done:
+            T.text(surface, f"Playing… {len(results)} of {self.bench.total} games",
+                   (self.btn_bench_stop.rect.x - 14, self.btn_bench_stop.rect.centery), size=12,
+                   color=T.TEXT_DIM, anchor="midright")
+        if self._bench_hover is not None:
+            m = pygame.mouse.get_pos()
+            T.pill(surface, lab.bench_tooltip(self._bench_hover, self._bench_map_names), (m[0] + 14, m[1] - 10),
+                   T.TEXT, size=11, anchor="bottomleft")
 
     def _draw_empty_backdrop(self, surface):
         W, H = self.screen_size
@@ -987,6 +1313,11 @@ class PlaybackViewer:
             A.draw_bot(surface, c, cs, b, heading, b["id"] == self.selected_bot_id,
                        spec.get("hp", 0), spec.get("capacity", 0))
 
+        if self.notes_for is not None:
+            notes = frame.get("debug", {}).get(str(self.notes_for))
+            if notes:
+                lab.draw_notes(surface, notes, self.notes_for, origin, cs, self._bot_world_pos)
+
         A.draw_particles(surface, origin, cs)
         if getattr(self, "_vignette", None) is None or self._vignette.get_size() != self.canvas_rect.size:
             self._vignette = T.vignette(self.canvas_rect.size, 140)
@@ -995,9 +1326,44 @@ class PlaybackViewer:
         if self.missing_map_name:
             T.pill(surface, f"Map “{self.missing_map_name}” not found — walls and streams are missing",
                    (self.canvas_rect.centerx, self.canvas_rect.y + 12), T.DANGER, anchor="midtop")
+        py = self.canvas_rect.y + 12
+        if self.live:
+            r = T.pill(surface, "● LIVE · save a strategy to rerun · L to stop",
+                       (self.canvas_rect.x + 12, py), T.DANGER)
+            py = r.bottom + 6
         if self.follow_selected:
-            T.pill(surface, "Following bot · C to stop", (self.canvas_rect.x + 12, self.canvas_rect.y + 12), T.ACCENT)
+            r = T.pill(surface, "Following bot · C to stop", (self.canvas_rect.x + 12, py), T.ACCENT)
+            py = r.bottom + 6
+        self._draw_crash_cards(surface, py + 2)
         surface.set_clip(clip)
+
+    def _draw_crash_cards(self, surface, y):
+        self._err_links = []
+        if self.log is None:
+            return
+        names = self._names()
+        mouse = pygame.mouse.get_pos()
+        for p in (0, 1):
+            if p in self._dismissed_errors:
+                continue
+            err, tos = self._error_of(p), self._timeouts_of(p)
+            if not err and not tos:
+                continue
+            title, msg, detail, color = lab.crash_card_lines(err, tos, p, names[p])
+            w = min(460, self.canvas_rect.width - 24)
+            rect = pygame.Rect(self.canvas_rect.x + 12, y, w, 104 if err else 72)
+            links = [("×", pygame.Rect(rect.right - 30, rect.y + 4, 24, 24))]
+            if err:
+                bx = rect.x + 14
+                if err.get("turn", 0) > 0:
+                    links.append((f"Go to turn {err['turn']}", pygame.Rect(bx, rect.bottom - 32, 120, 24)))
+                    bx += 128
+                links.append(("Show traceback", pygame.Rect(bx, rect.bottom - 32, 130, 24)))
+            lab.draw_crash_card(surface, rect, title, msg, detail, color, links, mouse)
+            for label, r in links:
+                action = "close" if label == "×" else ("goto" if label.startswith("Go to") else "details")
+                self._err_links.append((r, action, p))
+            y = rect.bottom + 8
 
     # --- top: scoreboard
 
@@ -1048,6 +1414,10 @@ class PlaybackViewer:
                color=c1, bold=True, anchor="midleft")
         self.btn_panel.pressed = self.panel_open
         self.btn_panel.draw(surface)
+        if any(self._has_notes):
+            self.btn_notes.text = self._notes_label()
+            self.btn_notes.pressed = self.notes_for is not None
+            self.btn_notes.draw(surface)
 
     # --- right: panel
 
@@ -1151,6 +1521,11 @@ class PlaybackViewer:
         T.text(surface, TYPE_SHORT.get(bot["type"], bot["type"]), (ir.x + 52, ir.y + 12), size=14, color=T.TEXT, bold=True)
         T.text(surface, f"{T.PLAYER_NAMES[bot['owner']]} · #{bot['id']}", (ir.x + 52, ir.y + 31), size=11, color=col)
         yy = ir.y + 54
+        said = (frame.get("debug", {}).get(str(bot["owner"]), {}).get("say", {}).get(str(bot["id"])))
+        if said:
+            T.text(surface, T.ellipsize(f"“{said}”", 12, ir.width - 28, True), (ir.x + 14, yy), size=12,
+                   color=col, bold=True)
+            yy += 20
         line, lines = "", []
         for w in BotTypeRegistry.get_description(bot["type"]).split():
             if T.font(11).size((line + " " + w).strip())[0] > ir.width - 28:
@@ -1159,10 +1534,11 @@ class PlaybackViewer:
             else:
                 line = (line + " " + w).strip()
         lines.append(line)
-        if len(lines) > 3:
-            lines = lines[:3]
-            lines[2] = T.ellipsize(lines[2] + " …", 11, ir.width - 28)
-        for ln in lines[:3]:
+        keep = 2 if said else 3
+        if len(lines) > keep:
+            lines = lines[:keep]
+            lines[-1] = T.ellipsize(lines[-1] + " …", 11, ir.width - 28)
+        for ln in lines[:keep]:
             T.text(surface, ln, (ir.x + 14, yy), size=11, color=T.TEXT_DIM)
             yy += 15
         yy += 8
@@ -1190,7 +1566,9 @@ class PlaybackViewer:
         rect = pygame.Rect(0, H - BOTTOM_H, W, BOTTOM_H)
         pygame.draw.rect(surface, T.PANEL, rect)
         pygame.draw.line(surface, T.LINE, rect.topleft, rect.topright)
-        for b in (self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_replays, self.btn_new):
+        self.btn_live.pressed = self.live
+        for b in (self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_live,
+                  self.btn_replays, self.btn_new):
             b.draw(surface)
         mouse = pygame.mouse.get_pos()
         for r, i, label in self.speed_rects:
@@ -1299,7 +1677,11 @@ class PlaybackViewer:
             k = (i + 1) / 12
             T.blit_glow(surface, (c[0] + math.cos(a) * 46, c[1] + math.sin(a) * 46), int(10 + 10 * k),
                         T.player_color(i % 2), k)
-        T.text(surface, "Injecting the swarms…", (c[0], c[1] + 84), size=20, color=T.TEXT, bold=True, anchor="center")
+        T.text(surface, "Rerunning…" if self._rerun_reason else "Injecting the swarms…", (c[0], c[1] + 84), size=20,
+               color=T.TEXT, bold=True, anchor="center")
+        if self._rerun_reason:
+            T.text(surface, f"{self._rerun_reason} · same seed {self.match_seed}", (c[0], c[1] + 136), size=12,
+                   color=T.TEXT_FAINT, anchor="center")
         T.text(surface, f"Simulating {_pretty(self.selected_p0)} vs {_pretty(self.selected_p1)} · {t:.1f}s",
                (c[0], c[1] + 112), size=12, color=T.TEXT_DIM, anchor="center")
 

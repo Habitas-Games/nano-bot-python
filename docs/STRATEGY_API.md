@@ -193,6 +193,30 @@ Computed every turn from live state; the winner is decided at turn 1500
 - So feeding a needle is the whole game: 40 AZN inside = 100 pts/turn.
 - Some maps add `map_info.bonus_hold_all` while you hold every point.
 
+## Debugging your strategy
+
+You can leave notes that are drawn over the arena when the replay plays.
+They are saved in the replay and never change the match.
+
+```python
+nano_ai.say("heading to the point")             # speech bubble, 32 chars
+self.mark(target, "next needle", "yellow")     # ring a cell, optional label (24 chars)
+self.line(collector.position, node, "green")   # line between two cells
+```
+
+- Colours: `team` (default), `red`, `green`, `blue`, `yellow`, `white`,
+  `pink`, `cyan`, `amber`. Up to 64 marks and 64 lines a turn.
+- In the match screen press **D** to switch between Cyan's notes, Amber's
+  notes and off.
+- If your code raises, the match goes on (you lose that turn) and a crash
+  card shows the error, the turn and the line in your file. **Details**
+  shows the traceback.
+- Press **L** (Live) and every time you save your file the match plays
+  again on the same seed and returns to the turn you were on.
+- Press **B** (Test bench) to play your strategy against every other one
+  on every map from both sides, or run
+  `python run_bench.py strategies/my_strategy.py`.
+
 ## Common mistakes (all of these are wrong)
 
 - ❌ `from api import NanoBotAPI` / a connect–sensors–action loop.

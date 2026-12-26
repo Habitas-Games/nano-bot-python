@@ -10,6 +10,7 @@ import importlib.util
 import os
 import random
 import time
+import traceback
 
 from nanobot.core.action_request import ActionRequest, ActionType
 from nanobot.core import bot_type_registry as BotTypeRegistry
@@ -29,42 +30,58 @@ STRATEGY_TIMEOUT_MS = 50
 SCAN_FLOOR = 2
 
 
-def _load_strategy_instance(path: str) -> NanoStrategy | None:
-    """Load a participant's .py strategy file and instantiate its NanoStrategy subclass."""
+def strategy_error(exc: BaseException, path: str, turn: int) -> dict:
+    """A strategy's exception as something a participant can act on: the
+    message, the line in *their* file, and a traceback trimmed to their
+    own frames (the engine's frames are noise to them)."""
+    want = os.path.abspath(path) if path else ""
+    frames = [f for f in traceback.extract_tb(exc.__traceback__)
+              if want and os.path.abspath(f.filename) == want]
+    lines = [f"line {f.lineno}, in {f.name}\n    {(f.line or '').strip()}" for f in frames]
+    line = frames[-1].lineno if frames else None
+    if isinstance(exc, SyntaxError):
+        line = exc.lineno
+        lines = [f"line {exc.lineno}\n    {(exc.text or '').strip()}"]
+        message = f"SyntaxError: {exc.msg}"
+    else:
+        message = f"{type(exc).__name__}: {exc}"
+    return {"turn": turn, "message": message[:300], "line": line,
+            "traceback": "\n".join(lines + [message])[:2000], "count": 1}
+
+
+def load_strategy(path: str) -> tuple[NanoStrategy | None, dict | None]:
+    """Load a participant's .py strategy file and instantiate its
+    NanoStrategy subclass. Returns (instance, None) or (None, error) where
+    error is a strategy_error()-style dict the match screen can show."""
+    def fail(message: str, exc: BaseException | None = None):
+        print(f"SimulationCore: {message}")
+        if exc is not None:
+            err = strategy_error(exc, path, 0)
+            err["message"] = f"{message.split(':', 1)[0]}: {err['message']}"[:300]
+        else:
+            err = {"turn": 0, "message": message[:300], "line": None, "traceback": message, "count": 1}
+        return None, err
+
     if not path:
-        return None
+        return None, None
     if not os.path.exists(path):
-        print(f"SimulationCore: strategy file not found: {path}")
-        return None
+        return fail(f"strategy file not found: {path}")
 
     module_name = f"_nanobot_strategy_{abs(hash(path))}"
     spec = importlib.util.spec_from_file_location(module_name, path)
     if spec is None or spec.loader is None:
-        print(f"SimulationCore: failed to load strategy: {path}")
-        return None
+        return fail(f"failed to load strategy: {path}")
     module = importlib.util.module_from_spec(spec)
     try:
         spec.loader.exec_module(module)
     except Exception as e:
-        print(f"SimulationCore: error executing strategy {path}: {e}")
-        return None
+        return fail(f"The file could not be loaded: {e}", e)
 
     # Restrict to classes actually *defined* in this file (attr.__module__
-    # matches), not ones merely visible in its namespace via an import —
-    # otherwise a strategy file that does e.g. `from shared import
-    # BaseStrategy` where BaseStrategy itself subclasses NanoStrategy would
-    # see that as a second candidate too.
-    #
-    # A GDScript file structurally *is* exactly one class (extends
-    # NanoStrategy directly), so this whole ambiguity can't arise in the
-    # Godot original — it's specific to Python allowing multiple classes
-    # per file. dir(module) also returns names in *sorted* order, not
-    # definition order, so picking "the first one found" would silently
-    # and non-obviously prefer whichever class name happens to sort first
-    # alphabetically — e.g. a leftover draft class a participant forgot to
-    # delete could silently win over their real strategy with no warning
-    # at all. Fail loudly instead: if there's more than one candidate, that
-    # is a participant error, not a guess for this loader to make for them.
+    # matches), not ones merely visible in its namespace via an import.
+    # dir(module) is sorted, so "the first one found" would silently prefer
+    # whichever class name sorts first — more than one candidate is a
+    # participant error, reported instead of guessed at.
     candidates = [
         getattr(module, name) for name in dir(module)
         if isinstance(getattr(module, name), type)
@@ -72,22 +89,21 @@ def _load_strategy_instance(path: str) -> NanoStrategy | None:
         and getattr(module, name) is not NanoStrategy
         and getattr(module, name).__module__ == module.__name__
     ]
-
     if not candidates:
-        print(f"SimulationCore: no NanoStrategy subclass found in: {path}")
-        return None
-
+        return fail(f"no NanoStrategy subclass found in {os.path.basename(path)}")
     if len(candidates) > 1:
         names = ", ".join(c.__name__ for c in candidates)
-        print(f"SimulationCore: multiple NanoStrategy subclasses found in {path} "
-              f"({names}) — a strategy file must define exactly one")
-        return None
-
+        return fail(f"multiple NanoStrategy subclasses found in {os.path.basename(path)} "
+                    f"({names}) — a strategy file must define exactly one")
     try:
-        return candidates[0]()
+        return candidates[0](), None
     except Exception as e:
-        print(f"SimulationCore: error instantiating strategy {path}: {e}")
-        return None
+        return fail(f"The strategy could not be created: {e}", e)
+
+
+def _load_strategy_instance(path: str) -> NanoStrategy | None:
+    """Back-compatible wrapper: just the instance (or None)."""
+    return load_strategy(path)[0]
 
 
 class SimulationCore:
@@ -119,6 +135,12 @@ class SimulationCore:
         self._hazards: list[dict] = []
         self._strategies: list[NanoStrategy | None] = []
         self._strategies_loaded = False
+        # v0.0.40 Lab: the first error each player hit (with a traceback
+        # trimmed to their own file), how often it happened, and how many
+        # turns were lost to the time limit — saved in the replay.
+        self._errors: dict[int, dict] = {}
+        self._timeouts: dict[int, int] = {}
+        self._turn_debug: dict[int, dict] = {}
 
     def preload_strategies(self) -> None:
         if not self._strategies_loaded:
@@ -134,6 +156,8 @@ class SimulationCore:
         log.seed = self._seed
 
         self._init_match_state()
+        log.errors = self._errors
+        log.timeouts = self._timeouts
 
         last_turn = MAX_TURNS
         for turn in range(1, MAX_TURNS + 1):
@@ -142,6 +166,7 @@ class SimulationCore:
             self._decrement_timers()
             self._advance_movement(events)
             self._advance_hazards(events)
+            self._turn_debug = {}
             self._call_strategies(turn, events)
             self._apply_action_queues(events)
             self._resolve_attacks(events)
@@ -151,7 +176,7 @@ class SimulationCore:
 
             log.record_frame(turn, dict(self._scores), self._bots,
                               self._azn_nodes, self._habitas_state, events,
-                              hazards=self._hazards)
+                              hazards=self._hazards, debug=self._turn_debug)
 
             if self._check_end_conditions():
                 last_turn = turn
@@ -204,8 +229,11 @@ class SimulationCore:
     def _load_strategies(self) -> None:
         self._strategies_loaded = True
         self._strategies = []
-        for path in self._strategy_paths:
-            self._strategies.append(_load_strategy_instance(path))
+        for player_id, path in enumerate(self._strategy_paths):
+            instance, error = load_strategy(path)
+            if error is not None:
+                self._errors[player_id] = error
+            self._strategies.append(instance)
         while len(self._strategies) < self._player_count:
             self._strategies.append(None)
 
@@ -219,6 +247,7 @@ class SimulationCore:
             chosen = strategy.choose_injection_point(map_info)
         except Exception as e:
             print(f"SimulationCore: player {player_id} choose_injection_point raised: {e}")
+            self._record_error(player_id, e, 0)
             return default_point
         for zone in self._injection_zones:
             if zone["player"] == player_id:
@@ -309,6 +338,8 @@ class SimulationCore:
             try:
                 strategy.what_to_do_next(map_info, proxies)
             except Exception as e:
+                self._record_error(player_id, e, turn)
+                self._collect_debug(player_id, strategy, proxies)
                 # Into the replay, not just the console: a crashing
                 # strategy used to be completely invisible in the GUI —
                 # its bots simply froze with no explanation (confirmed:
@@ -323,8 +354,31 @@ class SimulationCore:
                 print(f"Player {player_id}: strategy exceeded {STRATEGY_TIMEOUT_MS} ms — turn forfeited")
                 events.append({"type": "strategy_timeout", "player": player_id,
                                 "ms": round(elapsed_ms, 1)})
+                self._timeouts[player_id] = self._timeouts.get(player_id, 0) + 1
+                self._collect_debug(player_id, strategy, proxies)
                 continue
+            self._collect_debug(player_id, strategy, proxies)
             self._flush_proxies(proxies)
+
+    def _record_error(self, player_id: int, exc: BaseException, turn: int) -> None:
+        path = self._strategy_paths[player_id] if player_id < len(self._strategy_paths) else ""
+        if player_id in self._errors:
+            self._errors[player_id]["count"] += 1
+        else:
+            self._errors[player_id] = strategy_error(exc, path, turn)
+
+    def _collect_debug(self, player_id: int, strategy, proxies: list[BotProxy]) -> None:
+        """This turn's notes — marks, lines and bot.say() text — for the
+        replay. Recorded even on a lost turn: that is when you need them."""
+        try:
+            notes = strategy._take_debug() if hasattr(strategy, "_take_debug") else {}
+        except Exception:
+            notes = {}
+        said = {str(p.id): p._said for p in proxies if getattr(p, "_said", None)}
+        if said:
+            notes["say"] = said
+        if notes:
+            self._turn_debug[player_id] = notes
 
     def _apply_action_queues(self, events: list[dict]) -> None:
         for bot in self._bots:

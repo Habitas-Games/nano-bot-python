@@ -158,6 +158,21 @@ The demo strategies form a loose **rock-paper-scissors**: aggression
 (`example_defense`), which walls out aggression. No single demo beats
 the whole field — see `docs/versioning/v0.0.26/`.
 
+### The Lab: see, fix, retry
+
+The match screen is also a workbench for your code:
+
+- **Notes** — `bot.say("text")`, `self.mark(cell, "label", "color")` and
+  `self.line(a, b)` are drawn over the arena (press **D**).
+- **Crash cards** — an error shows the turn and the line in your file;
+  **Go to that turn** and **Details** (the traceback, with Open in editor).
+- **Live** (**L**) — save your strategy or map and the match replays on the
+  same seed, back at the turn you were watching.
+- **Test bench** (**B**) — your strategy against every other one on every
+  map, both sides, in parallel; click any result to watch that game.
+
+Details in [`docs/STRATEGY_API.md`](docs/STRATEGY_API.md#debugging-your-strategy).
+
 ## CLI tools
 
 ```bash
@@ -166,6 +181,10 @@ python run_headless.py --map maps/bone_maze.json \
     --strategy_a strategies/example_strategy.py \
     --strategy_b strategies/example_strategy_v2.py \
     --seed 42 --out replays/my_match.json
+
+# Test bench: your strategy vs every other one, every map, both sides
+python run_bench.py strategies/my_strategy.py
+python run_bench.py strategies/my_strategy.py --opponents "strategies/example_*.py" --maps "maps/bone*.json"
 
 # Round-robin tournament over everything in strategies/ and maps/
 python run_tournament.py

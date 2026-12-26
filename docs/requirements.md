@@ -133,6 +133,15 @@ implemented and verified by example strategies that exercise them.
 | TRN-06 | **Both sides** (v0.0.39): optionally play every pairing twice with sides swapped, same map and seed, so neither strategy is favoured by its starting zone. Also `run_tournament.py --both-sides`. | ✅ |
 | TRN-07 | **Following a run** (v0.0.39): the match being played, standings with recent form, a head-to-head table and a results feed; any result opens its replay, and the match screen's Menu button returns to the tournament. Leaving doesn't stop a run; Stop does. The field, arenas and both-sides choice are remembered. | ✅ |
 
+### 4.8 The Lab (v0.0.40)
+
+| ID | Requirement | Status |
+|---|---|---|
+| LAB-01 | **Strategy notes**: `bot.say(text)` (32 chars), `NanoStrategy.mark(cell, label, color)` and `line(a, b, color)` (64 of each per turn, labels 24 chars, a fixed colour set) are recorded per frame in the replay and drawn over the arena for one side at a time (D). Notes never change the outcome of a match. | ✅ |
+| LAB-02 | **Crash reports**: load errors and exceptions record the first error per side (turn, message, line, traceback trimmed to the strategy's own file, count of lost turns); timeouts are counted. Both are saved in the replay and shown as a crash card with Go to that turn and a traceback view with Open in editor. | ✅ |
+| LAB-03 | **Live rerun** (L): saving either strategy or the map replays the match on the same seed and returns to the turn being watched. | ✅ |
+| LAB-04 | **Test bench** (B, `run_bench.py`): one strategy against every other strategy on every map from both sides, in parallel worker processes, results shown in a grid as they arrive with the win rate; any result can be watched. | ✅ |
+
 ## 5. Non-Functional Requirements
 
 | ID | Requirement | Status |
