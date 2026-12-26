@@ -33,7 +33,7 @@ class MyStrategy(NanoStrategy):
     def choose_injection_point(self, map_info):
         # Called ONCE. Return the (x, y) cell where your NanoAI spawns.
         # Must be inside your injection zone; (0, 0) is a safe default —
-        # the engine relocates it to a valid cell if needed.
+        # otherwise the engine uses your zone's cell nearest the map centre.
         return (0, 0)
 
     def what_to_do_next(self, map_info, my_bots):
@@ -151,6 +151,8 @@ done.
 | `map_info.turn` | int | current turn (1–1500) |
 | `map_info.azn_bank` | int | **your** build budget (AZN available to `build`) |
 | `map_info.bonus_hold_all` | int | extra points/turn while you hold every Habitas Point (0 = none) |
+| `map_info.dose_every` | int | a fed needle burns 1 AZN every this many turns (0 = never) |
+| `map_info.regrow_every` | int | each AZN node regrows 1 every this many turns, up to its start (0 = never) |
 | `map_info.habitas_points` | list[`HabitasPointInfo`] | all scoring points |
 | `map_info.azn_nodes` | list[`AZNNodeInfo`] | all AZN resource nodes |
 | `map_info.visible_enemies` | list[dict] | enemy bots within your bots' scan radius — each `{"id", "type", "position", "hp"}` (fog of war: only what you can see) |
@@ -159,7 +161,7 @@ done.
 
 `HabitasPointInfo`: `.position (x,y)`, `.owner_id` (int, `-1` =
 unclaimed), `.azn_stored` (int).
-`AZNNodeInfo`: `.position (x,y)`, `.quantity` (int).
+`AZNNodeInfo`: `.position (x,y)`, `.quantity` (int), `.max_quantity` (int, what it regrows to).
 `CellInfo`: `.position (x,y)`, `.is_bone` (bool — impassable),
 `.density`, `.stream_direction`.
 
@@ -185,13 +187,29 @@ default). Build everything else with `NanoAI.build(...)`.
 
 ## Scoring
 
-Computed every turn from live state; the winner is decided at turn 1500
-(or when only one side has bots left) by the score at that moment.
+Every turn each side earns points from its live needles, and those points
+**add up over the whole match**. The winner has the bigger total at turn
+1500 (or when only one side has bots left).
 
 - A NanoNeedle on a Habitas Point with 0 AZN: **5 points/turn**.
-- A NanoNeedle with AZN: **20 + 2 × (AZN stored) points/turn**.
+- A NanoNeedle with AZN: **20 + 2 × (AZN stored) points/turn**, AZN capped
+  at 100 (220 pts/turn).
 - So feeding a needle is the whole game: 40 AZN inside = 100 pts/turn.
 - Some maps add `map_info.bonus_hold_all` while you hold every point.
+
+### The body is alive
+
+- **Needles burn their AZN.** A needle holding AZN releases 1 every
+  `map_info.dose_every` turns (10 by default). Stop feeding it and it slowly
+  drops back to 5 points a turn, so deliver small loads often instead of
+  filling it once.
+- **AZN grows back.** Each AZN node regrows 1 every `map_info.regrow_every`
+  turns (10 by default) up to its starting amount, `AZNNodeInfo.max_quantity`.
+  An emptied node is worth coming back to.
+- Either value is `0` on a map that turns the rule off. Starved Marrow regrows
+  slowly (every 25 turns).
+- Who acts first in a turn (when two bots want the same cell, or shoot each
+  other) is drawn each turn from the match seed, so neither side is favoured.
 
 ## Debugging your strategy
 

@@ -62,7 +62,8 @@ class MyStrategy(NanoStrategy):
             ai.move_to(pt)
 ```
 
-**Measured: 15 points** total across the three shipped maps.
+**Measured: 21,945 points** in total over three maps (Bone Maze, Circulation,
+Spinal Canal; seed 5, against `example_strategy`): an empty needle earning 5 a turn.
 
 Two rules doing the work here: you must be **exactly 1 cell away** to
 `build()`, and the needle goes **on** the Habitas Point, not beside it.
@@ -73,7 +74,8 @@ Two rules doing the work here: you must be **exactly 1 cell away** to
 
 An empty needle is 5/turn. A needle with AZN in it is **20 + 2 × AZN**
 — a full one is 220/turn. So build a NanoCollector, harvest AZN, and
-carry it to the needle.
+carry it to the needle. The needle burns 1 AZN every 10 turns, so bring
+small loads often (5 AZN) rather than waiting for a full collector.
 
 ```python
 from nanobot.api.nano_strategy import NanoStrategy
@@ -114,7 +116,7 @@ class MyStrategy(NanoStrategy):
             node = min((n for n in map_info.azn_nodes if n.quantity > 0),
                        key=lambda n: abs(n.position[0] - col.position[0])
                                    + abs(n.position[1] - col.position[1]), default=None)
-            if needle is not None and col.azn >= 10:
+            if needle is not None and col.azn >= 5:
                 if col.position == needle.position:
                     col.transfer_to(needle.position)   # must be STANDING on it
                 else:
@@ -126,7 +128,7 @@ class MyStrategy(NanoStrategy):
                     col.move_to(node.position)
 ```
 
-**Measured: 640 points — a 43× improvement over Stage 1.**
+**Measured: 167,792 points on the same three maps — almost 8× Stage 1.**
 
 The golden rule to internalise: `collect_from()` and `transfer_to()`
 only work while the bot is **standing on** the target cell. There is no
@@ -134,19 +136,19 @@ acting at a distance.
 
 ---
 
-## Stage 3 — Survive an attacker (the biggest jump you'll make)
+## Stage 3 — Survive an attacker
 
 Stage 2 looks great until someone shoots it. Measured against
-`example_combat`:
+`example_combat` (8 maps × 3 seeds):
 
 | | vs example_combat |
 |---|---|
-| Stage 2 (no defense) | **0 / 24 wins** |
-| Stage 3 (defended) | **20 / 24 wins** |
+| Stage 2 (no defense) | **14 / 24 wins** |
+| Stage 3 (defended) | **18 / 24 wins** |
 
-A pure economy is a free kill. Defense needs three pieces working
-*together* — none of them works alone (measured: wall-only and
-shoot-only both still lose 0/24):
+An undefended economy is a coin flip against an aggressor: it wins only
+when the raider doesn't find it in time. Defense needs three pieces
+working *together*:
 
 1. **Vision** — a NanoExplorer (scan 30) parked on the needle. Under fog
    of war you only see enemies inside a friendly bot's scan radius, and
@@ -207,7 +209,7 @@ class MyStrategy(ReactiveDefenseMixin, NanoStrategy):   # <-- inherit the mixin
             node = min((n for n in map_info.azn_nodes if n.quantity > 0),
                        key=lambda n: abs(n.position[0] - col.position[0])
                                    + abs(n.position[1] - col.position[1]), default=None)
-            if needle is not None and col.azn >= 10:
+            if needle is not None and col.azn >= 5:
                 if col.position == needle.position:
                     col.transfer_to(needle.position)
                 else:
@@ -219,11 +221,11 @@ class MyStrategy(ReactiveDefenseMixin, NanoStrategy):   # <-- inherit the mixin
                     col.move_to(node.position)
 ```
 
-That single change takes you from *never* beating an aggressor to
-beating it ~83% of the time.
+That single change takes you from beating an aggressor about half the
+time to beating it 75% of the time.
 
 **The honest trade-off:** in a *peaceful* match Stage 3 scores slightly
-less than Stage 2 (measured: 590 vs 640) — the watchtower and walls
+less than Stage 2 (measured: 166,869 vs 167,792) — the watchtower and walls
 cost AZN that would otherwise be sitting in your needle. You're buying
 insurance. It's worth it against anything that shoots, which is why the
 reflex only spends on walls when a raider is actually spotted rather
@@ -256,13 +258,12 @@ needle (double the 20-point base). But two needles can't both be
 defended, so expand only while nothing is threatening you. Expanding
 under pressure is exactly how a greedy economy loses to an aggressor.
 
-**Know the archetype cycle.** Measured across full tournaments:
-
-```
-aggression  beats  greedy economy  beats  turtle defense  beats  aggression
-```
-
-There is no single best plan — pick one and cover its weakness.
+**Know the archetypes.** Measured across 48 matches per pair (v0.0.42
+rules): aggression (`example_combat`) beats the greedy two-needle economy
+(`example_full_roster`) 45 times in 48, and the turtle (`example_defense`)
+29 in 48. A defended economy that feeds its needle often
+(`example_strategy_v2`) beats the aggressor 41 in 48. There is no single
+best plan: pick one and cover its weakness.
 
 ---
 

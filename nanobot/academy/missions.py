@@ -364,7 +364,8 @@ The needle and the collector are built for you. Your job: the collector.
 Go to the AZN node and collect, then carry it to the needle and transfer it.
 Both only work while standing on the cell.
 
-Bonus stars: deliver 60 AZN by turn 160, and fill the needle to 100 AZN.
+Bonus stars: deliver 60 AZN by turn 160, and get the needle to 80 AZN
+(it burns 1 AZN every 10 turns, so keep the deliveries coming).
 """) + HEADER + FIND_HELPER + BUILD_HELPER + '''
 
 class MyStrategy(NanoStrategy):
@@ -410,7 +411,7 @@ class MyStrategy(NanoStrategy):
 """,
     required=[G.Delivered(20, "Deliver 20 AZN into the needle")],
     bonus=[G.By(G.Delivered(60), 160, "Deliver 60 AZN by turn 160"),
-           G.PointAzn(100, "Fill the needle to 100 AZN")],
+           G.PointAzn(80, "Get the needle to 80 AZN")],
     hints=[
         "When it's collecting: if collector.position != node: collector.move_to(node)  else: collector.collect_from(node)",
         "Delivering is the same shape with point and transfer_to.",
@@ -788,7 +789,7 @@ Beat the example strategy on the Marrow Junction map: a full 1500-turn match.
 Use what you built in missions 3 to 7. The skeleton below plants one needle;
 the rest is up to you.
 
-Bonus stars: win by 50% or more, and no errors.
+Bonus stars: win by 25% or more, and no errors.
 """) + HEADER + FIND_HELPER + BUILD_HELPER + '''
 
 class MyStrategy(NanoStrategy):
@@ -815,9 +816,10 @@ class MyStrategy(NanoStrategy):
 ''',
     art="",
     required=[G.Win("Win the match")],
-    bonus=[G.Outscore(1.5, "Win by 50% or more"), G.NoErrors()],
+    bonus=[G.Outscore(1.25, "Win by 25% or more"), G.NoErrors()],
     hints=[
         "Feeding one needle beats owning many empty ones: an empty needle scores 5 a turn, one with 40 AZN scores 100.",
+        "Needles burn 1 AZN every 10 turns, so deliver small loads often (5 AZN) instead of waiting for a full 20.",
         "Build two or three collectors early and run them like mission 6 — each on a node near your needle.",
         "Then spend spare AZN on new needles at free points (mission 7), and send collectors to feed those too.",
         "Watch for errors: one crash costs every turn after it. The crash card shows the line.",

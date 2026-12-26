@@ -110,8 +110,8 @@ makes it Cyan and turns Live on.
 
 **Know Python already?** Follow [`docs/TUTORIAL.md`](docs/TUTORIAL.md) — four runnable
 stages from "plants one needle" to a strategy that beats an aggressor,
-with the measured score at every step (Stage 1 → 2 is a 43× jump;
-Stage 3 goes from 0/24 to 20/24 against `example_combat`).
+with the measured score at every step (Stage 1 → 2 is an 8× jump;
+Stage 3 goes from 14/24 to 18/24 against `example_combat`).
 
 > **Using an AI assistant (ChatGPT, Claude, Gemini, …) to write your
 > strategy?** Give it [`docs/STRATEGY_API.md`](docs/STRATEGY_API.md) —
@@ -158,14 +158,15 @@ strategy, not a snippet:
   second injection point far from the original spawn.
 - `example_full_roster.py` — the two-needle economy powerhouse: claims
   and feeds two Habitas Points to out-score a single-needle turtle,
-  deliberately defense-light so an aggressor can punish it (the
-  "economy" corner of the strategy rock-paper-scissors).
+  deliberately defense-light so an aggressor can punish it.
 
-The demo strategies form a loose **rock-paper-scissors**: aggression
+How the demos match up (48 matches per pair, v0.0.42 rules): aggression
 (`example_combat`) beats the greedy two-needle economy
-(`example_full_roster`), which out-scores turtle defense
-(`example_defense`), which walls out aggression. No single demo beats
-the whole field — see `docs/versioning/v0.0.26/`.
+(`example_full_roster`) 45/48 and the turtle (`example_defense`) 29/48;
+`example_strategy_v2`, a defended economy that feeds its needle in small
+loads, beats the aggressor 41/48. The old rock-paper-scissors loop
+(v0.0.26) relied on scores frozen at turn 1500 and doesn't hold under the
+living-body rules.
 
 ### The Lab: see, fix, retry
 

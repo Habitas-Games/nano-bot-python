@@ -9,7 +9,9 @@ from dataclasses import dataclass
 class AZNNodeInfo:
     position: tuple[int, int]
     quantity: int
+    max_quantity: int = 0   # it grows back towards this (v0.0.42)
 
     @staticmethod
     def from_state(state: dict) -> "AZNNodeInfo":
-        return AZNNodeInfo(position=state["position"], quantity=state["quantity"])
+        return AZNNodeInfo(position=state["position"], quantity=state["quantity"],
+                           max_quantity=state.get("max", state["quantity"]))

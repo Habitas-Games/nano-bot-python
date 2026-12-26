@@ -53,7 +53,7 @@ is imported as ordinary Python), mobile/web export.
 | MAP-04 | Maps are external JSON files; new maps require no engine changes. | ✅ |
 | MAP-05 | Maps declare **Habitas Points** (scoring objectives), **AZN nodes** (position + finite quantity), a per-map **starting AZN budget**, and optional **white-cell hazards** (patrol path, HP, damage, contact range, speed). | ✅ |
 | MAP-06 | Maps declare one rectangular **injection zone per player**. A player spawns inside their zone; if the requested or default cell is impassable, the engine picks a random passable cell in the zone (seeded RNG — reproducible). | ✅ |
-| MAP-07 | The platform ships with **pre-built maps of distinct character**: Bone Maze (50×50 labyrinth, arteries, patrols), Heart Chambers (60×60 chambered heart with a one-way bloodstream circuit, valve chokepoints, a contested central chamber, and patrols riding the flow) and Marrow Junction; v0.0.39 adds five test maps with 180° rotational symmetry, each aimed at one skill — Spinal Canal (lanes and chokepoints), Lymph Node (expansion), Immune Storm (hazards), Circulation (streams) and Starved Marrow (scarcity, early contact). Each was played by every shipped strategy against every other from both sides before shipping: no errors, and side balance within a few games. *Revision 3 (v0.0.16): Simple Tissue and Vascular Network were cut as the weakest maps — quality over count; the earlier "at least 3" target is dropped.* | ✅ |
+| MAP-07 | The platform ships with **pre-built maps of distinct character**: Bone Maze (50×50 labyrinth, arteries, patrols), Heart Chambers (60×60 chambered heart with a one-way bloodstream circuit, valve chokepoints, a contested central chamber, and patrols riding the flow) and Marrow Junction; v0.0.39 adds five test maps with 180° rotational symmetry, each aimed at one skill — Spinal Canal (lanes and chokepoints), Lymph Node (expansion), Immune Storm (hazards), Circulation (streams) and Starved Marrow (scarcity, early contact). Each was played by every shipped strategy against every other from both sides before shipping: no errors, and side balance within a few games. v0.0.42 made Marrow Junction and Lymph Node exactly 180° symmetric (a mirrored node and centre point, twin patrols). *Revision 3 (v0.0.16): Simple Tissue and Vascular Network were cut as the weakest maps — quality over count; the earlier "at least 3" target is dropped.* | ✅ |
 | MAP-08 | The map editor can author everything a map JSON can express: terrain, streams, habitas, AZN (with quantities), per-player injection zones, **white-cell patrols** (waypoint-by-waypoint tool with speed keys and live preview), the **starting AZN budget**, and **new maps at any size** (10–200 per side). Save validates passability of every objective/waypoint and derives the display name from the filename. Full undo/**redo** (Ctrl+Z / Ctrl+Y). | ✅ (v0.0.19; redo v0.0.20) |
 
 ### 4.2 Nanobot Types
@@ -91,7 +91,7 @@ implemented and verified by example strategies that exercise them.
 | ID | Requirement | Status |
 |---|---|---|
 | SIM-01 | A match runs at most **1500 turns**. | ✅ |
-| SIM-02 | Per-turn phase order: (1) timers tick, (2) movement advances, (3) hazards move & attack, (4) strategies are called, (5) queued actions execute, (6) attacks resolve, (7) auto-destructs fire, (8) NanoAI deaths are registered, (9) scores recomputed from live state. | ✅ |
+| SIM-02 | Per-turn phase order: (1) timers tick, (2) movement advances, (3) hazards move & attack, (4) strategies are called, (5) queued actions execute, (6) attacks resolve, (7) auto-destructs fire, (8) NanoAI deaths are registered, (9) needles burn AZN and nodes regrow (SCO-06), (10) this turn's points are computed from live state and added to each match total. | ✅ |
 | SIM-03 | Pathfinding is cost-aware A* over directed edges (density + stream modifiers, and the mover's density immunity), not hop-count. | ✅ |
 | SIM-04 | Attack range uses Euclidean distance; damage is `randint(1, max_damage)` from the match RNG. Attacks additionally require line of sight (GAME-03): Bone and alive NanoWalls on the segment block the shot (`attack_blocked` event). Collectors can also shoot white cells. | ✅ |
 | SIM-05 | Headless mode completes a 1500-turn match on shipped maps in well under 5 s. | ✅ (~0.1 s typical) |
@@ -104,10 +104,12 @@ implemented and verified by example strategies that exercise them.
 | ID | Requirement | Status |
 |---|---|---|
 | SCO-01 | Needle on a Habitas Point with 0 AZN: **5 pts/turn-recomputed**. | ✅ |
-| SCO-02 | Needle with AZN: **20 + 2 × AZN stored**. Scores are recomputed from live state every turn — a destroyed needle's contribution vanishes immediately. | ✅ |
+| SCO-02 | Needle with AZN: **20 + 2 × AZN stored**. The per-turn rate is recomputed from live state every turn — a destroyed needle's contribution vanishes immediately. | ✅ |
 | SCO-03 | Optional per-map bonus objective: `bonus_hold_all` — extra points per turn while **one player holds every Habitas Point** (0/absent = off). Stateless like all scoring (lose a point, lose the bonus the same turn); exposed to strategies as `map_info.bonus_hold_all`; authorable in the editor's Map Settings; the HUD names the prize and who's collecting it. Shipped live on Heart Chambers (+50). *Revision 5 (v0.0.21): implemented per the user's "per map" decision — the hold-all form is the requirement's own example; further objective types wait until a map design needs one.* | ✅ |
-| SCO-04 | Highest score at match end wins. Ties break by: (1) bots alive, (2) AZN banked, (3) lowest player number. ("Turns elapsed" was dropped — it is not a per-player value and can never discriminate.) | ✅ |
-| SCO-05 | Final and per-turn scores are in the replay JSON. | ✅ |
+| SCO-04 | Highest **match total** (per-turn points summed over every turn, v0.0.42) wins. Ties break by: (1) bots alive, (2) AZN banked, (3) lowest player number. ("Turns elapsed" was dropped — it is not a per-player value and can never discriminate.) | ✅ |
+| SCO-05 | Final and per-turn scores are in the replay JSON (frame `scores` = running totals, `rates` = this turn's points). | ✅ |
+| SCO-06 | **Living body** (v0.0.42): a fed needle burns 1 AZN every `dose_every` turns and each AZN node regrows 1 every `regrow_every` turns up to its start (per map, default 10/10, 0 = off; Starved Marrow regrows every 25). | ✅ |
+| SCO-07 | **Fair sides** (v0.0.42): the fallback start cell is the zone cell nearest the map centre, and which player resolves first in a turn is drawn from the match seed. | ✅ |
 
 ### 4.6 Visual Match Window & Playback
 

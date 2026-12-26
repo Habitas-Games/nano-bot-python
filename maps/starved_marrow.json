@@ -4,6 +4,7 @@
 	"height": 41,
 	"default_density": "medium",
 	"starting_azn": 80,
+	"regrow_every": 25,
 	"cells": [
 		{
 			"x": 0,

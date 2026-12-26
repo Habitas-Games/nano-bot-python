@@ -27,6 +27,10 @@ class MapInfo:
         # SCO-03: extra points/turn for holding every Habitas Point on
         # this map (0 = the map offers no such bonus).
         self.bonus_hold_all: int = 0
+        # v0.0.42: a fed needle releases 1 AZN every dose_every turns; AZN
+        # nodes grow back 1 every regrow_every turns (0 = never).
+        self.dose_every: int = 0
+        self.regrow_every: int = 0
         self._map: MapData | None = None
 
     @staticmethod
@@ -39,6 +43,8 @@ class MapInfo:
         mi.turn = turn_number
         mi.azn_bank = bank
         mi.bonus_hold_all = map_data.bonus_hold_all
+        mi.dose_every = map_data.dose_every
+        mi.regrow_every = map_data.regrow_every
 
         mi.habitas_points = [HabitasPointInfo.from_state(s) for s in habitas_state]
         mi.azn_nodes = [AZNNodeInfo.from_state(s) for s in azn_state]

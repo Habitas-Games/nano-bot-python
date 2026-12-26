@@ -19,7 +19,7 @@ class NanoStrategy:
         """Override to pick where your NanoAI enters the map.
         map_info.turn is 0 here (pre-match). Must return a cell within the
         injection zone assigned to your player; an invalid cell falls back
-        to the zone's top-left corner."""
+        to the zone cell nearest the middle of the map."""
         return (0, 0)
 
     def what_to_do_next(self, map_info: MapInfo, my_bots: list[BotProxy]) -> None:

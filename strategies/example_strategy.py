@@ -94,8 +94,10 @@ class ExampleStrategy(NanoStrategy):
 
     def _run_collector(self, map_info, collector) -> None:
         node = self._nearest_azn(map_info, collector.position)
-        # Deliver when full enough (or when the map has run dry).
-        if collector.azn >= 10 or (node is None and collector.azn > 0):
+        # Deliver small loads often: a needle burns 1 AZN every 10 turns, and
+        # one with any AZN in it scores 20+ a turn instead of 5 — so keeping
+        # it topped up beats filling it now and then.
+        if collector.azn >= 5 or (node is None and collector.azn > 0):
             collector.say(f"delivering {collector.azn}")
             if collector.position == self.home:
                 collector.transfer_to(self.home)

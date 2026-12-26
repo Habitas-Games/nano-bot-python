@@ -307,6 +307,7 @@ class PlaybackViewer:
         self._marks: list[tuple[int, str, int]] = []         # (frame, kind, player)
         self._stats = [dict(built=0, lost=0, azn=0, kills=0, peak=0) for _ in range(2)]
         self._score_series: list[tuple[int, int]] = []
+        self._rate_series: list[tuple[int, int]] = []  # v0.0.42+ replays: points earned each turn
         self._has_hazards = False
         self._has_notes = [False, False]
         if self.log is None:
@@ -323,6 +324,9 @@ class PlaybackViewer:
             s0 = int(f["scores"].get("0", 0))
             s1 = int(f["scores"].get("1", 0))
             self._score_series.append((s0, s1))
+            r = f.get("rates")
+            if r is not None:
+                self._rate_series.append((int(r.get("0", r.get(0, 0))), int(r.get("1", r.get(1, 0)))))
             for e in f.get("events", []):
                 t = e.get("type")
                 owner = None
@@ -1647,6 +1651,11 @@ class PlaybackViewer:
         frame = self.log.frames[self.current_frame]
         s0 = int(frame["scores"].get("0", 0))
         s1 = int(frame["scores"].get("1", 0))
+        rates = frame.get("rates")  # v0.0.42+: scores are match totals, rates the points this turn
+        rate = ["", ""]
+        if rates is not None:
+            rate = [f" · +{int(rates.get(k, rates.get(int(k), 0)))}/turn" for k in ("0", "1")]
+        t0, t1 = f"{s0:,}", f"{s1:,}"
         names = self._names()
         cx = W // 2
         c0, c1 = T.player_color(0), T.player_color(1)
@@ -1668,18 +1677,18 @@ class PlaybackViewer:
                bold=True, anchor="center")
 
         f28 = T.font(28, True)
-        T.text(surface, str(s0), (bar.x - 16, 33), size=28, color=c0, bold=True, anchor="midright")
-        T.text(surface, str(s1), (bar.right + 16, 33), size=28, color=c1, bold=True, anchor="midleft")
-        nx0 = bar.x - 16 - f28.size(str(s0))[0] - 16
-        nx1 = bar.right + 16 + f28.size(str(s1))[0] + 16
+        T.text(surface, t0, (bar.x - 16, 33), size=28, color=c0, bold=True, anchor="midright")
+        T.text(surface, t1, (bar.right + 16, 33), size=28, color=c1, bold=True, anchor="midleft")
+        nx0 = bar.x - 16 - f28.size(t0)[0] - 16
+        nx1 = bar.right + 16 + f28.size(t1)[0] + 16
         lead = 0 if s0 > s1 else (1 if s1 > s0 else None)
         T.text(surface, T.ellipsize(names[0], 15, max(60, nx0 - 112), True), (nx0, 25), size=15,
                color=T.TEXT, bold=True, anchor="midright")
-        T.text(surface, ("LEADING · " if lead == 0 else "") + "CYAN", (nx0, 45), size=10,
+        T.text(surface, ("LEADING · " if lead == 0 else "") + "CYAN" + rate[0], (nx0, 45), size=10,
                color=c0, bold=True, anchor="midright")
         T.text(surface, T.ellipsize(names[1], 15, max(60, W - 62 - nx1), True), (nx1, 25), size=15,
                color=T.TEXT, bold=True, anchor="midleft")
-        T.text(surface, "AMBER" + (" · LEADING" if lead == 1 else ""), (nx1, 45), size=10,
+        T.text(surface, "AMBER" + rate[1] + (" · LEADING" if lead == 1 else ""), (nx1, 45), size=10,
                color=c1, bold=True, anchor="midleft")
         self.btn_panel.pressed = self.panel_open
         self.btn_panel.draw(surface)
@@ -1732,12 +1741,15 @@ class PlaybackViewer:
                 T.text(surface, "wiped out", (x, y + 2), size=11, color=T.DANGER)
             y += 30
 
-        # Score race: both scores over the match so far.
-        T.text(surface, "SCORE RACE", (x, y), size=11, color=T.TEXT_DIM, bold=True)
+        # Points per turn (v0.0.42+): the match totals climb almost together,
+        # so plot what each side earns every turn — a needle running dry or a
+        # new one planted shows up as a step. Older replays have only scores.
+        rated = len(self._rate_series) == len(self._score_series) > 0
+        T.text(surface, "POINTS PER TURN" if rated else "SCORE RACE", (x, y), size=11, color=T.TEXT_DIM, bold=True)
         y += 18
         g = pygame.Rect(x, y, iw, 66)
         T.panel(surface, g, color=T.BG, border=T.LINE, radius=8)
-        series = self._score_series
+        series = self._rate_series if rated else self._score_series
         top = max(1, max(max(a, b) for a, b in series))
         n = len(series)
         upto = self.current_frame
@@ -1994,9 +2006,9 @@ class PlaybackViewer:
         if not tie:
             T.text(surface, names[w], (rc.centerx, rc.y + 82), size=14, color=T.TEXT, anchor="center")
         c0, c1 = T.player_color(0), T.player_color(1)
-        T.text(surface, str(s0), (rc.centerx - 26, rc.y + 122), size=34, color=c0, bold=True, anchor="midright")
+        T.text(surface, f"{s0:,}", (rc.centerx - 26, rc.y + 122), size=34, color=c0, bold=True, anchor="midright")
         T.text(surface, ":", (rc.centerx, rc.y + 120), size=30, color=T.TEXT_FAINT, bold=True, anchor="center")
-        T.text(surface, str(s1), (rc.centerx + 26, rc.y + 122), size=34, color=c1, bold=True, anchor="midleft")
+        T.text(surface, f"{s1:,}", (rc.centerx + 26, rc.y + 122), size=34, color=c1, bold=True, anchor="midleft")
         y = rc.y + 166
         for label, key in (("Bots built", "built"), ("Bots lost", "lost"), ("Kills", "kills"), ("AZN harvested", "azn")):
             T.text(surface, str(self._stats[0][key]), (rc.centerx - 92, y), size=14, color=c0, bold=True, anchor="midright")

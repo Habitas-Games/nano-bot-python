@@ -6,9 +6,10 @@
   5. Once the needle exists, defend it: the shared ReactiveDefenseMixin
      builds a watchtower explorer for vision, drops a reactive wall when
      a raider is spotted, and shoots back with the collector. A pure
-     economy loop with no defense is a free kill for an aggressive
-     opponent — measured at 0/24 vs example_combat, versus 17/24 with
-     this reflex. See nanobot/api/reactive_defense.py.
+     economy loop with no defense is easy prey for an aggressive
+     opponent. With this reflex and small, frequent deliveries it beats
+     example_combat 41 times in 48 (8 maps x 3 seeds x both sides,
+     v0.0.42 rules). See nanobot/api/reactive_defense.py.
 """
 
 from __future__ import annotations
@@ -89,7 +90,10 @@ class ExampleStrategyV2(ReactiveDefenseMixin, NanoStrategy):
 
         nearest_azn = self._nearest_azn(map_info, collector.position)
 
-        if needle is not None and collector.azn > 0 and (nearest_azn is None or collector.azn >= 10):
+        # Deliver at 5, not when full: the needle burns 1 AZN every 10 turns
+        # and scores 20+ a turn while it has any, 5 when empty — a steady
+        # trickle keeps it fed (measured: 43% → 76% against the field).
+        if needle is not None and collector.azn > 0 and (nearest_azn is None or collector.azn >= 5):
             if collector.position == needle.position:
                 collector.transfer_to(needle.position)
             else:

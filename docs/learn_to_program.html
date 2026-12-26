@@ -437,7 +437,7 @@ enemy[<span class="str">"hp"</span>]</code></pre>
                     <span class="kw">if</span> node <span class="kw">is</span> <span class="kw">None</span> <span class="kw">or</span> <span class="kw">self</span>.<span class="fn">distance</span>(worker.position, n.position) &lt; <span class="kw">self</span>.<span class="fn">distance</span>(worker.position, node.position):
                         node = n
 
-            <span class="kw">if</span> implant <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and</span> worker.azn &gt;= <span class="num">10</span>:
+            <span class="kw">if</span> implant <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and</span> worker.azn &gt;= <span class="num">5</span>:
                 <span class="kw">if</span> worker.position == implant.position:
                     worker.<span class="fn">transfer_to</span>(implant.position)
                 <span class="kw">else</span>:
@@ -450,10 +450,11 @@ enemy[<span class="str">"hp"</span>]</code></pre>
 
 <div class="callout">
   <div class="callout-title">This is verified</div>
-  That exact code was extracted from this page and run against all three shipped maps: it
-  claims a site, fills the implant to 90–100 AZN, scores <strong>200–220 points per
-  turn</strong>, and <strong>wins on every map</strong> against the starter example. It is
-  not a toy — it's a real, functioning strategy.
+  That exact code was extracted from this page and run on all eight shipped maps against
+  the starter example: it claims a site and keeps its implant fed (up to
+  <strong>220 points per turn</strong> on Marrow Junction), and it <strong>beats the
+  starter on 3 of the 8 maps</strong>. It is not a toy — it's a real, functioning
+  strategy, and the tutorial shows how to make it stronger.
 </div>
 
 <div class="callout warn">

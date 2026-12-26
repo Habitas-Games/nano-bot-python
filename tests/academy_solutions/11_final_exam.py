@@ -22,8 +22,8 @@ def free_cell_next_to(bot, map_info, avoid=()):
     return None
 
 
-def run_collector(bot, job, node, point):
-    if job == "collecting" and (bot.azn >= 20):
+def run_collector(bot, job, node, point, full=20):
+    if job == "collecting" and (bot.azn >= full):
         job = "delivering"
     if job == "delivering" and bot.azn == 0:
         job = "collecting"
@@ -54,7 +54,7 @@ class S(NanoStrategy):
             self.home = needles[0].position
         if nano_ai is not None:
             here = nano_ai.position
-            want = 1 if len(needles) < 3 else 2
+            want = 3
             if needles and len(collectors) < want:
                 if map_info.azn_bank >= 20:
                     spot = free_cell_next_to(nano_ai, map_info, [c.position for c in collectors])
@@ -64,7 +64,7 @@ class S(NanoStrategy):
                 nano_ai.stop()
             else:
                 free = [p for p in map_info.habitas_points if p.owner_id == -1]
-                if free and map_info.azn_bank >= 40:
+                if free and map_info.azn_bank >= 40 and len(needles) < 2:
                     target = min(free, key=lambda p: distance(here, p.position)).position
                     if distance(here, target) == 1:
                         nano_ai.build("NanoNeedle", target)
@@ -74,19 +74,19 @@ class S(NanoStrategy):
                     nano_ai.stop()
         if not needles:
             return
-        nodes = [n.position for n in map_info.azn_nodes if n.quantity > 0]
-        if not nodes:
-            return
         for c in collectors:
-            target = min(needles, key=lambda n: (n.azn >= 100, distance(n.position, c.position))).position                 if self.jobs.get(c.id) != "delivering" else self.jobs.get(("to", c.id), needles[0].position)
-            node = min(nodes, key=lambda n: distance(n, target))
-            job = self.jobs.get(c.id, "collecting")
-            if job == "collecting" and c.azn >= 20:
-                job = "delivering"
-                self.jobs[("to", c.id)] = target
-            if job == "delivering" and c.azn == 0:
-                job = "collecting"
-            if job == "delivering" and not any(n.position == self.jobs.get(("to", c.id)) for n in needles):
-                self.jobs[("to", c.id)] = needles[0].position
-            dest = self.jobs.get(("to", c.id), target)
-            self.jobs[c.id] = run_collector(c, job, node, dest)
+            nodes = [n for n in map_info.azn_nodes if n.quantity >= 5] or \
+                    [n for n in map_info.azn_nodes if n.quantity > 0]
+            if c.azn >= 5 or (c.azn > 0 and not nodes):
+                hungry = [n for n in needles if n.azn < 90] or needles
+                dest = min(hungry, key=lambda n: distance(n.position, c.position)).position
+                if c.position == dest:
+                    c.transfer_to(dest)
+                else:
+                    c.move_to(dest)
+            elif nodes:
+                node = min(nodes, key=lambda n: distance(n.position, c.position)).position
+                if c.position == node:
+                    c.collect_from(node)
+                else:
+                    c.move_to(node)

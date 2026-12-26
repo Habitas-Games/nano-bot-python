@@ -689,7 +689,7 @@ class TournamentScreen:
             pygame.draw.rect(s, T.mix(T.PANEL_HI, col, 0.18), block, border_top_left_radius=10, border_top_right_radius=10)
             pygame.draw.line(s, col, block.topleft, block.topright, 3)
             T.text(s, str(idx + 1), (block.centerx, block.y + 8), size=22, color=col, bold=True, anchor="midtop")
-            T.text(s, f"{e['wins']}–{e['draws']}–{e['losses']} · {e['points']} pts", (block.centerx, block.bottom - 8),
+            T.text(s, f"{e['wins']}–{e['draws']}–{e['losses']} · {short_points(e['points'])} pts", (block.centerx, block.bottom - 8),
                    size=11, color=T.TEXT_DIM, anchor="midbottom")
             size = 58 if idx == 0 else 44
             bob = math.sin(self.clock * 2 + idx) * 2
@@ -745,7 +745,7 @@ class TournamentScreen:
             for key, v in (("p", e["matches"]), ("w", e["wins"]), ("d", e["draws"]), ("l", e["losses"])):
                 T.text(s, str(v), (cols[key], cy), size=13, color=T.TEXT if key == "w" else T.TEXT_DIM,
                        anchor="midright")
-            T.text(s, str(e["points"]), (cols["pts"], cy), size=13, color=T.GOLD, bold=True, anchor="midright")
+            T.text(s, short_points(e["points"]), (cols["pts"], cy), size=13, color=T.GOLD, bold=True, anchor="midright")
             for k, f in enumerate(e["form"]):
                 fc = {"W": T.GOOD, "L": T.DANGER, "D": T.TEXT_DIM}[f]
                 c = (cols["form"] + 7 + k * 18, cy)
@@ -845,7 +845,7 @@ class TournamentScreen:
             draw_crest(s, (row.x + 62, cy), 20, a)
             T.text(s, pretty(a), (row.x + 78, cy), size=13, color=ca, bold=ra == "W", anchor="midleft")
             mid = row.x + row.w * 0.55
-            T.text(s, f"{sa} – {sb}", (mid, cy), size=14, color=T.GOLD, bold=True, anchor="center")
+            T.text(s, f"{short_points(sa)} – {short_points(sb)}", (mid, cy), size=14, color=T.GOLD, bold=True, anchor="center")
             draw_crest(s, (mid + 54, cy), 20, b)
             T.text(s, pretty(b), (mid + 70, cy), size=13, color=cb, bold=ra == "L", anchor="midleft")
             T.text(s, derive_map_name(r["map"]), (row.right - 12, cy), size=11, color=T.TEXT_FAINT, anchor="midright")
@@ -853,12 +853,12 @@ class TournamentScreen:
             draw_crest(s, (row.x + 18, row.y + 15), 18, a)
             T.text(s, T.ellipsize(pretty(a), 12, 150, bold=ra == "W"), (row.x + 32, row.y + 15), size=12, color=ca,
                    bold=ra == "W", anchor="midleft")
-            T.text(s, str(sa), (row.right - 12, row.y + 15), size=13, color=T.GOLD if ra == "W" else T.TEXT_DIM,
+            T.text(s, short_points(sa), (row.right - 12, row.y + 15), size=13, color=T.GOLD if ra == "W" else T.TEXT_DIM,
                    bold=True, anchor="midright")
             draw_crest(s, (row.x + 18, row.y + 35), 18, b)
             T.text(s, T.ellipsize(pretty(b), 12, 150, bold=ra == "L"), (row.x + 32, row.y + 35), size=12, color=cb,
                    bold=ra == "L", anchor="midleft")
-            T.text(s, str(sb), (row.right - 12, row.y + 35), size=13, color=T.GOLD if ra == "L" else T.TEXT_DIM,
+            T.text(s, short_points(sb), (row.right - 12, row.y + 35), size=13, color=T.GOLD if ra == "L" else T.TEXT_DIM,
                    bold=True, anchor="midright")
             T.text(s, derive_map_name(r["map"]), (row.right - 50, row.y + 25), size=10, color=T.TEXT_FAINT,
                    anchor="midright")
@@ -878,6 +878,19 @@ class TournamentScreen:
                 T.panel(s, box, color=(12, 9, 16), border=T.LINE, radius=6)
                 T.text(s, tip, (box.x + 8, box.y + 5), size=12, color=T.TEXT)
                 return
+
+
+def short_points(n: int) -> str:
+    """Match totals run into the hundreds of thousands (v0.0.42), and a
+    tournament's into the millions: 1234 -> 1.2k, 305398 -> 305k, 4.2M."""
+    n = int(n)
+    if abs(n) >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M"
+    if abs(n) >= 10_000:
+        return f"{n // 1000}k"
+    if abs(n) >= 1000:
+        return f"{n / 1000:.1f}k"
+    return str(n)
 
 
 def _outcome(r: dict) -> tuple[str, str]:

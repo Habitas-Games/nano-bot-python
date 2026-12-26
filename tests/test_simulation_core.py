@@ -49,33 +49,30 @@ class TestDefaultInjectionPoint:
         assert spawn != (0, 0)
         assert sim._map.is_passable(spawn[0], spawn[1])
 
-    def test_still_uses_the_corner_when_it_is_passable(self):
-        # No regression for the common case (every existing test fixture,
-        # plus simple_tissue.json while it shipped): an already-passable corner
-        # is used as-is, not replaced by some other cell in the zone.
-        sim = make_sim()
-        spawn = next(b.position for b in sim._bots if b.owner_id == 0)
-        assert spawn == (0, 0)
+    def test_uses_the_zone_cell_nearest_the_middle(self):
+        # v0.0.42: the fallback is the zone cell nearest the map centre (it
+        # was the top-left corner, which favoured one side on symmetric maps).
+        m = MapData(10, 10)
+        for cell in m._cells:
+            cell["density"] = Density.LOW
+        m.injection_zones = [{"player": 0, "rect": (0, 0, 5, 5)}, {"player": 1, "rect": (5, 5, 5, 5)}]
+        sim = SimulationCore(m, [""] * 2, seed=0)
+        sim._init_match_state()
+        spawns = {b.owner_id: b.position for b in sim._bots}
+        assert spawns == {0: (4, 4), 1: (5, 5)}
 
-    def test_picks_randomly_among_passable_cells_not_always_the_first(self):
-        # A bone corner with several equally-valid passable cells in the
-        # rest of the zone — confirms the fallback is an actual random
-        # choice (varies across seeds) rather than deterministically
-        # always the first one found in row-major order.
-        def spawn_for_seed(seed: int) -> tuple[int, int]:
-            m = MapData(10, 10)
-            for cell in m._cells:
-                cell["density"] = Density.LOW
-            m._cells[0]["density"] = Density.BONE  # (0, 0) only
-            m.injection_zones = [{"player": 0, "rect": (0, 0, 5, 5)}, {"player": 1, "rect": (5, 5, 5, 5)}]
-            sim = SimulationCore(m, [""] * 2, seed=seed)
-            sim._init_match_state()
-            return next(b.position for b in sim._bots if b.owner_id == 0)
-
-        spawns = {spawn_for_seed(seed) for seed in range(20)}
-        assert len(spawns) > 1, "expected different seeds to pick different passable cells"
-        for spawn in spawns:
-            assert spawn != (0, 0)
+    def test_fallback_is_fair_on_a_symmetric_map(self):
+        # Under 180° rotation both sides must start the same distance from
+        # the middle — the head start that used to decide Spinal Canal.
+        m = MapData(21, 11)
+        for cell in m._cells:
+            cell["density"] = Density.LOW
+        m.injection_zones = [{"player": 0, "rect": (1, 1, 4, 4)}, {"player": 1, "rect": (16, 6, 4, 4)}]
+        sim = SimulationCore(m, [""] * 2, seed=0)
+        sim._init_match_state()
+        c = (10, 5)
+        d = {b.owner_id: (b.position[0] - c[0]) ** 2 + (b.position[1] - c[1]) ** 2 for b in sim._bots}
+        assert d[0] == d[1]
 
     def test_random_choice_uses_the_match_seeded_rng(self):
         # Reproducibility matters here the same way it does for combat
@@ -528,7 +525,7 @@ class TestEndConditionsAndWinner:
 
     def test_winner_is_highest_score(self):
         sim = make_sim()
-        sim._scores = {0: 10, 1: 50}
+        sim._totals = {0: 10, 1: 50}
         assert sim._determine_winner() == 1
 
     def test_fully_tied_match_falls_back_to_first_player(self):
@@ -538,7 +535,7 @@ class TestEndConditionsAndWinner:
         # SCO-04 is exhausted, so this is the one case where "first
         # player_id" is still the correct, documented outcome.
         sim = make_sim()
-        sim._scores = {0: 30, 1: 30}
+        sim._totals = {0: 30, 1: 30}
         assert sim._determine_winner() == 0
 
     def test_tied_score_broken_by_bots_still_alive(self):
@@ -547,7 +544,7 @@ class TestEndConditionsAndWinner:
         # all — a player with zero bots left could still "win" a tied
         # score simply by being listed first.
         sim = make_sim()
-        sim._scores = {0: 20, 1: 20}
+        sim._totals = {0: 20, 1: 20}
         sim.spawn_bot(0, "NanoCollector", (1, 1))  # player 0: 2 bots alive (NanoAI + this)
         sim._bots[1].is_alive = False  # player 1: 0 bots alive (its only NanoAI just died)
         assert sim._determine_winner() == 0
@@ -556,7 +553,7 @@ class TestEndConditionsAndWinner:
         # Tie-break 1 (bots alive) is also equal here, so it must fall
         # through to tie-break 2 (AZN collected / banked).
         sim = make_sim()
-        sim._scores = {0: 20, 1: 20}
+        sim._totals = {0: 20, 1: 20}
         sim._player_azn_bank[0] = 50
         sim._player_azn_bank[1] = 200
         assert sim._determine_winner() == 1
@@ -566,7 +563,7 @@ class TestEndConditionsAndWinner:
         # sure the tie-break machinery doesn't accidentally kick in when
         # there's no tie to break.
         sim = make_sim()
-        sim._scores = {0: 100, 1: 5}
+        sim._totals = {0: 100, 1: 5}
         sim._bots[0].is_alive = False  # player 0 has fewer bots and less bank...
         sim._player_azn_bank[0] = 0
         sim._player_azn_bank[1] = 999
@@ -820,13 +817,15 @@ class TestFullMatchRun:
 class TestFogOfWar:
     def test_enemy_outside_all_scan_radii_is_invisible(self):
         sim = make_sim(width=30, height=30)
-        # Player 0's only bot is its NanoAI (scan 5) at spawn (0, 0).
+        # Player 0's only bot is its NanoAI (scan 5), placed at (0, 0).
+        sim._bots[0].position = (0, 0)
         enemy = sim.spawn_bot(1, "NanoCollector", (20, 20))
         mi = sim._build_map_info(0, 1)
         assert all(e["id"] != enemy.id for e in mi.visible_enemies)
 
     def test_enemy_inside_scan_radius_is_visible(self):
         sim = make_sim(width=30, height=30)
+        sim._bots[0].position = (0, 0)
         enemy = sim.spawn_bot(1, "NanoCollector", (3, 3))  # dist ~4.2 <= NanoAI scan 5
         mi = sim._build_map_info(0, 1)
         assert any(e["id"] == enemy.id for e in mi.visible_enemies)
@@ -1116,3 +1115,95 @@ class TestHoldAllBonus:
         sim._habitas_state = []
         sim._update_scores()
         assert sim._scores[0] == 0
+
+
+class TestLivingBody:
+    """v0.0.42: needles burn their AZN, nodes grow back, and the match is
+    won on points summed over every turn, so a match never freezes."""
+
+    def test_fed_needle_burns_one_azn_every_dose_turns(self):
+        sim = make_sim()
+        sim._map.dose_every = 10
+        sim._habitas_state = [{"position": (5, 5), "owner": -1, "azn_stored": 0}]
+        needle = sim.spawn_bot(0, "NanoNeedle", (5, 5))
+        needle.azn_carried = 3
+        sim._metabolize(9)
+        assert needle.azn_carried == 3
+        sim._metabolize(10)
+        assert needle.azn_carried == 2
+
+    def test_empty_needle_does_not_go_negative(self):
+        sim = make_sim()
+        sim._map.dose_every = 10
+        needle = sim.spawn_bot(0, "NanoNeedle", (5, 5))
+        needle.azn_carried = 0
+        sim._metabolize(10)
+        assert needle.azn_carried == 0
+
+    def test_nodes_regrow_up_to_their_starting_quantity(self):
+        sim = make_sim()
+        sim._map.regrow_every = 10
+        sim._azn_nodes = [{"position": (2, 2), "quantity": 8, "max": 9}]
+        sim._metabolize(10)
+        assert sim._azn_nodes[0]["quantity"] == 9
+        sim._metabolize(20)
+        assert sim._azn_nodes[0]["quantity"] == 9  # never above its start
+
+    def test_zero_turns_turns_the_rule_off(self):
+        sim = make_sim()
+        sim._map.dose_every = 0
+        sim._map.regrow_every = 0
+        needle = sim.spawn_bot(0, "NanoNeedle", (5, 5))
+        needle.azn_carried = 5
+        sim._azn_nodes = [{"position": (2, 2), "quantity": 1, "max": 9}]
+        sim._metabolize(10)
+        assert needle.azn_carried == 5
+        assert sim._azn_nodes[0]["quantity"] == 1
+
+    def test_final_scores_are_match_totals_and_frames_carry_rates(self):
+        m = MapData(10, 10)
+        for cell in m._cells:
+            cell["density"] = Density.LOW
+        m.habitas_points.append((5, 5))
+        m.injection_zones = [{"player": 0, "rect": (0, 0, 10, 10)},
+                              {"player": 1, "rect": (0, 0, 10, 10)}]
+        sim = SimulationCore(m, ["", ""], seed=0, max_turns=20)
+        sim._init_match_state()
+        sim.spawn_bot(0, "NanoNeedle", (5, 5))
+        log = sim.run()
+        rates = [f["rates"][0] if 0 in f["rates"] else f["rates"]["0"] for f in log.frames]
+        total = log.final_scores[0] if 0 in log.final_scores else log.final_scores["0"]
+        assert total == sum(rates)
+
+    def test_winner_is_decided_by_totals_not_the_last_turn(self):
+        sim = make_sim()
+        sim._totals = {0: 1000, 1: 10}
+        sim._scores = {0: 0, 1: 500}  # player 1 leads this turn only
+        assert sim._determine_winner() == 0
+
+    def test_turn_order_is_reproducible_for_a_seed(self):
+        def orders(seed):
+            sim = make_sim()
+            sim._rng.seed(seed)
+            out = []
+            for turn in range(20):
+                sim._turn = turn
+                out.append(sim._turn_order()[0].owner_id)
+            return out
+        assert orders(5) == orders(5)
+        assert set(orders(5)) == {0, 1}  # both sides get to go first
+
+
+class TestLivingBodyMapRoundTrip:
+    def test_dose_and_regrow_survive_save_and_load(self, tmp_path):
+        from nanobot.core import map_loader
+        m = MapData(10, 10)
+        m.map_name = "Body RT"
+        m.habitas_points.append((5, 5))
+        m.injection_zones = [{"player": 0, "rect": (0, 0, 2, 2)},
+                              {"player": 1, "rect": (8, 8, 2, 2)}]
+        m.dose_every, m.regrow_every = 7, 0
+        path = str(tmp_path / "rt.json")
+        assert map_loader.save_to_file(m, path)
+        reloaded = map_loader.load_from_file(path)
+        assert (reloaded.dose_every, reloaded.regrow_every) == (7, 0)

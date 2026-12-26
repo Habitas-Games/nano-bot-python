@@ -22,6 +22,9 @@ class StreamDir(IntEnum):
     WEST = 4
 
 
+DOSE_EVERY = 10
+REGROW_EVERY = 10
+
 DENSITY_COST = {
     Density.LOW: 2,
     Density.MEDIUM: 3,
@@ -52,6 +55,11 @@ class MapData:
         # like all scoring — recomputed from live state, so losing any
         # point drops the bonus the same turn.
         self.bonus_hold_all: int = 0
+        # v0.0.42 living body: a fed needle releases 1 AZN every dose_every
+        # turns, and each AZN node grows back 1 every regrow_every turns up
+        # to its starting quantity (0 turns either off).
+        self.dose_every: int = DOSE_EVERY
+        self.regrow_every: int = REGROW_EVERY
         self.habitas_points: list[tuple[int, int]] = []
         self.azn_nodes: list[dict] = []  # {"position": (x, y), "quantity": int}
         self.injection_zones: list[dict] = []  # {"player": int, "rect": (x, y, w, h)}

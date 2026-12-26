@@ -138,7 +138,10 @@ class SimulationCore:
 
         self._bots: list[NanoBotData] = []
         self._next_bot_id = 0
+        # _scores is this turn's points (the rate); _totals adds them up over
+        # the match and decides the winner (v0.0.42).
         self._scores: dict[int, int] = {}
+        self._totals: dict[int, int] = {}
         self._nano_ai_alive: dict[int, bool] = {}
         self._player_azn_bank: dict[int, int] = {}
         self._azn_nodes: list[dict] = []
@@ -183,6 +186,7 @@ class SimulationCore:
         last_turn = self._max_turns
         for turn in range(1, self._max_turns + 1):
             events: list[dict] = []
+            self._turn = turn
 
             self._decrement_timers()
             self._advance_movement(events)
@@ -193,18 +197,21 @@ class SimulationCore:
             self._resolve_attacks(events)
             self._tick_auto_destruct(events)
             self._check_nano_ai_deaths()
+            self._metabolize(turn)
             self._update_scores()
+            for pid, pts in self._scores.items():
+                self._totals[pid] = self._totals.get(pid, 0) + pts
 
-            log.record_frame(turn, dict(self._scores), self._bots,
+            log.record_frame(turn, dict(self._totals), self._bots,
                               self._azn_nodes, self._habitas_state, events,
-                              hazards=self._hazards, debug=self._turn_debug)
+                              hazards=self._hazards, debug=self._turn_debug, rates=dict(self._scores))
 
             if self._check_end_conditions() or (self._stop_when is not None and self._stop_when(log)):
                 last_turn = turn
                 break
 
         log.total_turns = last_turn
-        log.final_scores = dict(self._scores)
+        log.final_scores = dict(self._totals)
         log.winner_id = self._determine_winner()
         return log
 
@@ -218,7 +225,8 @@ class SimulationCore:
         starting_azn = self._map.starting_azn
 
         self._azn_nodes = [
-            {"position": n["position"], "quantity": n["quantity"]} for n in self._map.azn_nodes
+            {"position": n["position"], "quantity": n["quantity"], "max": n["quantity"]}
+            for n in self._map.azn_nodes
         ]
         self._habitas_state = [
             {"position": pos, "owner": -1, "azn_stored": 0} for pos in self._map.habitas_points
@@ -238,6 +246,7 @@ class SimulationCore:
 
         for player_id in range(self._player_count):
             self._scores[player_id] = 0
+            self._totals[player_id] = 0
             self._nano_ai_alive[player_id] = True
             self._player_azn_bank[player_id] = starting_azn
 
@@ -279,30 +288,23 @@ class SimulationCore:
         return default_point
 
     def _default_injection_point(self, player_id: int) -> tuple[int, int]:
+        """Where a NanoAI enters when its strategy doesn't pick a valid cell:
+        the passable zone cell nearest the middle of the map (v0.0.42).
+
+        It used to be the zone's top-left corner, which on a map with 180°
+        symmetry is not symmetric: Amber's corner sits nearer the middle
+        than Cyan's. Once scores became match totals that head start alone
+        decided games, so both sides now get the cell closest to the centre
+        — the same distance on any symmetric map. Ties go to the first in
+        reading order, so it stays reproducible."""
+        cx, cy = (self._map.width - 1) / 2, (self._map.height - 1) / 2
         for zone in self._injection_zones:
             if zone["player"] == player_id:
                 rx, ry, rw, rh = zone["rect"]
-                if self._map.is_passable(rx, ry):
-                    return (rx, ry)
-                # The zone's own literal corner can be impassable even
-                # when the rest of the zone isn't — confirmed on
-                # vascular_network.json (shipped until v0.0.16), whose player-0 zone is
-                # (0,0)-(4,4) with a Bone border sealing exactly the
-                # (0, 0) corner while the interior (1,1)-(4,4) is fully
-                # open. Spawning a NanoAI on an impassable cell traps it
-                # there permanently: every adjacent build fails, and
-                # there's no path out for move_to() to find either, since
-                # pathfinding can't escape a cell with no passable
-                # neighbor. Pick uniformly at random among every passable
-                # cell in the rest of the zone (via the match's own seeded
-                # RNG, so this stays reproducible for a given seed) rather
-                # than always the first one in row-major order — the
-                # corner-bone case shouldn't always relocate to the same
-                # predictable spot.
                 candidates = [(xx, yy) for yy in range(ry, ry + rh) for xx in range(rx, rx + rw)
                               if self._map.is_passable(xx, yy)]
                 if candidates:
-                    return self._rng.choice(candidates)
+                    return min(candidates, key=lambda c: (c[0] - cx) ** 2 + (c[1] - cy) ** 2)
                 return (rx, ry)  # zone is entirely impassable; nothing better to offer
         corners = [
             (0, 0),
@@ -401,8 +403,21 @@ class SimulationCore:
         if notes:
             self._turn_debug[player_id] = notes
 
+    def _turn_order(self) -> list[NanoBotData]:
+        """The bots in the order their actions resolve this turn. Which
+        player goes first is drawn each turn from the match's seeded RNG
+        (v0.0.42): a fixed order let player 0 win every tie — two needles
+        for one point, two collectors on one node — and strictly alternating
+        just moved the advantage to whoever arrives on the right parity.
+        Drawn once per turn so both phases agree, and reproducible per seed."""
+        if getattr(self, "_order_turn", None) != getattr(self, "_turn", 0):
+            self._order_turn = getattr(self, "_turn", 0)
+            self._first_player = self._rng.randrange(self._player_count)
+        first = self._first_player
+        return sorted(self._bots, key=lambda b: ((b.owner_id - first) % self._player_count, b.id))
+
     def _apply_action_queues(self, events: list[dict]) -> None:
-        for bot in self._bots:
+        for bot in self._turn_order():
             if not bot.is_alive or bot.pending_action is None:
                 continue
             action = bot.pending_action
@@ -410,7 +425,7 @@ class SimulationCore:
             self._execute_action(bot, action, events)
 
     def _resolve_attacks(self, events: list[dict]) -> None:
-        for bot in self._bots:
+        for bot in self._turn_order():
             if not bot.is_alive or bot.pending_action is None:
                 continue
             if bot.pending_action.action_type != ActionType.DEFEND:
@@ -470,6 +485,22 @@ class SimulationCore:
                 if self._nano_ai_alive.get(bot.owner_id, True):
                     self._nano_ai_alive[bot.owner_id] = False
 
+    def _metabolize(self, turn: int) -> None:
+        """The body at work (v0.0.42): a fed needle releases one AZN of
+        medicine every dose_every turns, so it must keep being fed, and each
+        AZN node grows back one every regrow_every turns up to where it
+        started. Without this a match freezes once needles are full or the
+        AZN runs out."""
+        dose, regrow = self._map.dose_every, self._map.regrow_every
+        if dose and turn % dose == 0:
+            for bot in self._bots:
+                if bot.type == "NanoNeedle" and bot.is_alive and bot.azn_carried > 0:
+                    bot.azn_carried -= 1
+        if regrow and turn % regrow == 0:
+            for node in self._azn_nodes:
+                if node["quantity"] < node.get("max", node["quantity"]):
+                    node["quantity"] += 1
+
     def _update_scores(self) -> None:
         for hp in self._habitas_state:
             hp["owner"] = -1
@@ -527,8 +558,8 @@ class SimulationCore:
         to literally beat another "do nothing" strategy whenever it
         happened to be listed first, with no regard for which one still
         had bots standing."""
-        best_score = max(self._scores.values(), default=0)
-        tied = [pid for pid, score in self._scores.items() if score == best_score]
+        best_score = max(self._totals.values(), default=0)
+        tied = [pid for pid, score in self._totals.items() if score == best_score]
         if len(tied) == 1:
             return tied[0]
 

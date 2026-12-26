@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import os
 
-from nanobot.core.map_data import Density, MapData, StreamDir
+from nanobot.core.map_data import DOSE_EVERY, REGROW_EVERY, Density, MapData, StreamDir
 
 _DENSITY_TO_STR = {Density.LOW: "low", Density.MEDIUM: "medium", Density.HIGH: "high", Density.BONE: "bone"}
 _STR_TO_DENSITY = {v: k for k, v in _DENSITY_TO_STR.items()}
@@ -92,6 +92,8 @@ def _parse_body(data: dict, width: int, height: int) -> MapData:
     m.map_name = data.get("name", "Unnamed")
     m.starting_azn = int(data.get("starting_azn", 150))
     m.bonus_hold_all = max(0, int(data.get("bonus_hold_all", 0)))
+    m.dose_every = max(0, int(data.get("dose_every", DOSE_EVERY)))
+    m.regrow_every = max(0, int(data.get("regrow_every", REGROW_EVERY)))
 
     default_density = string_to_density(data.get("default_density", "low"))
     for i in range(m.width * m.height):
@@ -159,6 +161,10 @@ def create_json(m: MapData, map_name: str | None = None, starting_azn: int | Non
     }
     if m.bonus_hold_all > 0:
         out["bonus_hold_all"] = m.bonus_hold_all
+    if m.dose_every != DOSE_EVERY:
+        out["dose_every"] = m.dose_every
+    if m.regrow_every != REGROW_EVERY:
+        out["regrow_every"] = m.regrow_every
     out.update({
         "habitas_points": [],
         "azn_nodes": [],

@@ -27,7 +27,8 @@ class MatchLog:
 
     def record_frame(self, turn: int, scores: dict, bots: list[NanoBotData],
                       azn_nodes: list[dict], habitas_points: list[dict], events: list[dict],
-                      hazards: list[dict] | None = None, debug: dict | None = None) -> None:
+                      hazards: list[dict] | None = None, debug: dict | None = None,
+                      rates: dict | None = None) -> None:
         frame = {
             "turn": turn,
             "scores": dict(scores),
@@ -36,6 +37,9 @@ class MatchLog:
             "habitas_points": self._serialize_habitas(habitas_points),
             "events": list(events),
         }
+        if rates is not None:
+            # v0.0.42: "scores" are match totals; "rates" this turn's points.
+            frame["rates"] = dict(rates)
         if hazards:
             frame["hazards"] = [
                 {"id": h["id"], "pos": [h["position"][0], h["position"][1]],

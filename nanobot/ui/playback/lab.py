@@ -302,7 +302,7 @@ def bench_tooltip(r: dict, map_names: dict) -> str:
     if r.get("outcome") == "error":
         return f"as {side} on {where}: could not be played — {r.get('error', '?')}"
     verb = {"win": "won", "loss": "lost", "draw": "drew"}[r["outcome"]]
-    s = f"as {side} vs {stem(r['opponent'])} on {where}: {verb} {r['my_score']}–{r['their_score']} in {r['turns']} turns"
+    s = f"as {side} vs {stem(r['opponent'])} on {where}: {verb} {r['my_score']:,}–{r['their_score']:,} in {r['turns']} turns"
     if r.get("my_error"):
         s += f" · crashed: {r['my_error']}"
     return s + " · click to watch"
