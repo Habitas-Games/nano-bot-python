@@ -236,8 +236,10 @@ class TestScreens:
         v = pv.PlaybackViewer(SIZE, mission=m)
         nxt = []
         v.on_next_mission = lambda: nxt.append(1)
-        assert opened == [m.work_path] and os.path.exists(m.work_path)   # created and opened
-        assert v.live and v.seed_locked and v.match_seed == m.seed
+        # v0.0.44: created and loaded into the in-game editor; nothing opens outside.
+        assert opened == [] and os.path.exists(m.work_path)
+        assert v.editor.path == m.work_path and "class MyStrategy" in v.editor.text
+        assert not v.live and v.seed_locked and v.match_seed == m.seed
         wait(v, screen)
         assert v.mission_tracker.stars() == 0
         assert progress.of(m.id)["attempts"] == 1
@@ -249,15 +251,16 @@ class TestScreens:
         key(v, pygame.K_h)
         assert progress.of(m.id)["hints"] == 1
         v.draw(screen)
-        # Save a working file: Live reruns it.
+        # Type a working version in the editor and press Ctrl+Enter.
         with open(os.path.join(SOLUTIONS, "01_hello_bot.py")) as f:
             src = f.read()
-        with open(m.work_path, "w") as f:
-            f.write(src)
-        os.utime(m.work_path, (time.time() + 5, time.time() + 5))
         v.overlay = None
-        v.update(0.6)
-        assert v.running_match
+        v.editor.set_text(src)
+        v.editor.dirty = True
+        v.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, mod=pygame.KMOD_CTRL, unicode="\r"))
+        assert v.running_match and not v.editor.dirty
+        with open(m.work_path) as f:
+            assert f.read().strip() == src.strip()   # Run saved it
         wait(v, screen)
         assert v.mission_tracker.stars() == 3 and progress.of(m.id)["stars"] == 3
         assert not os.path.exists(os.path.join(str(tmp), "prefs.json")) or \
@@ -286,3 +289,107 @@ class TestScreens:
                              [v.selected_p0, os.path.join(ROOT, "strategies", "example_defense.py")],
                              seed=1, max_turns=300).run()
         assert not log.errors and log.final_scores[0] > 0
+
+
+class TestCodingInTheGame:
+    """v0.0.44: the editor, Toolbox and "what your code did" panel."""
+
+    def editor(self):
+        from nanobot.ui.academy.code_editor import CodeEditor
+        e = CodeEditor((0, 0, 500, 400))
+        e.set_text("def f():\n    return 1")
+        e.focus()
+        return e
+
+    def test_typing_indent_undo_and_comment(self, screen):
+        e = self.editor()
+        e.row, e.col = 0, len(e.lines[0])
+        key_ev = lambda k, mod=0: pygame.event.Event(pygame.KEYDOWN, key=k, mod=mod, unicode="")
+        e.handle_event(key_ev(pygame.K_RETURN))
+        for c in "x = 2":
+            e.handle_event(pygame.event.Event(pygame.TEXTINPUT, text=c))
+        assert e.text == "def f():\n    x = 2\n    return 1" and e.dirty
+        e.handle_event(key_ev(pygame.K_z, pygame.KMOD_CTRL))
+        assert e.lines[1] == "    "
+        e.handle_event(key_ev(pygame.K_z, pygame.KMOD_CTRL | pygame.KMOD_SHIFT))
+        assert e.lines[1] == "    x = 2"
+        e.handle_event(key_ev(pygame.K_a, pygame.KMOD_CTRL))
+        e.handle_event(key_ev(pygame.K_SLASH, pygame.KMOD_CTRL))
+        assert all(ln.lstrip().startswith("#") for ln in e.lines)
+        e.handle_event(key_ev(pygame.K_SLASH, pygame.KMOD_CTRL))
+        assert e.text == "def f():\n    x = 2\n    return 1"
+        e.anchor = None
+        e.row, e.col = 2, len(e.lines[2])
+        e.handle_event(key_ev(pygame.K_RETURN))
+        e.handle_event(key_ev(pygame.K_BACKSPACE))   # one press removes a whole indent level
+        assert e.lines[3] == "" and e.col == 0
+        e.draw(screen)
+
+    def test_letters_never_reach_the_match_shortcuts(self, screen):
+        e = self.editor()
+        assert e.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_h, mod=0, unicode="h"))
+        e.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE, mod=0, unicode=""))
+        assert not e.focused
+        assert not e.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_h, mod=0, unicode="h"))
+
+    def test_toolbox_lists_the_files_helpers_and_live_values(self):
+        from nanobot.ui.academy import code_panel
+        groups = code_panel.toolbox_groups(M.by_id("06_production_line").starter)
+        titles = [t for t, _ in groups]
+        assert "Helpers in your file" in titles
+        helpers = dict(groups)["Helpers in your file"]
+        assert any(code.startswith("find(") for code, _, _ in helpers)
+        frame = {"turn": 4, "habitas_points": [], "azn_nodes": [],
+                 "bots": [{"id": 0, "owner": 0, "type": "NanoAI", "pos": [3, 5], "azn": 0, "hp": 20, "alive": True}]}
+        v = code_panel.toolbox_values(frame, None)
+        assert v["position"] == "(3, 5)" and v["type"] == '"NanoAI"' and v["turn"] == "4"
+
+    def test_trace_explains_orders_and_crashes(self):
+        from nanobot.ui.academy import code_panel
+        prev = {"turn": 1, "bots": [{"id": 2, "owner": 0, "type": "NanoCollector", "pos": [1, 1], "alive": True}]}
+        frame = {"turn": 2, "events": [],
+                 "bots": [{"id": 2, "owner": 0, "type": "NanoCollector", "pos": [1, 1], "alive": True}],
+                 "trace": {"0": {"orders": {"2": "collect_from((5, 5))"}, "out": ["hello"]}}}
+        rows = code_panel.explain_turn(frame, prev, 0, None, False)
+        text = " ".join(t for _, t in rows)
+        assert "collect_from((5, 5))" in text and "must stand ON (5, 5)" in text and "hello" in text
+        err = {"turn": 2, "line": 9, "message": "IndexError: list index out of range",
+               "vars": [["self.next_stop", "3"]], "hint": "The list is shorter"}
+        rows = code_panel.explain_turn(frame, prev, 0, err, True)
+        assert rows[0] == ("crash", "Crashed on line 9: IndexError: list index out of range")
+        assert ("var", "self.next_stop = 3") in rows
+
+    def test_engine_records_orders_prints_and_crash_values(self, tmp_path):
+        src = tmp_path / "s.py"
+        src.write_text(
+            "from nanobot.api.nano_strategy import NanoStrategy\n"
+            "class S(NanoStrategy):\n"
+            "    def __init__(self):\n"
+            "        super().__init__()\n"
+            "        self.step = 0\n"
+            "    def what_to_do_next(self, map_info, my_bots):\n"
+            "        self.step += 1\n"
+            "        print('step', self.step)\n"
+            "        my_bots[0].move_to((5, 5))\n"
+            "        if self.step == 3:\n"
+            "            [][self.step]\n")
+        m = load_from_file(os.path.join(ROOT, "maps", "marrow_junction.json"))
+        log = SimulationCore(m, [str(src), str(src)], seed=1, max_turns=4, trace=True).run()
+        t1 = log.frames[0]["trace"]["0"]
+        assert t1["out"] == ["step 1"] and list(t1["orders"].values()) == ["move_to((5, 5))"]
+        assert log.frames[2]["trace"]["0"].get("lost")
+        err = log.errors.get(0) or log.errors.get("0")
+        assert err["line"] == 11 and ["self.step", "3"] in err["vars"]
+        # Without trace, replays stay as they were.
+        log2 = SimulationCore(m, [str(src), str(src)], seed=1, max_turns=2).run()
+        assert "trace" not in log2.frames[0]
+
+    def test_a_syntax_error_is_shown_and_nothing_runs(self, screen, isolated):
+        m = M.MISSIONS[0]
+        v = pv.PlaybackViewer(SIZE, mission=m)
+        wait(v, screen)
+        v.editor.set_text("class MyStrategy(NanoStrategy)\n    pass\n")
+        v._run_code()
+        assert not v.running_match and v.editor.error_line == 1 and v._code_status_bad
+        assert "Line 1" in v._code_status
+        v.draw(screen)

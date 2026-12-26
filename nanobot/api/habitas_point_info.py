@@ -7,6 +7,9 @@ from dataclasses import dataclass
 
 @dataclass
 class HabitasPointInfo:
+    """A Habitas Point: build a NanoNeedle on it to score
+    (``map_info.habitas_points``). ``owner_id`` is -1 while nobody holds it."""
+
     position: tuple[int, int]
     owner_id: int  # -1 = unoccupied
     azn_stored: int

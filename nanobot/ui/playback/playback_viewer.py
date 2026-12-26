@@ -44,6 +44,8 @@ from nanobot.academy import goals as academy_goals
 from nanobot.academy import progress as academy_progress
 from nanobot.academy.missions import map_path as mission_map_path
 from nanobot.ui.academy import mission_ui
+from nanobot.ui.academy import code_panel
+from nanobot.ui.academy.code_editor import CodeEditor
 from nanobot.ui.playback.arena import Arena, bake_terrain
 from nanobot.ui.widgets import Button, FileBrowserModal, FilePickerModal, draw_hover_tooltips
 
@@ -51,6 +53,7 @@ CELL_SIZE = 14
 TOP_H = 64
 BOTTOM_H = 64
 PANEL_W = 290
+CODE_HEAD_H = 44   # the bar above the in-game code editor (v0.0.44)
 _ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 STRATEGIES_DIR = os.path.join(_ROOT, "strategies")
 MAPS_DIR = os.path.join(_ROOT, "maps")
@@ -139,6 +142,19 @@ class PlaybackViewer:
         self._mission_hints = 0
         self._mission_runs = 0
         self._mission_card_rect = None
+        # v0.0.44: missions are written in an editor next to the arena, with
+        # a Toolbox of the API and a panel saying what the code did each turn.
+        self.editor = CodeEditor((0, 0, 10, 10)) if mission is not None else None
+        if self.editor is not None:
+            self.editor.on_run = self._run_code
+        self._toolbox_groups = []
+        self._toolbox_hits: list = []
+        self._toolbox_scroll = 0
+        self._trace_scroll = 0
+        self._trace_h = 0
+        self._pause_at_turn: int | None = None
+        self._code_status = ""          # shown in the editor bar
+        self._code_status_bad = False
 
         self.arena = Arena()
         self.picker = FilePickerModal()
@@ -408,10 +424,25 @@ class PlaybackViewer:
         """Where Escape goes when nothing is open: a mission returns to the Academy."""
         return self._back if self.mission is not None else None
 
+    def _code_w(self) -> int:
+        """Width of the code column in a mission (0 otherwise)."""
+        if self.editor is None:
+            return 0
+        return max(420, min(640, int(self.screen_size[0] * 0.36)))
+
     def _recompute_canvas_rect(self):
         pw = PANEL_W if self.panel_open else 0
-        self.canvas_rect = pygame.Rect(0, TOP_H, max(0, self.screen_size[0] - pw),
+        cw = self._code_w()
+        self.canvas_rect = pygame.Rect(cw, TOP_H, max(0, self.screen_size[0] - pw - cw),
                                        max(0, self.screen_size[1] - TOP_H - BOTTOM_H))
+        if self.editor is not None:
+            W, H = self.screen_size
+            body = H - TOP_H - BOTTOM_H - CODE_HEAD_H
+            trace_h = max(150, min(320, int(body * 0.36)))
+            self.code_head_rect = pygame.Rect(0, TOP_H, cw, CODE_HEAD_H)
+            self.editor.rect = pygame.Rect(0, TOP_H + CODE_HEAD_H, cw, body - trace_h)
+            self.trace_rect = pygame.Rect(0, self.editor.rect.bottom, cw, trace_h)
+            self.toolbox_rect = pygame.Rect(W - PANEL_W, TOP_H, PANEL_W, H - TOP_H - BOTTOM_H)
 
     def _build_controls(self):
         W, H = self.screen_size
@@ -490,19 +521,25 @@ class PlaybackViewer:
         self.btn_result_new = Button((rc.x + 24 + 2 * (bw + 10), by, bw, 44), "New match", on_click=self._open_setup)
 
         # Academy buttons.
+        if self.editor is not None:
+            hr = self.code_head_rect
+            self.btn_run = Button((hr.right - 12 - 150, hr.y + 6, 150, 32), "▶  Run  Ctrl+Enter",
+                                  on_click=self._run_code,
+                                  tooltip="Save your code and play the mission with it (Ctrl+Enter)")
+            self.btn_run.primary = True
         self.btn_m_code = Button((W - 128 - 96 - 40, y + 2, 120, 36), "Open my code", on_click=self._open_mission_code,
                                  tooltip="Open your file for this mission in your editor (O)")
         self.btn_m_hint_bar = Button((W - 128, y + 2, 116, 36), "Hint", on_click=self._show_mission_hint_bar,
                                      tooltip="Show the next hint for this mission (H)")
         self.btn_m_next = Button((0, 0, 10, 10), "Next mission ›", on_click=self._next_mission)
-        self.btn_m_code_result = Button((0, 0, 10, 10), "Open my code", on_click=self._open_mission_code)
+        self.btn_m_code_result = Button((0, 0, 10, 10), "Edit my code", on_click=self._edit_code_from_result)
         self.btn_m_hint = Button((0, 0, 10, 10), "Show a hint", on_click=self._show_mission_hint)
         if self.mission is not None:
             self.btn_menu.text = "‹ Academy"
             self.btn_menu.tooltip = "Back to the Academy (Esc)"
-            self.btn_fit.rect.x = self.btn_m_code.rect.x - 60
+            self.btn_fit.rect.x = self.btn_m_hint_bar.rect.x - 60
             self.btn_live.rect.x = self.btn_fit.rect.x - 74
-            self.timeline_rect.width = max(60, self.btn_live.rect.left - 16 - self.timeline_rect.x)
+            self.timeline_rect.width = max(60, self.btn_fit.rect.left - 16 - self.timeline_rect.x)
 
         # Traceback overlay.
         ec = pygame.Rect(0, 0, min(760, W - 80), min(520, H - 80))
@@ -562,8 +599,8 @@ class PlaybackViewer:
         if self.log is None:
             return [self.btn_menu] + ([self.btn_bench_top] if self.bench is not None else [])
         if self.mission is not None:
-            b = [self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_live,
-                 self.btn_m_code, self.btn_m_hint_bar, self.btn_menu, self.btn_panel]
+            b = [self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit,
+                 self.btn_m_hint_bar, self.btn_menu, self.btn_panel, self.btn_run]
             if any(self._has_notes):
                 b.append(self.btn_notes)
             return b
@@ -667,6 +704,10 @@ class PlaybackViewer:
         self._fit_view()
 
     def _back(self):
+        if self.editor is not None:
+            if self.editor.dirty:
+                self.editor.save()
+            self.editor.blur()
         if self.on_back_to_menu:
             self.on_back_to_menu()
 
@@ -678,17 +719,17 @@ class PlaybackViewer:
         self.selected_p0 = m.work_path
         self.selected_p1 = m.opponent
         self.match_seed, self.seed_locked = m.seed, True
-        self.speed_index = 5 if m.max_turns > 900 else 4
+        # Slow enough to follow "what your code did" (v0.0.44): 2x for short
+        # missions, 4x for the long ones, 8x for the full-match exam.
+        self.speed_index = 5 if m.max_turns > 900 else (4 if m.max_turns > 450 else 3)
         self._mission_hints = academy_progress.of(m.id)["hints"]
         self.overlay = None
-        created = m.ensure_work_file()
-        if created:
-            err = lab.open_in_editor(m.work_path)
-            self._flash(err or f"Your file {os.path.relpath(m.work_path, _ROOT)} is open in your editor — "
-                               "change it and save.")
-        self.live = True
+        m.ensure_work_file()
+        self.editor.load(m.work_path)
+        self._toolbox_groups = code_panel.toolbox_groups(self.editor.text)
+        self.live = False
+        self._code_status = "Change the code, then press Run (Ctrl+Enter)."
         self._restart_match()
-        self._live_mtimes = self._snapshot_mtimes()
 
     def _mission_loaded(self):
         """A mission run finished: check the goals, save progress, play it."""
@@ -707,6 +748,126 @@ class PlaybackViewer:
         self._live_resume = None
         self._jump_to(0)
         self._set_playing(True)
+        # Point the editor at the first problem, and stop the replay there.
+        err = self._error_of(0)
+        self.editor.error_line = err.get("line") if err else None
+        self._pause_at_turn = err["turn"] if err and err.get("turn", 0) > 0 else None
+        if err:
+            where = f"line {err['line']}" if err.get("line") else "your file"
+            when = f" on turn {err['turn']}" if err.get("turn", 0) > 0 else ""
+            self._code_status, self._code_status_bad = f"Crashed at {where}{when}: {err['message']}", True
+            if err.get("line"):
+                self.editor.show_line(err["line"])
+            if not err.get("turn"):
+                self._set_playing(False)
+        else:
+            total = 1 + len(m.bonus)
+            self._code_status = (f"Run {self._mission_runs}: {stars} of {total} stars." if stars
+                                 else f"Run {self._mission_runs}: the goals aren't met yet — watch what happens.")
+            self._code_status_bad = False
+
+    # ---- the code side (v0.0.44)
+
+    def _run_code(self):
+        """Check the code compiles, save it and play the mission with it."""
+        if self.editor is None or self.running_match:
+            return
+        try:
+            compile(self.editor.text, self.editor.path or "<code>", "exec")
+        except SyntaxError as e:
+            from nanobot.core.hints import friendly_hint
+            line_src = self.editor.lines[e.lineno - 1] if e.lineno and e.lineno <= len(self.editor.lines) else ""
+            hint = friendly_hint(e, line_src) or ""
+            self.editor.error_line = e.lineno
+            if e.lineno:
+                self.editor.show_line(e.lineno)
+            self._code_status = f"Line {e.lineno}: {e.msg}" + (f" — {hint}" if hint else "")
+            self._code_status_bad = True
+            return
+        err = self.editor.save()
+        if err:
+            self._code_status, self._code_status_bad = err, True
+            return
+        self.editor.error_line = None
+        self._code_status, self._code_status_bad = "Running…", False
+        self._dismissed_errors = set()
+        self.overlay = None
+        self._restart_match()
+
+    def _edit_code_from_result(self):
+        self._close_overlay()
+        self._result_dismissed = True
+        self.editor.focus()
+
+    def _insert_snippet(self, code: str):
+        self.editor.focus()
+        self.editor.insert(code, "snippet")
+
+    def _draw_code_side(self, surface):
+        hr = self.code_head_rect
+        pygame.draw.rect(surface, T.PANEL, hr)
+        pygame.draw.line(surface, T.LINE, hr.bottomleft, hr.bottomright)
+        name = "your code"
+        if self.editor.path:
+            rel = os.path.relpath(self.editor.path, _ROOT)
+            name = rel if not rel.startswith("..") else os.path.basename(self.editor.path)
+        name = T.ellipsize(name, 12, self.btn_run.rect.x - hr.x - 40)
+        T.text(surface, "YOUR CODE", (hr.x + 14, hr.y + 8), size=10, color=T.TEXT_DIM, bold=True)
+        T.text(surface, name + ("  ●" if self.editor.dirty else ""), (hr.x + 14, hr.y + 22), size=12,
+               color=T.TEXT, mono=True)
+        self.btn_run.draw(surface)
+        self.editor.draw(surface)
+        pygame.draw.line(surface, T.LINE, (hr.right - 1, hr.y), (hr.right - 1, self.trace_rect.bottom))
+        # Status line over the bottom of the editor.
+        if self._code_status:
+            er = self.editor.rect
+            col = T.DANGER if self._code_status_bad else T.TEXT_DIM
+            lines = code_panel._wrap(self._code_status, 12, self._code_status_bad, False, er.width - 28)[:3]
+            h = 10 + 18 * len(lines)
+            box = pygame.Rect(er.x, er.bottom - h, er.width, h)
+            pygame.draw.rect(surface, (38, 20, 30) if self._code_status_bad else (24, 23, 35), box)
+            for i, ln in enumerate(lines):
+                T.text(surface, ln, (box.x + 14, box.y + 5 + 18 * i), size=12, color=col, bold=self._code_status_bad)
+        if self.log is None or not self.log.frames:
+            return
+        frame = self.log.frames[self.current_frame]
+        prev = self.log.frames[self.current_frame - 1] if self.current_frame > 0 else None
+        crashed = any(e.get("type") == "strategy_error" and e.get("player") == 0 for e in frame.get("events", []))
+        rows = code_panel.explain_turn(frame, prev, 0, self._error_of(0), crashed)
+        self._trace_h = code_panel.draw_trace(surface, self.trace_rect, frame["turn"], rows, self._trace_scroll)
+
+    def _draw_toolbox(self, surface):
+        frame = self.log.frames[self.current_frame] if self.log and self.log.frames else None
+        values = code_panel.toolbox_values(frame, self.selected_bot_id)
+        self._toolbox_hits = code_panel.draw_toolbox(surface, self.toolbox_rect, self._toolbox_groups, values,
+                                                     self._toolbox_scroll, pygame.mouse.get_pos())
+
+    def _code_event(self, event) -> bool:
+        """Events for the editor, Toolbox and trace panel. True = used."""
+        if event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) \
+                and event.mod & (pygame.KMOD_CTRL | pygame.KMOD_META):
+            self._run_code()
+            return True
+        if self.editor.handle_event(event):
+            return True
+        if event.type == pygame.MOUSEWHEEL:
+            m = pygame.mouse.get_pos()
+            if self.panel_open and self.toolbox_rect.collidepoint(m):
+                limit = max(0, code_panel.toolbox_height(self._toolbox_groups) + 30 - self.toolbox_rect.height)
+                self._toolbox_scroll = max(0, min(limit, self._toolbox_scroll - event.y * 40))
+                return True
+            if self.trace_rect.collidepoint(m):
+                limit = max(0, self._trace_h - self.trace_rect.height)
+                self._trace_scroll = max(0, min(limit, self._trace_scroll - event.y * 30))
+                return True
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and self.panel_open \
+                and self.toolbox_rect.collidepoint(event.pos):
+            for r, code in self._toolbox_hits:
+                if r.collidepoint(event.pos):
+                    self._insert_snippet(code)
+                    return True
+            return True
+        return False
 
     def _mission_rows(self, finished: bool):
         turn = self.log.frames[self.current_frame]["turn"] if self.log else 0
@@ -802,6 +963,24 @@ class PlaybackViewer:
             self._flash(f"Live: save {names} and the match reruns on the same seed")
         else:
             self._flash("Live off")
+
+    def _poll_code_file(self, dt: float):
+        """Another editor saved the mission file: load it if nothing typed
+        here would be lost (once a second)."""
+        self._code_poll = getattr(self, "_code_poll", 0.0) + dt
+        if self._code_poll < 1.0:
+            return
+        self._code_poll = 0.0
+        if self.editor.changed_on_disk():
+            if self.editor.dirty:
+                self._code_status = "The file changed in another program; Run saves your version over it."
+                self.editor._mtime = os.path.getmtime(self.editor.path)
+            else:
+                row, col = self.editor.row, self.editor.col
+                self.editor.load(self.editor.path)
+                self.editor.row, self.editor.col = min(row, len(self.editor.lines) - 1), 0
+                self._code_status = "Loaded the version saved in another program. Press Run to play it."
+            self._code_status_bad = False
 
     def _poll_live(self, dt: float):
         self._live_poll += dt
@@ -1058,9 +1237,9 @@ class PlaybackViewer:
                     return tracker.should_stop()
 
                 log = SimulationCore(map_data, strategy_paths, seed=seed, max_turns=m.max_turns,
-                                     stop_when=stop_when).run()
+                                     stop_when=stop_when, trace=True).run()
             else:
-                log = SimulationCore(map_data, strategy_paths, seed=seed).run()
+                log = SimulationCore(map_data, strategy_paths, seed=seed, trace=True).run()
             os.makedirs(REPLAYS_DIR, exist_ok=True)
             out = os.path.join(REPLAYS_DIR, "academy_last.json" if m is not None else "last_match.json")
             if not log.save_to_file(out):
@@ -1202,6 +1381,8 @@ class PlaybackViewer:
             return
         if self.live:
             self._poll_live(dt)
+        if self.editor is not None:
+            self._poll_code_file(dt)
         if self.log is None or not self.log.frames:
             return
 
@@ -1214,6 +1395,13 @@ class PlaybackViewer:
                     self.current_frame += 1
                     self._spawn_effects(self.current_frame)
                     self._fx_frame = self.current_frame
+                    if self._pause_at_turn is not None and \
+                            self.log.frames[self.current_frame]["turn"] >= self._pause_at_turn:
+                        self._pause_at_turn = None
+                        self._set_playing(False)
+                        self._accum = 0.0
+                        self._flash("Paused where your code crashed — see below your code.")
+                        break
                 else:
                     self._set_playing(False)
                     self._accum = 0.0
@@ -1248,6 +1436,8 @@ class PlaybackViewer:
         if self.picker.handle_event(event):
             return
         if self.running_match:
+            return
+        if self.editor is not None and self.overlay is None and self._code_event(event):
             return
         for b in self._active_buttons():
             if b.handle_event(event):
@@ -1433,7 +1623,10 @@ class PlaybackViewer:
             self._draw_arena(surface)
             self._draw_scoreboard(surface)
             if self.panel_open:
-                self._draw_panel(surface)
+                if self.editor is not None:
+                    self._draw_toolbox(surface)
+                else:
+                    self._draw_panel(surface)
             self._draw_transport(surface)
         else:
             self._draw_empty_backdrop(surface)
@@ -1451,6 +1644,12 @@ class PlaybackViewer:
         if self.bench is not None and self.overlay != "bench" and not self.running_match:
             self.btn_bench_top.text = "Bench" if self.bench.done else f"Bench {len(self.bench.results)}/{self.bench.total}"
             self.btn_bench_top.draw(surface)
+        if self.editor is not None:
+            if self.log is None or not self.log.frames:
+                pygame.draw.rect(surface, T.PANEL, (0, 0, self.screen_size[0], TOP_H))
+                if self.panel_open:
+                    self._draw_toolbox(surface)
+            self._draw_code_side(surface)
         if self.running_match:
             self._draw_simulating(surface)
         self.btn_menu.draw(surface)
@@ -1614,8 +1813,8 @@ class PlaybackViewer:
         names = self._names()
         mouse = pygame.mouse.get_pos()
         for p in (0, 1):
-            if p in self._dismissed_errors:
-                continue
+            if p in self._dismissed_errors or (p == 0 and self.editor is not None):
+                continue  # in a mission, the editor and "what your code did" show it
             err, tos = self._error_of(p), self._timeouts_of(p)
             if not err and not tos:
                 continue
@@ -1848,12 +2047,13 @@ class PlaybackViewer:
         pygame.draw.rect(surface, T.PANEL, rect)
         pygame.draw.line(surface, T.LINE, rect.topleft, rect.topright)
         self.btn_live.pressed = self.live
-        right = (self.btn_m_code, self.btn_m_hint_bar) if self.mission is not None else (self.btn_replays, self.btn_new)
+        right = (self.btn_m_hint_bar,) if self.mission is not None else (self.btn_replays, self.btn_new)
         if self.mission is not None:
             left = len(self.mission.hints) - self._mission_hints
             self.btn_m_hint_bar.text = f"Hint ({left} left)" if left else "No more hints"
             self.btn_m_hint_bar.enabled = left > 0
-        for b in (self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit, self.btn_live) + right:
+        live = () if self.editor is not None else (self.btn_live,)
+        for b in (self.btn_play, self.btn_step_back, self.btn_step_fwd, self.btn_fit) + live + right:
             b.draw(surface)
         mouse = pygame.mouse.get_pos()
         for r, i, label in self.speed_rects:
@@ -1979,7 +2179,7 @@ class PlaybackViewer:
             if b is not self.btn_menu:
                 b.draw(surface)
         keys = "Enter next mission · " if self.mission_tracker and self.mission_tracker.stars() else "H hint · "
-        T.text(surface, keys + "save your file to try again · Esc to look around",
+        T.text(surface, keys + "change your code and press Ctrl+Enter to try again · Esc to look around",
                (self.result_rect.centerx, self.result_rect.bottom + 12), size=11, color=T.TEXT_DIM, anchor="midtop")
 
     def _show_mission_hint_bar(self):

@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 @dataclass
 class AZNNodeInfo:
+    """An AZN node: where collectors pick up AZN (``map_info.azn_nodes``)."""
+
     position: tuple[int, int]
     quantity: int
     max_quantity: int = 0   # it grows back towards this (v0.0.42)

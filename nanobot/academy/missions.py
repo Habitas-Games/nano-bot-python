@@ -114,7 +114,7 @@ class Mission:
 
 
 def _doc(n: int, title: str, body: str) -> str:
-    return f'"""Academy mission {n} · {title}\n\n{body.strip()}\n\nSave this file and the match plays again by itself.\n"""\n\n'
+    return f'"""Academy mission {n} · {title}\n\n{body.strip()}\n\nPress Run (Ctrl+Enter) to play the mission with your code.\n"""\n\n'
 
 
 # ---------------------------------------------------------------- 1

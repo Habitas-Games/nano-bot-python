@@ -28,7 +28,7 @@ class MatchLog:
     def record_frame(self, turn: int, scores: dict, bots: list[NanoBotData],
                       azn_nodes: list[dict], habitas_points: list[dict], events: list[dict],
                       hazards: list[dict] | None = None, debug: dict | None = None,
-                      rates: dict | None = None) -> None:
+                      rates: dict | None = None, trace: dict | None = None) -> None:
         frame = {
             "turn": turn,
             "scores": dict(scores),
@@ -49,6 +49,10 @@ class MatchLog:
         if debug:
             # Strategy notes (marks, lines, bot.say) keyed by player.
             frame["debug"] = {str(p): d for p, d in debug.items()}
+        if trace:
+            # v0.0.44: what each player's code did this turn — every bot's
+            # order and anything it print()ed. Keyed by player.
+            frame["trace"] = {str(p): d for p, d in trace.items()}
         self.frames.append(frame)
 
     def save_to_file(self, path: str) -> bool:

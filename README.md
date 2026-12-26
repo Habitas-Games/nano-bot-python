@@ -99,8 +99,12 @@ the same body racing you for the same sites. Full briefing:
 **A**): eleven missions inside the game, each teaching one Python idea on a small
 map — calling a method, lists, if/else, loops, remembering state, many bots,
 exploring, fighting back — ending in a real match against the starter strategy.
-The game checks your goals, gives hints when you're stuck, and explains errors in
-plain words. Your mission code lives in `academy/` (not part of the repo).
+You write the code in the game, next to the arena: a **Toolbox** lists everything
+your code can use (click to type it), **Run** (Ctrl+Enter) plays the mission, and
+a panel under your code says what it did each turn — every bot's order, why one
+didn't work, what you `print()`ed, and on a crash the line and your variables'
+values. The game checks your goals, gives hints when you're stuck, and explains
+errors in plain words. Your mission code lives in `academy/` (not part of the repo).
 Prefer reading? [`docs/learn_to_program.html`](docs/learn_to_program.html) teaches
 the same ideas in eight lessons.
 

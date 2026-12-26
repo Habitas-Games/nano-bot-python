@@ -88,7 +88,7 @@ def draw_mission_card(surface, rect: pygame.Rect, mission, rows, turn: int, file
         T.text(surface, T.ellipsize(text, 12, rect.width - 54), (rect.x + 38, y), size=12,
                color=T.TEXT if done or not bonus else T.TEXT_DIM)
         y += 22
-    T.text(surface, T.ellipsize(f"Edit {file_label} and save: it reruns by itself", 11, rect.width - 28),
+    T.text(surface, T.ellipsize("Your code is on the left · Ctrl+Enter runs it", 11, rect.width - 28),
            (rect.x + 14, y + 4), size=11, color=T.TEXT_FAINT)
 
 

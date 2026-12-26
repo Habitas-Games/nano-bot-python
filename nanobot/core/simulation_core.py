@@ -6,7 +6,9 @@ end conditions. Comments below flag the few places this matters."""
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import os
 import random
 import time
@@ -49,6 +51,9 @@ def strategy_error(exc: BaseException, path: str, turn: int) -> dict:
         message = f"{type(exc).__name__}: {exc}"
     err = {"turn": turn, "message": message[:300], "line": line,
            "traceback": "\n".join(lines + [message])[:2000], "count": 1}
+    values = _frame_values(exc, want)
+    if values:
+        err["vars"] = values
     try:
         hint = friendly_hint(exc, (frames[-1].line or "") if frames else "")
     except Exception:  # a hint must never hide the real error
@@ -56,6 +61,60 @@ def strategy_error(exc: BaseException, path: str, turn: int) -> dict:
     if hint:
         err["hint"] = hint
     return err
+
+
+def _describe(action) -> str:
+    """An order as the line of code that gave it, e.g. "move_to((4, 2))";
+    "" when the bot got no order this turn."""
+    if action is None:
+        return ""
+    t = action.action_type.value
+    p = tuple(action.target_position)
+    return {
+        "move": f"move_to({p})", "collect": f"collect_from({p})", "transfer": f"transfer_to({p})",
+        "defend": f"defend({p})", "build": f'build("{action.build_type}", {p})', "open_ip": "open_ip()",
+        "stop": "stop()", "self_destruct": "self_destruct()",
+    }.get(t, t)
+
+
+def _short_repr(v) -> str:
+    try:
+        if isinstance(v, (list, tuple, dict, set)) and len(v) > 6:
+            kind = type(v).__name__
+            return f"{kind} of {len(v)} items: {repr(v)[:60]}…"
+        r = repr(v)
+    except Exception:
+        r = f"<{type(v).__name__}>"
+    return r if len(r) <= 80 else r[:79] + "…"
+
+
+def _frame_values(exc: BaseException, want: str) -> list[list[str]]:
+    """The variables in the participant's own code at the line that failed
+    (v0.0.44): what a debugger would show — names and short values, plus
+    self.<attribute>s, so "IndexError: list index out of range" comes with
+    "self.next_stop = 3". Engine frames and modules/functions are skipped."""
+    import types
+    if not want:
+        return []
+    tb, frame = exc.__traceback__, None
+    while tb is not None:
+        if os.path.abspath(tb.tb_frame.f_code.co_filename) == want:
+            frame = tb.tb_frame
+        tb = tb.tb_next
+    if frame is None:
+        return []
+    out = []
+    skip = (types.ModuleType, types.FunctionType, type, types.BuiltinFunctionType, types.MethodType)
+    for name, v in list(frame.f_locals.items()):
+        if name.startswith("__") or isinstance(v, skip):
+            continue
+        if name == "self":
+            for k, a in list(vars(v).items())[:12]:
+                if not k.startswith("_") and not isinstance(a, skip):
+                    out.append([f"self.{k}", _short_repr(a)])
+            continue
+        out.append([name, _short_repr(v)])
+    return out[:16]
 
 
 def load_strategy(path: str) -> tuple[NanoStrategy | None, dict | None]:
@@ -123,12 +182,16 @@ def _load_strategy_instance(path: str) -> NanoStrategy | None:
 
 class SimulationCore:
     def __init__(self, map_data: MapData, strategy_paths: list[str], seed: int = 0,
-                 max_turns: int = MAX_TURNS, stop_when=None):
+                 max_turns: int = MAX_TURNS, stop_when=None, trace: bool = False):
         """max_turns and stop_when (v0.0.41 Academy) let a mission run a
         shorter match: stop_when(log) is called after every recorded frame
         and ends the match early when it returns True."""
         self._max_turns = max(1, int(max_turns))
         self._stop_when = stop_when
+        # trace (v0.0.44): record every bot's order and each player's print()
+        # output per turn, so the match screen can show what the code did.
+        self._trace = bool(trace)
+        self._turn_trace: dict[int, dict] = {}
         self._map = map_data
         self._strategy_paths = strategy_paths
         self._pathfinder = GridPathfinder(map_data)
@@ -192,6 +255,7 @@ class SimulationCore:
             self._advance_movement(events)
             self._advance_hazards(events)
             self._turn_debug = {}
+            self._turn_trace = {}
             self._call_strategies(turn, events)
             self._apply_action_queues(events)
             self._resolve_attacks(events)
@@ -204,7 +268,8 @@ class SimulationCore:
 
             log.record_frame(turn, dict(self._totals), self._bots,
                               self._azn_nodes, self._habitas_state, events,
-                              hazards=self._hazards, debug=self._turn_debug, rates=dict(self._scores))
+                              hazards=self._hazards, debug=self._turn_debug, rates=dict(self._scores),
+                              trace=self._turn_trace)
 
             if self._check_end_conditions() or (self._stop_when is not None and self._stop_when(log)):
                 last_turn = turn
@@ -357,10 +422,16 @@ class SimulationCore:
                 continue
             map_info = self._build_map_info(player_id, turn)
             proxies = self._build_proxies(player_id)
+            out = io.StringIO() if self._trace else None
             t_start = time.perf_counter()
             try:
-                strategy.what_to_do_next(map_info, proxies)
+                if out is not None:
+                    with contextlib.redirect_stdout(out):
+                        strategy.what_to_do_next(map_info, proxies)
+                else:
+                    strategy.what_to_do_next(map_info, proxies)
             except Exception as e:
+                self._trace_turn(player_id, out, None)
                 self._record_error(player_id, e, turn)
                 self._collect_debug(player_id, strategy, proxies)
                 # Into the replay, not just the console: a crashing
@@ -381,7 +452,25 @@ class SimulationCore:
                 self._collect_debug(player_id, strategy, proxies)
                 continue
             self._collect_debug(player_id, strategy, proxies)
+            self._trace_turn(player_id, out, proxies)
             self._flush_proxies(proxies)
+
+    def _trace_turn(self, player_id: int, out, proxies) -> None:
+        """What this player's code did this turn: its print() lines (up to
+        20, 160 characters each) and each bot's order, read before the
+        orders are handed to the engine. proxies=None: the turn was lost."""
+        if not self._trace:
+            return
+        t: dict = {}
+        if out is not None:
+            lines = out.getvalue().splitlines()
+            if lines:
+                t["out"] = [ln[:160] for ln in lines[:20]] + (["…"] if len(lines) > 20 else [])
+        if proxies is not None:
+            t["orders"] = {str(p.id): _describe(p._queued_action) for p in proxies}
+        else:
+            t["lost"] = True
+        self._turn_trace[player_id] = t
 
     def _record_error(self, player_id: int, exc: BaseException, turn: int) -> None:
         path = self._strategy_paths[player_id] if player_id < len(self._strategy_paths) else ""

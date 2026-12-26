@@ -16,6 +16,14 @@ from nanobot.core.map_data import MapData
 
 
 class MapInfo:
+    """What your code knows about the world this turn.
+
+    ``map_info.turn``, ``map_info.azn_bank`` (AZN you can spend on builds),
+    ``map_info.habitas_points`` and ``map_info.azn_nodes`` (lists you can
+    loop over), ``map_info.visible_enemies`` and ``map_info.hazards`` (only
+    what your bots can see), and ``map_info.get_cell(x, y)``.
+    """
+
     def __init__(self):
         self.size: tuple[int, int] = (0, 0)
         self.turn: int = 0
@@ -32,6 +40,11 @@ class MapInfo:
         self.dose_every: int = 0
         self.regrow_every: int = 0
         self._map: MapData | None = None
+
+    def __repr__(self) -> str:
+        return (f"<MapInfo turn {self.turn}, size {self.size}, azn_bank {self.azn_bank}, "
+                f"{len(self.habitas_points)} habitas_points, {len(self.azn_nodes)} azn_nodes, "
+                f"{len(self.visible_enemies)} visible_enemies>")
 
     @staticmethod
     def build(map_data: MapData, turn_number: int, habitas_state: list[dict],
@@ -54,6 +67,8 @@ class MapInfo:
         return mi
 
     def get_cell(self, x: int, y: int) -> CellInfo | None:
+        """The cell at (x, y), or None outside the map. Note: two separate
+        numbers here, ``map_info.get_cell(4, 2)``, not a tuple."""
         if not self._map.is_in_bounds(x, y):
             return None
         return CellInfo.from_map(self._map, x, y)

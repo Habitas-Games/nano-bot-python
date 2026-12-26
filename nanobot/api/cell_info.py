@@ -9,6 +9,9 @@ from nanobot.core.map_data import Density, MapData, StreamDir
 
 @dataclass
 class CellInfo:
+    """One cell of the map, from ``map_info.get_cell(x, y)``. Check
+    ``cell.is_bone`` before building or walking there."""
+
     position: tuple[int, int]
     density: Density
     stream_direction: StreamDir

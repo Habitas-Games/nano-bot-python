@@ -4,7 +4,7 @@ and one obvious action — Start mission.
 
 Missions open in order (each needs a star on the one before), but a locked
 one can still be started on purpose. The player's code lives in academy/;
-Start creates it from the mission's starter and opens it in their editor
+Start creates it from the mission's starter; it is edited in the game (v0.0.44)
 the first time."""
 
 from __future__ import annotations
@@ -68,11 +68,9 @@ class AcademyScreen:
         b = self.brief_rect
         by = b.bottom - 24 - 46
         self.btn_start = Button((b.x + 28, by, 210, 46), "▶  Start mission", on_click=self._start,
-                                tooltip="Opens the match; edit your file and save to try again (Enter)")
+                                tooltip="Opens the mission: your code on the left, the arena in the middle (Enter)")
         self.btn_start.primary = True
-        self.btn_open = Button((b.x + 28 + 220, by + 3, 150, 40), "Open my code", on_click=self._open_code,
-                               tooltip="Open your file for this mission in your editor")
-        self.btn_reset = Button((b.x + 28 + 380, by + 3, 130, 40), "Start over", on_click=self._reset,
+        self.btn_reset = Button((b.x + 28 + 220, by + 3, 150, 40), "Start over", on_click=self._reset,
                                 tooltip="Replace your file with the mission's starting code")
         n = len(MISSIONS)
         row_h = min(62, (self.list_rect.height - 8) // n)
@@ -89,12 +87,11 @@ class AcademyScreen:
         self.btn_start.text = ("▶  Start anyway" if locked else
                                "▶  Play again" if p["stars"] else
                                "▶  Continue" if exists else "▶  Start mission")
-        self.btn_open.enabled = exists
         self.btn_reset.enabled = exists
         self.btn_reset.text = "Click to confirm" if self._confirm_reset else "Start over"
 
     def _buttons(self):
-        return [self.btn_back, self.btn_start, self.btn_open, self.btn_reset]
+        return [self.btn_back, self.btn_start, self.btn_reset]
 
     # --------------------------------------------------------------- actions
 
@@ -110,12 +107,6 @@ class AcademyScreen:
     def _start(self):
         if self.on_start:
             self.on_start(MISSIONS[self.selected])
-
-    def _open_code(self):
-        m = MISSIONS[self.selected]
-        m.ensure_work_file()
-        err = lab.open_in_editor(m.work_path)
-        self._flash(err or f"Opening {os.path.relpath(m.work_path, ROOT)}…")
 
     def _reset(self):
         m = MISSIONS[self.selected]
@@ -281,5 +272,5 @@ class AcademyScreen:
         elif os.path.exists(m.work_path):
             info = f"Your file: {rel}"
         else:
-            info = f"Start creates {rel} and opens it in your editor."
+            info = "You write the code in the game, next to the arena. No other program needed."
         T.text(surface, T.ellipsize(info, 11, w), (x, self.btn_start.rect.y - 24), size=11, color=T.TEXT_FAINT)
