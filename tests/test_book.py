@@ -52,7 +52,7 @@ def test_example_earns_the_stars_it_promises(path):
     assert promised is not None, "add a 'Stars: N' line to the docstring"
     m, log, t = play(path)
     assert t.stars() == promised, [(g.text, t.is_met(i)) for i, g in enumerate(t.goals)]
-    if promised:
+    if "bug_hunt" not in os.path.basename(path):
         assert not log.errors, log.errors     # only bug hunts may crash
 
 

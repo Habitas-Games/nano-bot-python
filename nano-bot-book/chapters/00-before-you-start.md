@@ -148,31 +148,25 @@ Try this one now, from the nano-bot folder:
 ./run.sh --book nano-bot-book/code/ch01/talking_bot.py
 ```
 
-You'll see a screen like this:
+You'll see this screen:
 
-```
-┌──────────────────┬──────────────────────────┬──────────────┐
-│ YOUR CODE  [Run] │  Mission card: the goals │  TOOLBOX     │
-│                  │                          │  everything  │
-│  the example     │      the arena           │  you can use │
-│  file, ready to  │   (a small part of the   │  with a      │
-│  read and change │    body, seen from above)│  short note  │
-│                  │                          │              │
-├──────────────────┤                          │              │
-│ WHAT YOUR CODE   │                          │              │
-│ DID, turn by turn│                          │              │
-└──────────────────┴──────────────────────────┴──────────────┘
-```
+![The book example screen, numbered](../images/app-tour.png)
 
-- **Your code** (left) is the example file. You can change it right there.
-- The **mission card** lists the goals. The main goal gives you 1 star;
-  each bonus goal gives one more.
-- The **arena** (middle) is where your bots will move.
-- The **Toolbox** (right) lists every command and fact you can use, with a
-  short explanation. Click one to type it into your code.
+1. **Your code.** The example file. You can change it right there.
+2. **Run** (or **Ctrl+Enter**) plays the mission with your code.
+3. The **mission card** lists the goals. The main goal gives you 1 star;
+   each bonus goal gives one more.
+4. The **arena**, a small part of the body seen from above. Your bots
+   move here.
+5. The **Toolbox** lists every command and fact you can use, with a short
+   explanation. Click one to type it into your code.
+6. **What your code did** shows, turn by turn, the order every bot got,
+   and explains crashes in plain words.
+7. The **play bar**: play, pause, step one turn, change the speed, and
+   drag along the timeline to any turn.
 
 Nothing moves yet. That's on purpose: your code only runs when **you**
-say so. Press **Run** (or **Ctrl+Enter**). The bot walks to the glowing
+say so. Press **Run**. The bot walks to the glowing
 cell, says something, and you get three stars.
 
 That's the whole loop of this book:

@@ -11,7 +11,12 @@ finds places on the map, and fix your first bug.*
 
 Your first nanobot has just arrived in the body. It's called the
 **NanoAI**: the leader of your swarm, and the only bot that can build
-others. Right now it's standing on the left of a small chamber, waiting
+others. Later you'll build the rest of the team. Here's the whole swarm,
+in the two team colours, Cyan and Amber:
+
+![The eight nanobots](../images/bots-roster.png)
+
+You start as Cyan, with only the hexagon on the left. Right now it's standing on the left of a small chamber, waiting
 for orders.
 
 Somewhere on the right, a cell is glowing. Your job: walk the bot there.
@@ -110,26 +115,15 @@ address made of two numbers:
 Both start counting at **0**, not 1. Programmers almost always count from
 0. It feels strange for about a day, then you stop noticing.
 
-```
-                x →
-             0         1
-             01234567890123456789
-   y    0    ####################
-   ↓    1    #..................#
-        2    #..................#
-        3    #.A.............G..#
-        4    #..................#
-        5    #..................#
-        6    ####################
-```
+![Hello, bot with the coordinates of every cell](../images/ch01-grid.png)
 
-(The top row of numbers is the tens, the row under it the ones: the `G`
-sits under the `1` of the tens and the `6` of the ones, so it's in
-column 16.)
+The numbers along the top are **x**, the numbers down the side are **y**.
 
-`A` is your NanoAI at **(2, 3)**: 2 across, 3 down.
-`G` is the glowing goal at **(16, 3)**: 16 across, 3 down.
-`#` is bone, which nothing can walk through.
+Your NanoAI is at **(2, 3)**: 2 across, 3 down.
+The glowing goal is at **(16, 3)**: 16 across, 3 down.
+The pale area around the chamber is **bone**, which nothing can walk
+through. (The orange bot at the bottom is the other team. In these early
+missions it's asleep.)
 
 An address written as `(16, 3)` is called a *position*. It's always
 **x first, then y**, in round brackets with a comma between them.
@@ -234,7 +228,10 @@ Run it. ⭐⭐⭐ All three stars.
 ```
 
 Press Run. The bot doesn't move, line 17 of your code turns red, and the
-panel under your code shows a **crash report**. Don't worry: a crash isn't
+panel under your code shows a **crash report**:
+
+![The crash report under the code](../images/ch01-crash-report.png)
+ Don't worry: a crash isn't
 a disaster, it's a clue. The report tells you:
 
 - **what** went wrong:

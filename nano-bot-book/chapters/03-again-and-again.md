@@ -29,6 +29,8 @@ class MyStrategy(NanoStrategy):
 
 The bubble counts: `turn 1`, `turn 2`, `turn 3`… all the way up.
 
+![The same code at turn 1, 5 and 10](../images/ch03-every-turn.png)
+
 That's the secret. The game is split into *turns*, like a board game. On
 every turn, the game **asks your code again**: "What should your bots do
 next?" That's why the method is called `what_to_do_next`. Your code runs,
@@ -49,6 +51,24 @@ So `move_to((16, 3))` isn't said once. It's said on turn 1, and again on
 turn 2, and turn 3, and every turn after. Each time, the bot takes one
 more step towards the goal. When it's standing on the goal, `move_to`
 has nothing left to do, so the bot stays put.
+
+### How a bot moves
+
+Each turn, `move_to` takes the bot **one step** along a route the game
+works out for it, a route that goes around bone. A step is always to a
+cell next door: left, right, up or down. Bots never move diagonally.
+
+![The route a bot takes, with turn numbers](../images/ch03-movement.png)
+
+This is Academy map 2, which you'll use in Chapter 4. The yellow trail
+shows every cell the bot stood on, and the numbers are turns. Notice:
+
+- the route bends around the block of bone in the middle,
+- it only goes across and down, never diagonally,
+- the NanoAI here takes about **two turns per cell**. Steps cost time,
+  and some bots and some kinds of tissue are slower than others.
+
+### The game loop
 
 Something that repeats like this is called a *loop*, and this one, the
 one that runs the whole game, is called the *game loop*. Almost every

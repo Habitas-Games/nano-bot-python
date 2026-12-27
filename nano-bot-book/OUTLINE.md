@@ -34,11 +34,11 @@ Status: ✅ written · 🟡 drafted · ⬜ planned
 
 | # | Chapter | You learn | Playground | Status |
 |---|---|---|---|---|
-| 5 | **Lists** | Lists, indexes, `len`, counting from 0, the "one past the end" bug | 2 · Waypoints | ⬜ |
-| 6 | **Building things** | Arithmetic with a budget; `and` / `or` / `not`; the AZN bank | 3 · Plant a needle | ⬜ |
-| 7 | **Loops** | `for` loops; finding the best of many; `None` | 4 · The nearest one | ⬜ |
-| 8 | **Make your own commands** | Functions, parameters, `return`; reusing your helpers | 4 · The nearest one | ⬜ |
-| 9 | **What am I doing?** | State: a bot that remembers its job; a tiny state machine | 5 · Carry the dose | ⬜ |
+| 5 | **Lists** | Lists, indexes, `len`, counting from 0, the "one past the end" bug | 2 · Waypoints | ✅ |
+| 6 | **Building things** | Arithmetic with a budget; `and` / `or` / `not`; the AZN bank | 3 · Plant a needle | ✅ |
+| 7 | **Loops** | `for` loops; finding the best of many; `None` | 4 · The nearest one | ✅ |
+| 8 | **Make your own commands** | Functions, parameters, `return`; reusing your helpers | 4 · The nearest one | ✅ |
+| 9 | **What am I doing?** | State: a bot that remembers its job; a tiny state machine | 5 · Carry the dose | ✅ |
 
 ## Part 3 — A whole team
 
@@ -63,10 +63,14 @@ Status: ✅ written · 🟡 drafted · ⬜ planned
 ## At the back
 
 - **A. Python cheat sheet**: everything the book used, on two pages.
-- **B. nano-bot quick reference**: bots, orders, map info, scoring.
+- **B. nano-bot quick reference** ✅: bots, orders, map info, scoring.
 - **C. Words to know**: the glossary.
-- **D. Answers**: bug hunts and challenges, chapter by chapter.
+- **D. Answers** ✅ (chapters 1–9): bug hunts and challenges, chapter by chapter.
 - **E. For teachers and parents**: lesson plans, timing, what to look for.
+- **F. Writing code in VS Code** ✅: setup, autocomplete, snippets, breakpoints.
+- **G. The whole game** ✅: the menu, real matches, seeds, the test bench,
+  running a tournament (in the game, from the terminal, and for a class),
+  making maps.
 
 ---
 
@@ -78,4 +82,7 @@ Status: ✅ written · 🟡 drafted · ⬜ planned
 - **Try it.** Small changes to make right now and predict before you run.
 - **Bug hunt.** A file with one mistake. Read the crash report, find it, fix it.
 - **Challenge.** A bigger task; the answer is in the back.
+- **Pictures from the real game.** Maps with coordinates, routes with turn
+  numbers, labelled screens. `tools/make_images.py` draws them all from the
+  game itself, so they stay true when the game changes.
 - **What you learned** and **Words to know**: a recap to come back to.
