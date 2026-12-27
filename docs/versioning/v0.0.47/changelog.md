@@ -20,3 +20,5 @@ someone learning to program.
 - Comments only: the strategies play exactly as before (checked: each
   file's code is identical to v0.0.46 once comments are removed).
 - README lists the examples in reading order. 484 tests.
+
+- Removed two unused leftover constants (`NEEDLE_SCORE_FLOOR`, `WAR_CHEST`) from `example_defense.py`, so learners don't wonder what they do.

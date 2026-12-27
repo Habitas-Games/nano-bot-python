@@ -49,12 +49,6 @@ BUILD_COLLECTOR_COST = 20
 BUILD_NEEDLE_COST = 40
 BUILD_BLOCKER_COST = 20
 BUILD_WALL_COST = 25
-
-
-# (NEEDLE_SCORE_FLOOR and WAR_CHEST are left over from an older version
-#  of this strategy; nothing uses them any more.)
-NEEDLE_SCORE_FLOOR = 10  # secure a 40 pts/turn floor before saving for walls
-WAR_CHEST = 60           # bank this much for reactive walls, then go back to scoring
 BUILD_EXPLORER_COST = 15
 THREAT_RADIUS = 16  # react when an armed enemy gets this close to the needle
 
