@@ -1,0 +1,122 @@
+{
+  // Type the prefix in a .py file and press Tab. docs/VSCODE.md lists them all.
+  "New nano-bot strategy": {
+    "scope": "python",
+    "prefix": "nbstrategy",
+    "description": "A whole strategy file: imports, class, what_to_do_next",
+    "body": [
+      "from nanobot.api.bot_proxy import BotProxy",
+      "from nanobot.api.map_info import MapInfo",
+      "from nanobot.api.nano_strategy import NanoStrategy",
+      "from nanobot.api.types import BUILD_COST, Position",
+      "",
+      "",
+      "def distance(a: Position, b: Position) -> int:",
+      "    return abs(a[0] - b[0]) + abs(a[1] - b[1])",
+      "",
+      "",
+      "class ${1:MyStrategy}(NanoStrategy):",
+      "    def __init__(self) -> None:",
+      "        super().__init__()",
+      "",
+      "    def what_to_do_next(self, map_info: MapInfo, my_bots: list[BotProxy]) -> None:",
+      "        for bot in my_bots:",
+      "            ${0:pass}",
+      ""
+    ]
+  },
+  "Loop over bots of one type": {
+    "scope": "python",
+    "prefix": "nbeach",
+    "description": "for bot in my_bots if bot.type == …",
+    "body": [
+      "for ${1:bot} in my_bots:",
+      "    if $1.type == \"${2|NanoAI,NanoCollector,NanoNeedle,NanoContainer,NanoExplorer,NanoBlocker,NanoWall,NanoIPCreator|}\":",
+      "        ${0:pass}"
+    ]
+  },
+  "Find my NanoAI": {
+    "scope": "python",
+    "prefix": "nbai",
+    "description": "nano_ai = the NanoAI bot (or None if it died)",
+    "body": [
+      "nano_ai = next((b for b in my_bots if b.type == \"NanoAI\"), None)",
+      "if nano_ai is None:",
+      "    return",
+      "$0"
+    ]
+  },
+  "Nearest thing": {
+    "scope": "python",
+    "prefix": "nbnearest",
+    "description": "The closest AZN node / Habitas Point to a bot (None if there is none)",
+    "body": [
+      "${1:target} = min(${2|map_info.azn_nodes,map_info.habitas_points|}, key=lambda t: distance(${3:bot}.position, t.position), default=None)",
+      "$0"
+    ]
+  },
+  "Nearest enemy": {
+    "scope": "python",
+    "prefix": "nbenemy",
+    "description": "The closest visible enemy bot (enemies are dicts: e[\"position\"])",
+    "body": [
+      "enemy = min(map_info.visible_enemies, key=lambda e: distance(${1:bot}.position, e[\"position\"]), default=None)",
+      "if enemy is not None:",
+      "    ${0:pass}"
+    ]
+  },
+  "Collector: gather and deliver": {
+    "scope": "python",
+    "prefix": "nbcollector",
+    "description": "Collect from the nearest node with AZN, deliver to the nearest needle when full",
+    "body": [
+      "for bot in my_bots:",
+      "    if bot.type != \"NanoCollector\":",
+      "        continue",
+      "    needles = [b for b in my_bots if b.type == \"NanoNeedle\"]",
+      "    if bot.azn >= ${1:10} and needles:",
+      "        needle = min(needles, key=lambda n: distance(bot.position, n.position))",
+      "        if bot.position == needle.position:",
+      "            bot.transfer_to(needle.position)",
+      "        else:",
+      "            bot.move_to(needle.position)",
+      "        continue",
+      "    nodes = [n for n in map_info.azn_nodes if n.quantity > 0]",
+      "    if nodes:",
+      "        node = min(nodes, key=lambda n: distance(bot.position, n.position))",
+      "        if bot.position == node.position:",
+      "            bot.collect_from(node.position)",
+      "        else:",
+      "            bot.move_to(node.position)",
+      "$0"
+    ]
+  },
+  "Build a bot next to me": {
+    "scope": "python",
+    "prefix": "nbbuild",
+    "description": "Build a bot if the bank can pay for it",
+    "body": [
+      "if map_info.azn_bank >= BUILD_COST[\"${1|NanoCollector,NanoNeedle,NanoContainer,NanoExplorer,NanoBlocker,NanoWall,NanoIPCreator|}\"]:",
+      "    ${2:nano_ai}.build(\"$1\", ${3:target})",
+      "$0"
+    ]
+  },
+  "Free Habitas Points": {
+    "scope": "python",
+    "prefix": "nbfree",
+    "description": "Points nobody holds yet",
+    "body": ["free = [p for p in map_info.habitas_points if p.owner_id == -1]", "$0"]
+  },
+  "Remember something between turns": {
+    "scope": "python",
+    "prefix": "nbmemo",
+    "description": "self.<name> set once in __init__, read every turn",
+    "body": ["self.${1:seen} = ${2:{\\}}  # in __init__, after super().__init__()", "$0"]
+  },
+  "Note on screen": {
+    "scope": "python",
+    "prefix": "nbmark",
+    "description": "Mark a cell / draw a line / speech bubble (debug notes)",
+    "body": ["self.mark(${1:target}, \"${2:label}\", \"${3|team,red,green,blue,yellow,white,pink,cyan,amber|}\")$0"]
+  }
+}

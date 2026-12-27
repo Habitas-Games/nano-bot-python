@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """nano-bot-python entry point. Launches the pygame main menu, which can
 switch to the map editor, the replay/playback viewer, or the tournament
-screen. Run: python main.py"""
+screen. Run: python main.py
+
+Straight into a match (used by the VS Code kit, v0.0.46):
+  python main.py --play strategies/my_strategy.py [--vs strategies/example_strategy.py]
+                 [--map maps/marrow_junction.json] [--seed 1]
+opens the match screen with Live on: save the file and the match plays again."""
 
 from __future__ import annotations
 
@@ -76,6 +81,19 @@ class App:
         self._open_playback(None)
         self.playback._apply_choice("map", map_path)
         self.playback._open_setup()
+
+    def play_strategy(self, strategy: str, opponent: str, map_path: str, seed: int | None = None) -> None:
+        """Open a match on this strategy with Live on (main.py --play)."""
+        root = os.path.dirname(os.path.abspath(__file__))
+        paths = [p if os.path.isabs(p) else os.path.join(root, p) for p in (strategy, opponent, map_path)]
+        self._open_playback(None)
+        pv = self.playback
+        pv.selected_p0, pv.selected_p1, pv.selected_map = paths
+        if seed is not None:
+            pv.match_seed, pv.seed_locked = seed, True
+        pv.overlay = None
+        pv.live = True
+        pv._restart_match()
 
     def _watch_tournament_match(self, replay_path: str) -> None:
         """A result clicked on the tournament screen: play its replay, and
@@ -173,6 +191,21 @@ class App:
         pygame.quit()
 
 
+def _parse_args(argv: list[str]):
+    import argparse
+    ap = argparse.ArgumentParser(description="nano-bot")
+    ap.add_argument("--play", metavar="STRATEGY", help="open a match with this strategy as Cyan, Live on")
+    ap.add_argument("--vs", metavar="STRATEGY", default="strategies/example_strategy.py",
+                    help="the opponent (default: the example strategy)")
+    ap.add_argument("--map", default="maps/marrow_junction.json", help="the map (default: Marrow Junction)")
+    ap.add_argument("--seed", type=int, default=None, help="keep this seed for every rerun")
+    return ap.parse_args(argv)
+
+
 if __name__ == "__main__":
-    App().run()
+    args = _parse_args(sys.argv[1:])
+    app = App()
+    if args.play:
+        app.play_strategy(args.play, args.vs, args.map, args.seed)
+    app.run()
     sys.exit(0)

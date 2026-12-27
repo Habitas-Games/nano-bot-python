@@ -5,6 +5,9 @@ with an underscore by convention only — same as the Godot version's
 
 from __future__ import annotations
 
+from typing import cast
+
+from nanobot.api.types import BotType, BuildableType, Position
 from nanobot.core.action_request import ActionRequest
 from nanobot.core.nanobot_data import NanoBotData
 
@@ -20,11 +23,11 @@ class BotProxy:
 
     id: int
     """A number unique to this bot for the whole match."""
-    type: str
+    type: BotType
     """What kind of bot it is: "NanoAI", "NanoCollector", "NanoNeedle",
     "NanoContainer", "NanoExplorer", "NanoBlocker", "NanoWall" or
     "NanoIPCreator". Compare with ==, e.g. ``if bot.type == "NanoAI":``."""
-    position: tuple[int, int]
+    position: Position
     """Where it stands, as an (x, y) tuple: x counts right from the left
     edge, y counts down from the top. Compare with ==, e.g.
     ``bot.position == (4, 2)``."""
@@ -48,7 +51,7 @@ class BotProxy:
         self._queued_action: ActionRequest | None = None
         self._said: str | None = None
         self.id = 0
-        self.type = ""
+        self.type = "NanoAI"
         self.position = (0, 0)
         self.hp = 0
         self.max_hp = 0
@@ -61,7 +64,7 @@ class BotProxy:
     def _sync(self) -> None:
         b = self._bot
         self.id = b.id
-        self.type = b.type
+        self.type = cast(BotType, b.type)
         self.position = b.position
         self.hp = b.hp
         self.max_hp = b.max_hp
@@ -100,11 +103,11 @@ class BotProxy:
         e.g. ``bot.defend(enemy["position"])``."""
         self._queued_action = ActionRequest.defend(enemy_position)
 
-    def build(self, bot_type: str, at_position: tuple[int, int]) -> None:
+    def build(self, bot_type: BuildableType, at_position: Position) -> None:
         """NanoAI only: build a new bot on a cell next to you (exactly 1 step
         away), paid from ``map_info.azn_bank``, e.g.
         ``bot.build("NanoCollector", (x + 1, y))``. A NanoNeedle goes ON a
-        Habitas Point. Costs: Collector 20, Needle 40, Container 20,
+        Habitas Point. Costs: Collector 20, Needle 40, Container 25,
         Explorer 15, Blocker 20, Wall 25, IPCreator 30."""
         self._queued_action = ActionRequest.build(bot_type, at_position)
 

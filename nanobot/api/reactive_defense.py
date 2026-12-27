@@ -33,6 +33,7 @@ import math
 
 from nanobot.api.bot_proxy import BotProxy
 from nanobot.api.map_info import MapInfo
+from nanobot.api.types import BuildableType, EnemyInfo
 
 DEFENSE_BUILD_EXPLORER_COST = 15
 DEFENSE_BUILD_WALL_COST = 25
@@ -46,7 +47,7 @@ class ReactiveDefenseMixin:
     them regardless of how it names its own utilities."""
 
     def needs_defense(self, map_info: MapInfo, my_bots: list[BotProxy],
-                      needle: BotProxy) -> bool:
+                      needle: BotProxy | None) -> bool:
         """True while the needle still lacks its watchtower, or a raider is
         already closing on it. Prioritise `run_defense_ai` over the rest of
         your build order whenever this is True — a watchtower that arrives
@@ -60,13 +61,15 @@ class ReactiveDefenseMixin:
         return self._def_nearest_threat(map_info, needle.position) is not None
 
     def run_defense_ai(self, map_info: MapInfo, nano_ai: BotProxy,
-                       needle: BotProxy, my_bots: list[BotProxy]) -> bool:
+                       needle: BotProxy | None, my_bots: list[BotProxy]) -> bool:
         """NanoAI defensive priorities once a needle exists: build a
         watchtower explorer if there's none, then (when a raider is
         spotted) drop a reactive wall on the firing line, else garrison
         the needle ready to react. Returns True if it issued the NanoAI
         an order this turn — the caller's economy build order should run
         only when this returns False."""
+        if needle is None:
+            return False  # nothing to defend (yet)
         watchtower = self._def_find(my_bots, "NanoExplorer")
         walls = [b for b in my_bots if b.type == "NanoWall" and b.is_alive]
 
@@ -90,10 +93,12 @@ class ReactiveDefenseMixin:
         return True
 
     def park_watchtower(self, map_info: MapInfo, my_bots: list[BotProxy],
-                        needle: BotProxy) -> None:
+                        needle: BotProxy | None) -> None:
         """Keep the watchtower explorer sitting on the needle — its scan
         30 is the alarm system that makes the wall and the return fire
         possible."""
+        if needle is None:
+            return
         watchtower = self._def_find(my_bots, "NanoExplorer")
         if watchtower is not None and watchtower.position != needle.position \
                 and not watchtower.has_path:
@@ -125,7 +130,7 @@ class ReactiveDefenseMixin:
         return None
 
     @staticmethod
-    def _def_nearest_threat(map_info: MapInfo, needle_pos: tuple[int, int]) -> "dict | None":
+    def _def_nearest_threat(map_info: MapInfo, needle_pos: tuple[int, int]) -> EnemyInfo | None:
         best, best_d = None, DEFENSE_THREAT_RADIUS
         for e in map_info.visible_enemies:
             if e["type"] != "NanoCollector":
@@ -147,7 +152,7 @@ class ReactiveDefenseMixin:
         return None if cell is None or cell.is_bone else c
 
     def _def_go_build(self, nano_ai: BotProxy, map_info: MapInfo,
-                      cell: tuple[int, int], bot_type: str) -> None:
+                      cell: tuple[int, int], bot_type: BuildableType) -> None:
         if abs(nano_ai.position[0] - cell[0]) + abs(nano_ai.position[1] - cell[1]) == 1:
             nano_ai.build(bot_type, cell)
             return

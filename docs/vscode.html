@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS Code kit — nano-bot</title>
+<!-- GENERATED from docs/VSCODE.md by tools/build_docs.py — do not edit by hand. -->
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><a href="../index.html">nano-bot</a></div>
+  <div class="nav-links">
+    <a href="lore.html">Briefing</a>
+    <a href="learn_to_program.html">Learn to code</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="participant_guide.html">Guide</a>
+    <a href="strategy_api.html">API</a>
+    <a href="../index.html#start">Get started</a>
+    <a href="../index.html#support" class="nav-support">Support</a>
+    <a href="https://github.com/Habitas-Games/nano-bot-python" class="nav-gh">GitHub &#8599;</a>
+  </div>
+</nav>
+<div class="doc">
+<div class="doc-head">
+  <h1>Autocomplete, docs on hover, F5 to play</h1>
+  <div class="tagline">nano-bot &mdash; Habitas Games</div>
+  <span class="pill">No memorising</span><span class="pill">Breakpoints</span><span class="pill">Snippets</span>
+</div>
+
+<h1>nano-bot in VS Code</h1>
+<p>Write your strategy in VS Code without memorising the library. Type <code>bot.</code> and you get the list of what a bot has, with a line about each. Hover a name to read its docs. A typo like <code>&quot;NanoNedle&quot;</code> gets underlined before you run anything. Press <strong>F5</strong> to watch your strategy play.</p>
+<p>Nothing to install beyond VS Code and the project itself. The kit is the <code>.vscode/</code> folder in the repository.</p>
+<h2>Set up (once)</h2>
+<ol><li>Install the project as in the README, so the <code>.venv</code> folder exists: <code>python -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</code></li><li>In VS Code: <strong>File → Open Folder…</strong> and pick the <code>nano-bot-python</code> folder (the whole folder, not one file).</li><li>VS Code offers the recommended extensions (Python, Pylance, Python Debugger). Accept. If it doesn&#x27;t ask: Extensions panel, type <code>@recommended</code>.</li><li>Open any file in <code>strategies/</code>. Bottom right should show the Python from <code>.venv</code>. If it doesn&#x27;t, press Ctrl+Shift+P → <strong>Python: Select Interpreter</strong> → pick the one in <code>.venv</code>.</li></ol>
+<p>To check it works, hover <code>NanoStrategy</code> in an example file. You should see what it is and how to use it.</p>
+<h2>What you get while typing</h2>
+<table><thead><tr><th>You type</th><th>You see</th></tr></thead><tbody><tr><td><code>bot.</code></td><td>Everything a bot has: <code>position</code>, <code>azn</code>, <code>hp</code>, <code>move_to</code>, <code>build</code>… each with a one-line description</td></tr><tr><td><code>map_info.</code></td><td><code>azn_nodes</code>, <code>habitas_points</code>, <code>visible_enemies</code>, <code>azn_bank</code>, <code>turn</code>…</td></tr><tr><td><code>bot.type == &quot;</code></td><td>The eight bot names to pick from</td></tr><tr><td><code>bot.build(&quot;</code></td><td>The seven bots you can build</td></tr><tr><td><code>enemy[&quot;</code></td><td>The keys an enemy has: <code>id</code>, <code>type</code>, <code>position</code>, <code>hp</code></td></tr><tr><td><code>self.mark(cell, &quot;x&quot;, &quot;</code></td><td>The note colours</td></tr><tr><td>hover any name</td><td>Its docs, with an example</td></tr><tr><td>Ctrl+click a name</td><td>Jumps to where it&#x27;s defined in the library</td></tr></tbody></table>
+<p>Wrong names are underlined in red before you run: <code>bot.positon</code>, <code>&quot;NanoNedle&quot;</code>, <code>enemy[&quot;pos&quot;]</code>, a colour that doesn&#x27;t exist.</p>
+<p><strong>The one rule:</strong> keep <code>what_to_do_next(self, map_info, my_bots)</code> spelt exactly like that. VS Code reads the types from the method you are overriding, so <code>my_bots</code> is known to be a list of bots and <code>bot.</code> completes. New strategies from the game (and the <code>nbstrategy</code> snippet) already have the types written out:</p>
+<pre><code>from nanobot.api.bot_proxy import BotProxy
+from nanobot.api.map_info import MapInfo
+from nanobot.api.nano_strategy import NanoStrategy
+from nanobot.api.types import BUILD_COST, Position
+
+class MyStrategy(NanoStrategy):
+    def what_to_do_next(self, map_info: MapInfo, my_bots: list[BotProxy]) -&gt; None:
+        ...</code></pre>
+<p><code>nanobot.api.types</code> also has the names you may want in your own helpers: <code>Position</code>, <code>BotType</code>, <code>BuildableType</code>, <code>EnemyInfo</code>, <code>HazardInfo</code>, <code>NoteColor</code>, and <code>BUILD_COST</code> (what each bot costs, e.g. <code>BUILD_COST[&quot;NanoNeedle&quot;]</code> is 40).</p>
+<h2>Snippets</h2>
+<p>Type the prefix in a <code>.py</code> file and press <strong>Tab</strong>. Tab again moves to the next blank. Where a blank has a list, pick from it.</p>
+<table><thead><tr><th>Prefix</th><th>Writes</th></tr></thead><tbody><tr><td><code>nbstrategy</code></td><td>A whole strategy file: imports, a <code>distance</code> helper, the class</td></tr><tr><td><code>nbai</code></td><td><code>nano_ai = …</code> your NanoAI, and stop if it&#x27;s gone</td></tr><tr><td><code>nbeach</code></td><td>Loop over your bots of one type</td></tr><tr><td><code>nbnearest</code></td><td>The closest AZN node or Habitas Point to a bot</td></tr><tr><td><code>nbenemy</code></td><td>The closest visible enemy</td></tr><tr><td><code>nbfree</code></td><td>Habitas Points nobody holds yet</td></tr><tr><td><code>nbcollector</code></td><td>A collector that gathers AZN and delivers it to your nearest needle</td></tr><tr><td><code>nbbuild</code></td><td>Build a bot if the bank can pay for it</td></tr><tr><td><code>nbmemo</code></td><td>Remember something between turns on <code>self</code></td></tr><tr><td><code>nbmark</code></td><td>A note on the arena (ring a cell, with a label and colour)</td></tr></tbody></table>
+<h2>Run and debug</h2>
+<p>With your strategy file open:</p>
+<ul><li><strong>F5</strong> → <strong>Watch my strategy in the game</strong>. Pick a map and an opponent and the game opens on that match with Live on. Save in VS Code and the match plays again on the same seed. Breakpoints work: put one on a line (click left of the line number), and the game stops there with every variable visible in the Run panel. The 50 ms turn limit is off while debugging, so stopping doesn&#x27;t forfeit the turn.</li><li><strong>Debug my strategy (no window, fast)</strong> in the same F5 list runs a whole match in the terminal. Use it to stop on turn 900 without watching 900 turns. A conditional breakpoint helps: right-click the red dot → <strong>Edit Breakpoint</strong> → <code>map_info.turn == 900</code>.</li><li><strong>Terminal → Run Task…</strong> has three tasks:</li><li><em>play my strategy in the game</em>: like F5, without the debugger.</li><li><em>quick match (text only)</em>: one match against the example strategy; prints the score.</li><li><em>bench against every example</em>: every opponent, every map, both sides.</li></ul>
+<p>The same thing works from any terminal:</p>
+<pre><code>.venv/bin/python main.py --play strategies/my_strategy.py \
+    --vs strategies/example_combat.py --map maps/bone_maze.json --seed 7</code></pre>
+<p><code>--vs</code>, <code>--map</code> and <code>--seed</code> are optional. Without <code>--seed</code>, every rerun uses a new seed.</p>
+<h2>Not using VS Code?</h2>
+<p>Other editors that use Pyright or Pylance (Cursor, Zed, Neovim with pyright) get the same completions and docs from the same type information. Point them at the <code>.venv</code> interpreter. The full reference is <a href="strategy_api.html">STRATEGY_API.md</a>. The Academy&#x27;s in-game editor has a Toolbox with the same list.</p>
+<hr>
+<p style="color:var(--muted);font-size:13px">
+  <a href="VSCODE.md">View the markdown source</a> &middot; this page is generated from it.
+</p>
+</div>
+<footer>
+  <div class="footer-logo">nano-bot</div>
+  <div class="footer-links">
+    <a href="lore.html">Briefing</a>
+    <a href="learn_to_program.html">Learn to code</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="participant_guide.html">Guide</a>
+    <a href="strategy_api.html">API</a>
+    <a href="../index.html">Home</a>
+    <a href="../index.html#features">Features</a>
+    <a href="../index.html#bots">Bot types</a>
+    <a href="../index.html#contribute">Contribute</a>
+    <a href="../index.html#support">Support</a>
+  </div>
+  <div class="footer-right">
+    MIT License<br>
+    <span style="color:var(--muted)">Built with Python + pygame</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -68,12 +68,16 @@ command. Save this file while the match screen is open with Live on and the
 match plays again by itself. New to Python? Try the Academy first.
 
 Docs: docs/STRATEGY_API.md · Notes on screen: bot.say(), self.mark(), self.line()
+In VS Code: hover any name for its docs, type "bot." for the list (docs/VSCODE.md).
 """
 
+from nanobot.api.bot_proxy import BotProxy
+from nanobot.api.map_info import MapInfo
 from nanobot.api.nano_strategy import NanoStrategy
+from nanobot.api.types import BUILD_COST, Position
 
 
-def distance(a, b):
+def distance(a: Position, b: Position) -> int:
     """Steps between two cells (no diagonals)."""
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
@@ -83,7 +87,7 @@ class MyStrategy(NanoStrategy):
         super().__init__()
         # Anything you store on self is remembered between turns.
 
-    def what_to_do_next(self, map_info, my_bots):
+    def what_to_do_next(self, map_info: MapInfo, my_bots: list[BotProxy]) -> None:
         nano_ai = next((b for b in my_bots if b.type == "NanoAI"), None)
         if nano_ai is None:
             return
@@ -96,7 +100,7 @@ class MyStrategy(NanoStrategy):
         target = min(free, key=lambda p: distance(nano_ai.position, p.position)).position
         self.mark(target, "target", "yellow")
         if distance(nano_ai.position, target) == 1:
-            if map_info.azn_bank >= 40:
+            if map_info.azn_bank >= BUILD_COST["NanoNeedle"]:
                 nano_ai.build("NanoNeedle", target)
             else:
                 nano_ai.say("saving AZN")

@@ -36,7 +36,7 @@ def test_site_pages_have_no_raw_markdown_links():
 
 ALL_PAGES = ["index.html", "docs/lore.html", "docs/tutorial.html",
              "docs/strategy_api.html", "docs/participant_guide.html",
-             "docs/learn_to_program.html"]
+             "docs/learn_to_program.html", "docs/vscode.html"]
 
 
 def _block(page, tag):

@@ -33,6 +33,7 @@ from nanobot.api.bot_proxy import BotProxy
 from nanobot.api.habitas_point_info import HabitasPointInfo
 from nanobot.api.map_info import MapInfo
 from nanobot.api.nano_strategy import NanoStrategy
+from nanobot.api.types import BuildableType
 
 BUILD_COLLECTOR_COST = 20
 BUILD_NEEDLE_COST = 40
@@ -133,7 +134,7 @@ class ExampleFullRoster(NanoStrategy):
         else:
             nano_ai.stop()
 
-    def _build_adjacent(self, nano_ai: BotProxy, map_info: MapInfo, bot_type: str) -> None:
+    def _build_adjacent(self, nano_ai: BotProxy, map_info: MapInfo, bot_type: BuildableType) -> None:
         adj = self._adjacent_free(nano_ai.position, map_info)
         if adj != (-1, -1):
             nano_ai.build(bot_type, adj)

@@ -13,9 +13,15 @@ class CellInfo:
     ``cell.is_bone`` before building or walking there."""
 
     position: tuple[int, int]
+    """This cell, as (x, y)."""
     density: Density
+    """Tissue thickness: LOW, MEDIUM or HIGH tissue takes 2, 3 or 4 turns per
+    step to cross; BONE can't be entered."""
     stream_direction: StreamDir
+    """A bloodstream flowing NORTH, SOUTH, EAST or WEST (moving with it is
+    faster, against it slower), or NONE."""
     is_bone: bool
+    """True for bone: no bot can walk, build or shoot through it."""
 
     @staticmethod
     def from_map(map_data: MapData, x: int, y: int) -> "CellInfo":

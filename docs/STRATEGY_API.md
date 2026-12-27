@@ -235,6 +235,11 @@ self.line(collector.position, node, "green")   # line between two cells
 - Press **B** (Test bench) to play your strategy against every other one
   on every map from both sides, or run
   `python run_bench.py strategies/my_strategy.py`.
+- In VS Code, everything on this page is in autocomplete and hover, and
+  F5 plays your file with breakpoints: see [VSCODE.md](VSCODE.md).
+  Typed names for your own helpers live in `nanobot.api.types`: `Position`,
+  `BotType`, `BuildableType`, `EnemyInfo`, `HazardInfo`, `NoteColor` and
+  `BUILD_COST` (e.g. `BUILD_COST["NanoNeedle"] == 40`).
 
 ## Common mistakes (all of these are wrong)
 

@@ -28,6 +28,9 @@ from nanobot.api.nano_strategy import NanoStrategy
 
 MAX_TURNS = 1500
 STRATEGY_TIMEOUT_MS = 50
+# Set by the VS Code debug configs (v0.0.46): stopping on a breakpoint must
+# not count as a slow turn and forfeit it.
+NO_TIMEOUT = os.environ.get("NANOBOT_NO_TIMEOUT", "") not in ("", "0")
 # Fog of war (GAME-01): every alive bot grants sight in at least this
 # radius even if its scan stat is 0 — a bot that can't notice an enemy
 # standing next to it reads as a bug, not a mechanic.
@@ -444,7 +447,7 @@ class SimulationCore:
                                 "error": f"{type(e).__name__}: {e}"[:100]})
                 continue
             elapsed_ms = (time.perf_counter() - t_start) * 1000.0
-            if elapsed_ms > STRATEGY_TIMEOUT_MS:
+            if elapsed_ms > STRATEGY_TIMEOUT_MS and not NO_TIMEOUT:
                 print(f"Player {player_id}: strategy exceeded {STRATEGY_TIMEOUT_MS} ms — turn forfeited")
                 events.append({"type": "strategy_timeout", "player": player_id,
                                 "ms": round(elapsed_ms, 1)})

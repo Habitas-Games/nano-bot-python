@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "nano-bot: play my strategy in the game",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python main.py --play '${file}'",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "silent" },
+      "problemMatcher": []
+    },
+    {
+      "label": "nano-bot: quick match (text only)",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python run_headless.py --map maps/marrow_junction.json --strategy_a '${file}' --strategy_b strategies/example_strategy.py --seed 1",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "nano-bot: bench against every example",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python run_bench.py '${file}'",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

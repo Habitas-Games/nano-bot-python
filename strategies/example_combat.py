@@ -26,6 +26,7 @@ from nanobot.api.bot_proxy import BotProxy
 from nanobot.api.habitas_point_info import HabitasPointInfo
 from nanobot.api.map_info import MapInfo
 from nanobot.api.nano_strategy import NanoStrategy
+from nanobot.api.types import EnemyInfo
 
 BUILD_COLLECTOR_COST = 20
 BUILD_NEEDLE_COST = 40
@@ -132,7 +133,7 @@ class ExampleCombat(NanoStrategy):
                 fighter.stop()
             return
 
-        enemy_pos = tuple(nearest_enemy["position"])
+        enemy_pos = nearest_enemy["position"]
         dist = math.hypot(fighter.position[0] - enemy_pos[0], fighter.position[1] - enemy_pos[1])
         if dist <= ATTACK_RANGE:
             fighter.defend(enemy_pos)
@@ -140,7 +141,7 @@ class ExampleCombat(NanoStrategy):
             fighter.move_to(enemy_pos)
 
     @staticmethod
-    def _nearest_enemy(map_info: MapInfo, from_pos: tuple[int, int]) -> dict | None:
+    def _nearest_enemy(map_info: MapInfo, from_pos: tuple[int, int]) -> EnemyInfo | None:
         best, best_dist = None, math.inf
         for enemy in map_info.visible_enemies:
             ex, ey = enemy["position"]

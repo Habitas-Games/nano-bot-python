@@ -38,6 +38,8 @@ PAGES = {
                     ["4 stages", "Every number measured", "Assumes basic Python"]),
     "STRATEGY_API.md": ("strategy_api.html", "Strategy API — nano-bot", "Complete API reference",
                         ["Every command", "One page"]),
+    "VSCODE.md": ("vscode.html", "VS Code kit — nano-bot", "Autocomplete, docs on hover, F5 to play",
+                  ["No memorising", "Breakpoints", "Snippets"]),
 }
 # links between generated docs get rewritten to their .html counterparts
 LINK_MAP = {md: out for md, (out, *_rest) in PAGES.items()}

@@ -426,6 +426,7 @@ class CodeEditor:
     def focus(self) -> None:
         if not self.focused:
             self.focused = True
+            self._old_repeat = pygame.key.get_repeat()
             pygame.key.set_repeat(380, 32)
             try:
                 pygame.key.start_text_input()
@@ -436,7 +437,7 @@ class CodeEditor:
     def blur(self) -> None:
         if self.focused:
             self.focused = False
-            pygame.key.set_repeat(0)
+            pygame.key.set_repeat(*getattr(self, "_old_repeat", (0, 0)))
 
     def handle_event(self, event) -> bool:
         """True when the editor used the event."""

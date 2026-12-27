@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from nanobot.api.map_info import MapInfo
 from nanobot.api.bot_proxy import BotProxy
+from nanobot.api.types import NoteColor, Position
 
 
 # Debug drawing limits per turn — notes are for you, not the match, so they
@@ -15,6 +16,20 @@ DEBUG_COLORS = ("team", "red", "green", "blue", "yellow", "white", "pink", "cyan
 
 
 class NanoStrategy:
+    """Subclass this once per strategy file and fill in what_to_do_next.
+
+    ::
+
+        class MyStrategy(NanoStrategy):
+            def what_to_do_next(self, map_info, my_bots):
+                for bot in my_bots:
+                    if bot.type == "NanoAI":
+                        bot.move_to((10, 10))
+
+    Store anything you want to remember between turns on ``self`` (set it
+    up in ``__init__`` and call ``super().__init__()`` first).
+    """
+
     def choose_injection_point(self, map_info: MapInfo) -> tuple[int, int]:
         """Override to pick where your NanoAI enters the map.
         map_info.turn is 0 here (pre-match). Must return a cell within the
@@ -31,7 +46,7 @@ class NanoStrategy:
 
     # --- debug drawing (v0.0.40): shown on the match screen, never read by the game ---
 
-    def mark(self, cell: tuple[int, int], label: str = "", color: str = "team") -> None:
+    def mark(self, cell: Position, label: str = "", color: NoteColor = "team") -> None:
         """Draw a marker on a cell for this turn only, with an optional short
         label — e.g. self.mark(target, "target"). Colors: team, red, green,
         blue, yellow, white, pink, cyan, amber. Up to 64 marks per turn."""
@@ -40,7 +55,7 @@ class NanoStrategy:
             notes.append([int(cell[0]), int(cell[1]), str(label)[:MAX_LABEL],
                           color if color in DEBUG_COLORS else "team"])
 
-    def line(self, a: tuple[int, int], b: tuple[int, int], color: str = "team") -> None:
+    def line(self, a: Position, b: Position, color: NoteColor = "team") -> None:
         """Draw a line between two cells for this turn only — e.g. from a
         bot to where it is heading. Up to 64 lines per turn."""
         notes = self.__dict__.setdefault("_debug_lines", [])

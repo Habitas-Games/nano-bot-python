@@ -1,0 +1,62 @@
+{
+  // F5 with your strategy file open. Breakpoints work; the 50 ms turn
+  // limit is switched off while debugging (NANOBOT_NO_TIMEOUT).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Watch my strategy in the game",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": ["--play", "${file}", "--vs", "${input:opponent}", "--map", "${input:map}"],
+      "cwd": "${workspaceFolder}",
+      "env": { "NANOBOT_NO_TIMEOUT": "1" },
+      "justMyCode": true
+    },
+    {
+      "name": "Debug my strategy (no window, fast)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run_headless.py",
+      "args": ["--map", "${input:map}", "--strategy_a", "${file}", "--strategy_b", "${input:opponent}", "--seed", "1"],
+      "cwd": "${workspaceFolder}",
+      "env": { "NANOBOT_NO_TIMEOUT": "1" },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "map",
+      "type": "pickString",
+      "description": "Which map?",
+      "default": "maps/marrow_junction.json",
+      "options": [
+        "maps/bone_maze.json",
+        "maps/circulation.json",
+        "maps/heart_chambers.json",
+        "maps/immune_storm.json",
+        "maps/lymph_node.json",
+        "maps/marrow_junction.json",
+        "maps/spinal_canal.json",
+        "maps/starved_marrow.json"
+      ]
+    },
+    {
+      "id": "opponent",
+      "type": "pickString",
+      "description": "Play against?",
+      "default": "strategies/example_strategy.py",
+      "options": [
+        "strategies/example_combat.py",
+        "strategies/example_container.py",
+        "strategies/example_defense.py",
+        "strategies/example_explorer.py",
+        "strategies/example_full_roster.py",
+        "strategies/example_ip_creator.py",
+        "strategies/example_strategy.py",
+        "strategies/example_strategy_v2.py"
+      ]
+    }
+  ]
+}

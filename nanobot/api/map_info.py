@@ -12,6 +12,7 @@ from __future__ import annotations
 from nanobot.api.azn_node_info import AZNNodeInfo
 from nanobot.api.cell_info import CellInfo
 from nanobot.api.habitas_point_info import HabitasPointInfo
+from nanobot.api.types import EnemyInfo, HazardInfo, Position
 from nanobot.core.map_data import MapData
 
 
@@ -24,13 +25,40 @@ class MapInfo:
     what your bots can see), and ``map_info.get_cell(x, y)``.
     """
 
+    size: Position
+    """The map's width and height in cells, e.g. ``w, h = map_info.size``."""
+    turn: int
+    """This turn's number, from 1 to 1500 (0 in choose_injection_point)."""
+    habitas_points: list[HabitasPointInfo]
+    """Every Habitas Point (scoring spot). Each has ``.position``,
+    ``.owner_id`` (-1 = free, otherwise the player holding it) and
+    ``.azn_stored``. Loop over it: ``for p in map_info.habitas_points:``."""
+    azn_nodes: list[AZNNodeInfo]
+    """Every AZN node (where collectors pick up AZN). Each has ``.position``,
+    ``.quantity`` (AZN left) and ``.max_quantity`` (what it grows back to)."""
+    visible_enemies: list[EnemyInfo]
+    """Enemy bots one of your bots can see right now (fog of war). Each is a
+    dict: ``e["id"]``, ``e["type"]``, ``e["position"]``, ``e["hp"]``."""
+    hazards: list[HazardInfo]
+    """White blood cells your bots can see: ``h["position"]``, ``h["hp"]``.
+    They patrol and hurt bots near them; collectors can shoot them."""
+    azn_bank: int
+    """AZN you can spend on building (start: 150 on most maps). Collectors
+    add to it by handing AZN over inside one of your injection zones."""
+    bonus_hold_all: int
+    """Extra points per turn while you hold every Habitas Point (0 = none)."""
+    dose_every: int
+    """A needle holding AZN burns 1 AZN every this many turns (0 = never)."""
+    regrow_every: int
+    """Each AZN node grows back 1 every this many turns, up to its start (0 = never)."""
+
     def __init__(self):
         self.size: tuple[int, int] = (0, 0)
         self.turn: int = 0
         self.habitas_points: list[HabitasPointInfo] = []
         self.azn_nodes: list[AZNNodeInfo] = []
-        self.visible_enemies: list[dict] = []  # {id, type, position, hp} — scan-limited
-        self.hazards: list[dict] = []          # {id, position, hp} — scan-limited white cells
+        self.visible_enemies: list[EnemyInfo] = []  # scan-limited
+        self.hazards: list[HazardInfo] = []          # scan-limited white cells
         self.azn_bank: int = 0
         # SCO-03: extra points/turn for holding every Habitas Point on
         # this map (0 = the map offers no such bonus).
@@ -48,8 +76,8 @@ class MapInfo:
 
     @staticmethod
     def build(map_data: MapData, turn_number: int, habitas_state: list[dict],
-              azn_state: list[dict], visible_enemies: list[dict],
-              hazards: list[dict], bank: int) -> "MapInfo":
+              azn_state: list[dict], visible_enemies: list[EnemyInfo],
+              hazards: list[HazardInfo], bank: int) -> "MapInfo":
         mi = MapInfo()
         mi._map = map_data
         mi.size = (map_data.width, map_data.height)
@@ -69,6 +97,6 @@ class MapInfo:
     def get_cell(self, x: int, y: int) -> CellInfo | None:
         """The cell at (x, y), or None outside the map. Note: two separate
         numbers here, ``map_info.get_cell(4, 2)``, not a tuple."""
-        if not self._map.is_in_bounds(x, y):
+        if self._map is None or not self._map.is_in_bounds(x, y):
             return None
         return CellInfo.from_map(self._map, x, y)

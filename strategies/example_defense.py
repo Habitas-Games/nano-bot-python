@@ -31,6 +31,7 @@ from nanobot.api.bot_proxy import BotProxy
 from nanobot.api.habitas_point_info import HabitasPointInfo
 from nanobot.api.map_info import MapInfo
 from nanobot.api.nano_strategy import NanoStrategy
+from nanobot.api.types import BuildableType, EnemyInfo
 from nanobot.api.reactive_defense import ReactiveDefenseMixin
 
 BUILD_COLLECTOR_COST = 20
@@ -152,7 +153,7 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
                 collector.move_to(nearest_azn.position)
 
     def _go_build(self, nano_ai: BotProxy, map_info: MapInfo,
-                   cell: tuple[int, int], bot_type: str) -> None:
+                   cell: tuple[int, int], bot_type: BuildableType) -> None:
         if self._manhattan(nano_ai.position, cell) == 1:
             nano_ai.build(bot_type, cell)
             return
@@ -163,7 +164,7 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
             nano_ai.stop()
 
     @staticmethod
-    def _nearest_threat(map_info: MapInfo, needle_pos: tuple[int, int]) -> dict | None:
+    def _nearest_threat(map_info: MapInfo, needle_pos: tuple[int, int]) -> EnemyInfo | None:
         best, best_d = None, THREAT_RADIUS
         for e in map_info.visible_enemies:
             if e["type"] != "NanoCollector":

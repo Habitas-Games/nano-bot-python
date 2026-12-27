@@ -112,6 +112,15 @@ the same ideas in eight lessons.
 `strategies/my_strategy.py` from a commented starter, opens it in your editor,
 makes it Cyan and turns Live on.
 
+**Writing it in VS Code?** Open the project folder in VS Code and accept the
+recommended extensions. Type `bot.` or `map_info.` to get the list of what's
+there with a line about each, hover a name for its docs, and typos like
+`"NanoNedle"` get underlined before you run. **F5** opens the game on your
+strategy with Live on, and breakpoints stop the match on the line. Snippets
+(`nbstrategy`, `nbcollector`, `nbenemy`…) write the common pieces. Setup and
+the full list: [`docs/VSCODE.md`](docs/VSCODE.md). From a terminal:
+`python main.py --play strategies/my_strategy.py [--vs …] [--map …] [--seed N]`.
+
 **Know Python already?** Follow [`docs/TUTORIAL.md`](docs/TUTORIAL.md) — four runnable
 stages from "plants one needle" to a strategy that beats an aggressor,
 with the measured score at every step (Stage 1 → 2 is an 8× jump;
@@ -209,7 +218,7 @@ python run_tournament.py --both-sides   # also play each pairing with sides swap
 
 ```
 nano-bot-python/
-├── main.py                 # pygame app entry point
+├── main.py                 # pygame app entry point (--play my.py opens a match on it)
 ├── run_headless.py         # CLI single-match runner
 ├── run_tournament.py       # CLI round-robin tournament
 ├── nanobot/
@@ -222,6 +231,7 @@ nano-bot-python/
 ├── maps/                     # JSON map definitions
 ├── strategies/               # participant strategy files
 ├── replays/                  # auto-saved match logs (gitignored)
+├── .vscode/                  # VS Code kit: settings, F5 configs, tasks, snippets (docs/VSCODE.md)
 └── docs/                     # requirements + versioning history
 ```
 
@@ -232,7 +242,7 @@ Human-facing docs live in two forms, from **one source**:
 - **Markdown** (`docs/*.md`) is the source of truth — it renders on
   GitHub, and `STRATEGY_API.md` must stay markdown because its job is
   being pasted into an AI assistant.
-- **HTML** (`docs/lore.html`, `tutorial.html`, `strategy_api.html`) is
+- **HTML** (`docs/lore.html`, `tutorial.html`, `strategy_api.html`, `vscode.html`) is
   what the website links to, because a browser shows raw `.md` as
   unstyled text.
 
