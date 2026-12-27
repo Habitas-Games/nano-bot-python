@@ -156,23 +156,26 @@ against an aggressor (via the shared `ReactiveDefenseMixin` in
 `nanobot/api/reactive_defense.py` — a pure economy loop with no defense
 is a free kill for a bot-hunting opponent).
 
-Beyond those two, `strategies/` has one focused demo per bot type/mechanic
-that example_strategy_v2 doesn't touch — each is a complete, runnable
-strategy, not a snippet:
+`strategies/` has eight examples, each a complete strategy you can run,
+and after the first two, one per bot type or idea. They're explained in
+plain words for people learning to program: the top of each file says
+what it does and what you'll learn, and the comments walk through the
+code. Read them in this order (each file names the one to read before it):
 
-- `example_explorer.py` — NanoExplorer's density immunity (it pays flat
-  minimum movement cost through any tissue density).
-- `example_container.py` — NanoContainer as a two-stage AZN relay
-  (collector -> container -> needle).
-- `example_defense.py` — NanoBlocker + NanoWall defending a claimed
-  Habitas Point's chokepoint.
-- `example_combat.py` — defend()/attack, hunting enemy bots in range.
-- `example_ip_creator.py` — NanoIPCreator's open_ip(), banking AZN at a
-  second injection point far from the original spawn.
-- `example_full_roster.py` — the two-needle economy powerhouse: claims
-  and feeds two Habitas Points to out-score a single-needle turtle,
-  deliberately defense-light so an aggressor can punish it (the
-  "economy" corner of the strategy rock-paper-scissors).
+1. `example_strategy.py`: the starter: one needle and one collector.
+   Explains the Python as it goes.
+2. `example_strategy_v2.py`: the same, plus defense.
+3. `example_explorer.py`: the NanoExplorer, which crosses any tissue
+   at full speed.
+4. `example_container.py`: a NanoContainer as a relay
+   (collector -> container -> needle).
+5. `example_ip_creator.py`: a NanoIPCreator opens a second home base
+   to bank AZN closer to where it's collected.
+6. `example_combat.py`: fighting: a scout spots, a collector shoots.
+7. `example_defense.py`: a fortress: a lookout, walls only when attacked,
+   and shooting back.
+8. `example_full_roster.py`: the greedy economy: two needles, light
+   defense.
 
 The demo strategies form a **rock-paper-scissors** (48 matches per pair):
 aggression (`example_combat`) beats the greedy two-needle economy

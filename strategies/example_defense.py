@@ -1,25 +1,36 @@
-"""Demonstrates real defense under fog of war + the line-of-sight
-combat rule (attacks are blocked by Bone and alive NanoWalls — see
-simulation_core.py's _line_blocked).
+"""Example 7 of 8: defending, a fortress. Read after example_combat.py.
 
-Standing fortifications don't pay: a wall lasts 50 turns and costs 25,
-so keeping even a 3-cell arc up forever costs ~1.5 AZN/turn against a
-collector economy that nets a fraction of that. What does pay is
-*reactive* defense:
+THE PROBLEM
+  An attacker (like example_combat) shoots from 12 cells away, and most of
+  your bots can barely see past their own cell. Your needle starts losing
+  health before you even know someone is there.
 
-  1. A NanoExplorer (scan 30) parks on the needle as a watchtower —
-     without it the defender is blind: an attacker shoots from range 12
-     while everything else here sees barely past its own cell.
-  2. The NanoAI garrisons the needle. The moment the watchtower spots
-     an armed enemy closing in, the AI drops a NanoWall on the exact
-     needle-side cell of the firing line. Builds resolve before attacks
-     in the turn order, so the wall goes up before the shot lands, and
-     every shot after that logs "attack_blocked".
-  3. A one-off NanoBlocker on the center-facing cell slows anyone who
-     tries to walk around the wall instead.
+WHY NOT JUST BUILD WALLS EVERYWHERE?
+  A NanoWall costs 25 AZN and falls apart after 50 turns. Keeping walls up
+  all match costs more AZN than your collector brings in. So this strategy
+  waits, and builds walls only when an attack actually comes:
 
-Wall spend only happens during an actual raid, funded by the collector
-banking its surplus once the needle reaches a 40 pts/turn score floor.
+  1. A lookout. A NanoExplorer (sees 30 cells) parks on the needle and
+     spots raiders while they're still far away.
+  2. A wall at the right moment. The NanoAI stands on the needle. When the
+     lookout spots an armed enemy, the AI builds a NanoWall on the cell
+     next to the needle, right in the line of fire. Walls block shots, and
+     in each turn builds happen before attacks, so the wall is up before
+     the next shot lands.
+  3. A NanoBlocker on the side facing the middle of the map slows down
+     anyone trying to walk around.
+  4. The collector shoots back. The wall buys time; shooting back is what
+     drives the raider away.
+
+  It's the "turtle" corner of the game's rock-paper-scissors: it beats
+  the attacker, but a greedy two-needle economy out-scores it (see
+  example_full_roster.py).
+
+WHAT YOU'LL LEARN HERE
+  - Reacting to what you see (a threat) instead of following a fixed plan.
+  - A helper that walks a bot over and builds when it's in place (_go_build).
+  - A little geometry: which neighbouring cell is between the needle and
+    the enemy.
 """
 
 from __future__ import annotations
@@ -40,6 +51,8 @@ BUILD_BLOCKER_COST = 20
 BUILD_WALL_COST = 25
 
 
+# (NEEDLE_SCORE_FLOOR and WAR_CHEST are left over from an older version
+#  of this strategy; nothing uses them any more.)
 NEEDLE_SCORE_FLOOR = 10  # secure a 40 pts/turn floor before saving for walls
 WAR_CHEST = 60           # bank this much for reactive walls, then go back to scoring
 BUILD_EXPLORER_COST = 15
@@ -48,12 +61,15 @@ THREAT_RADIUS = 16  # react when an armed enemy gets this close to the needle
 
 class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
     def __init__(self) -> None:
-        self._spawn_pos: tuple[int, int] | None = None
+        """Runs once at the start."""
+        self._spawn_pos: tuple[int, int] | None = None   # where we started
 
     def choose_injection_point(self, map_info: MapInfo) -> tuple[int, int]:
+        """Where to start; the engine moves it into our zone if needed."""
         return (0, 0)
 
     def what_to_do_next(self, map_info: MapInfo, my_bots: list[BotProxy]) -> None:
+        """Every turn: NanoAI, then the lookout, then the collector."""
         nano_ai = self._find_bot(my_bots, "NanoAI")
         collector = self._find_bot(my_bots, "NanoCollector")
         needle = self._find_bot(my_bots, "NanoNeedle")
@@ -68,9 +84,12 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
 
         target_hp = self._nearest_unoccupied_hp(map_info, nano_ai.position)
 
-        # --- NanoAI build order: collector -> needle -> watchtower
-        # explorer -> blocker. After that it garrisons the needle and
-        # only spends when a raid actually comes. ---
+        # --- NanoAI build order: collector, needle, lookout explorer,
+        # blocker. After that it stands guard on the needle and only spends
+        # AZN when an attack actually comes. A wall during an attack jumps
+        # ahead of everything except the first two steps. ---
+
+        # Is an armed enemy close to our needle? (None if no needle yet.)
 
         threat = self._nearest_threat(map_info, needle.position) if needle is not None else None
 
@@ -88,7 +107,8 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
             else:
                 nano_ai.stop()
         elif needle is not None and threat is not None and map_info.azn_bank >= BUILD_WALL_COST:
-            # Raid response: wall the needle-side cell of the firing line.
+            # Under attack: build a wall on the needle's neighbour cell that
+            # faces the enemy, unless one of our walls is already there.
             shield_cell = self._intercept_cell(needle.position, threat["position"], map_info)
             if shield_cell is not None and not any(w.position == shield_cell for w in walls):
                 self._go_build(nano_ai, map_info, shield_cell, "NanoWall")
@@ -105,41 +125,34 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
             else:
                 nano_ai.stop()
         elif needle is not None and nano_ai.position != needle.position:
-            nano_ai.move_to(needle.position)  # garrison: stand on the needle, ready to build
+            nano_ai.move_to(needle.position)  # stand guard on the needle, ready to build
         else:
             nano_ai.stop()
 
-        # --- Watchtower: park on the needle. Its scan 30 is the alarm
-        # system; without it the first sign of a raid is the needle
-        # losing HP to an invisible attacker 12 cells away. ---
+        # --- Lookout: park the explorer on the needle. It's the alarm:
+        # without it, the first sign of an attack is the needle losing
+        # health to an enemy nobody can see. ---
         if watchtower is not None and needle is not None \
                 and watchtower.position != needle.position and not watchtower.has_path:
             watchtower.move_to(needle.position)
 
-        # --- NanoCollector: feed the needle up to its score floor, then
-        # switch to banking at the injection zone so the wall upkeep
-        # never runs dry. ---
+        # --- NanoCollector: shoot back if attacked, otherwise feed the needle. ---
 
         if collector is None:
             return
 
-        # Shoot back at a raider in range before doing economy. Without
-        # this the watchtower + reactive wall alone can't win the fight
-        # (measured: wall-without-shoot loses to example_combat 0/24) —
-        # the wall buys time, the return fire drives the raider off.
+        # Shoot back at a raider in range before anything else. In our
+        # tests, walls without shooting back lost to example_combat every
+        # time: the wall buys time, shooting back wins the fight.
         if self.shoot_back(map_info, collector):
             return
 
-        # Feed the needle and stay near it — do NOT trek off to bank AZN.
-        # The old war-chest banking (deliver surplus to spawn) pulled the
-        # collector away from the needle, so it was never positioned to
-        # shoot back at a raider, and lost to example_combat 0/24. The
-        # reactive walls are funded from the starting 150-AZN bank (which
-        # covers several walls before the raid arrives — the same way
-        # example_strategy_v2 defends without ever banking). Keeping the
-        # collector home to feed and shoot flips the matchup. It delivers
-        # small loads (5 AZN): the needle burns 1 AZN every 10 turns, so
-        # topping it up often keeps it scoring 20+ a turn.
+        # Feed the needle and stay near it, so the collector is always close
+        # enough to shoot back. (An older version sent it home to save AZN
+        # for walls; it was never there when the raider came, and lost.)
+        # The 150 AZN you start with pays for the walls. Small deliveries
+        # (5 AZN) keep the needle from running dry: it burns 1 AZN every
+        # 10 turns.
         nearest_azn = self._nearest_azn(map_info, collector.position)
         if needle is not None and collector.azn > 0 and (nearest_azn is None or collector.azn >= 5):
             if collector.position == needle.position:
@@ -154,6 +167,8 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
 
     def _go_build(self, nano_ai: BotProxy, map_info: MapInfo,
                    cell: tuple[int, int], bot_type: BuildableType) -> None:
+        """Build `bot_type` on `cell`: if the AI is next to it, build now;
+        otherwise walk to the best cell beside it (and build next time)."""
         if self._manhattan(nano_ai.position, cell) == 1:
             nano_ai.build(bot_type, cell)
             return
@@ -165,6 +180,10 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
 
     @staticmethod
     def _nearest_threat(map_info: MapInfo, needle_pos: tuple[int, int]) -> EnemyInfo | None:
+        """The closest armed enemy within THREAT_RADIUS of the needle, or None.
+
+        Only collectors can shoot, so other enemy bots don't count.
+        """
         best, best_d = None, THREAT_RADIUS
         for e in map_info.visible_enemies:
             if e["type"] != "NanoCollector":
@@ -177,8 +196,14 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
     @staticmethod
     def _intercept_cell(needle_pos: tuple[int, int], enemy_pos: tuple[int, int],
                          map_info: MapInfo) -> tuple[int, int] | None:
-        """The needle's neighbor cell in the enemy's direction — the first
-        cell every shot on the needle must cross."""
+        """The needle's neighbour cell in the enemy's direction: every shot
+        at the needle has to cross it, so a wall there blocks them all.
+
+        sx is +1, -1 or 0: "is the enemy to the right, left, or level?"
+        (True counts as 1 and False as 0, so True - False = 1.) sy does
+        the same up and down. Adding them to the needle's position gives
+        the neighbour on the enemy's side, diagonals included.
+        """
         sx = (enemy_pos[0] > needle_pos[0]) - (enemy_pos[0] < needle_pos[0])
         sy = (enemy_pos[1] > needle_pos[1]) - (enemy_pos[1] < needle_pos[1])
         c = (needle_pos[0] + sx, needle_pos[1] + sy)
@@ -193,11 +218,10 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
 
     @staticmethod
     def _shield_cells(needle_pos: tuple[int, int], map_info: MapInfo) -> list[tuple[int, int]]:
-        """Three cells on the map-center-facing side of the needle — the
-        two center-facing cardinals plus the diagonal between them. Shots
-        from the whole center-side quadrant have to cross one of these,
-        so keeping walls alive on them blanks that entire approach cone
-        (Bone and the map edge cover much of the rest on corner maps)."""
+        """Up to three cells beside the needle on the side facing the middle
+        of the map (where attackers come from): the two straight
+        neighbours on that side, and the diagonal between them. Cells off
+        the map or on bone are left out."""
         cx, cy = map_info.size[0] / 2, map_info.size[1] / 2
         sx = 1 if cx >= needle_pos[0] else -1
         sy = 1 if cy >= needle_pos[1] else -1
@@ -215,8 +239,11 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
                 cells.append(c)
         return cells
 
+    # --- helpers (the ones shared with example_strategy.py are explained there) ---
+
     @staticmethod
     def _find_bot(bots: list[BotProxy], type_name: str) -> BotProxy | None:
+        """The first live bot of this type, or None."""
         for bot in bots:
             if bot.type == type_name and bot.is_alive:
                 return bot
@@ -224,11 +251,11 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
 
     @staticmethod
     def _nearest_unoccupied_hp(map_info: MapInfo, from_pos: tuple[int, int]) -> HabitasPointInfo | None:
-        # Distance from the NanoAI's own actual position, not a hardcoded
-        # (0, 0) — see example_combat.py's identical fix for why: each
-        # player's real spawn corner depends on its own injection zone,
-        # confirmed via execution to differ when run as player 1 instead
-        # of player 0.
+        """The closest free Habitas Point to `from_pos`, or None.
+
+        Measure from where the bot really is, not from (0, 0): which
+        corner you start in depends on which side of the map you play.
+        """
         best, best_dist = None, math.inf
         for hp in map_info.habitas_points:
             if hp.owner_id != -1:
@@ -240,6 +267,7 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
 
     @staticmethod
     def _nearest_azn(map_info: MapInfo, from_pos: tuple[int, int]) -> AZNNodeInfo | None:
+        """The closest AZN node that isn't empty, or None."""
         best, best_dist = None, math.inf
         for node in map_info.azn_nodes:
             if node.quantity == 0:
@@ -252,6 +280,7 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
     @classmethod
     def _approach_pos(cls, target: tuple[int, int], from_pos: tuple[int, int],
                        map_info: MapInfo) -> tuple[int, int]:
+        """The walkable cell beside `target` that's closest to `from_pos`."""
         best, best_dist = from_pos, math.inf
         for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
             c = (target[0] + dx, target[1] + dy)
@@ -267,6 +296,7 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
 
     @staticmethod
     def _adjacent_free(pos: tuple[int, int], map_info: MapInfo) -> tuple[int, int]:
+        """A non-bone cell next to `pos` to build on, or (-1, -1) if none."""
         for dx, dy in [(1, 0), (0, 1), (-1, 0), (0, -1)]:
             c = (pos[0] + dx, pos[1] + dy)
             if c[0] < 0 or c[1] < 0 or c[0] >= map_info.size[0] or c[1] >= map_info.size[1]:
@@ -278,4 +308,5 @@ class ExampleDefense(ReactiveDefenseMixin, NanoStrategy):
 
     @staticmethod
     def _manhattan(a: tuple[int, int], b: tuple[int, int]) -> int:
+        """Steps between two cells with no diagonal moves."""
         return abs(a[0] - b[0]) + abs(a[1] - b[1])
