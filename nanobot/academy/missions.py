@@ -74,6 +74,7 @@ class Mission:
     opponent_name: str = "sleeping rival"
     seed: int = 7
     target_labels: dict = field(default_factory=dict)
+    book_file: str = ""       # set by book_mission(): play this file instead, save no progress
 
     @property
     def number(self) -> int:
@@ -85,6 +86,8 @@ class Mission:
 
     @property
     def work_path(self) -> str:
+        if self.book_file:
+            return self.book_file
         return os.path.join(WORK_DIR, f"{self.id}.py")
 
     def map_json(self) -> tuple[dict, dict]:
@@ -97,7 +100,7 @@ class Mission:
 
     def ensure_work_file(self) -> bool:
         """Create the player's file from the starter. True if it was created."""
-        if os.path.exists(self.work_path):
+        if self.book_file or os.path.exists(self.work_path):
             return False
         os.makedirs(WORK_DIR, exist_ok=True)
         with open(self.work_path, "w") as f:
@@ -832,6 +835,31 @@ class MyStrategy(NanoStrategy):
 
 MISSIONS: list[Mission] = [M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11]
 REAL_MAPS = {"11_final_exam": os.path.join(ROOT, "maps", "marrow_junction.json")}
+
+
+def playground_of(path: str) -> str | None:
+    """The mission id a book example names on its "Playground:" line, or None."""
+    import re
+    try:
+        with open(path) as f:
+            head = f.read(4000)
+    except OSError:
+        return None
+    found = re.search(r"^Playground:\s*(\S+)", head, re.M)
+    return found.group(1) if found else None
+
+
+def book_mission(path: str) -> Mission:
+    """The mission a book example plays on, set to run that file.
+
+    Raises ValueError if the file names no playground or an unknown one."""
+    import dataclasses
+    mission_id = playground_of(path)
+    by_id = {m.id: m for m in MISSIONS}
+    if mission_id not in by_id:
+        raise ValueError(f"{path}: no \"Playground: <mission id>\" line naming one of "
+                         + ", ".join(by_id))
+    return dataclasses.replace(by_id[mission_id], book_file=os.path.abspath(path))
 
 
 def map_path(m: Mission) -> str:

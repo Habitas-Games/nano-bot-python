@@ -542,8 +542,12 @@ class PlaybackViewer:
         self.btn_m_code_result = Button((0, 0, 10, 10), "Edit my code", on_click=self._edit_code_from_result)
         self.btn_m_hint = Button((0, 0, 10, 10), "Show a hint", on_click=self._show_mission_hint)
         if self.mission is not None:
-            self.btn_menu.text = "‹ Academy"
-            self.btn_menu.tooltip = "Back to the Academy (Esc)"
+            if self.mission.book_file:
+                self.btn_menu.text = "‹ Menu"
+                self.btn_menu.tooltip = "Back to the main menu (Esc)"
+            else:
+                self.btn_menu.text = "‹ Academy"
+                self.btn_menu.tooltip = "Back to the Academy (Esc)"
             self.btn_fit.rect.x = self.btn_m_hint_bar.rect.x - 60
             self.btn_live.rect.x = self.btn_fit.rect.x - 74
             self.timeline_rect.width = max(60, self.btn_fit.rect.left - 16 - self.timeline_rect.x)
@@ -731,7 +735,7 @@ class PlaybackViewer:
         # Slow enough to follow "what your code did" (v0.0.44): 2x for short
         # missions, 4x for the long ones, 8x for the full-match exam.
         self.speed_index = 5 if m.max_turns > 900 else (4 if m.max_turns > 450 else 3)
-        self._mission_hints = academy_progress.of(m.id)["hints"]
+        self._mission_hints = 0 if m.book_file else academy_progress.of(m.id)["hints"]
         self.overlay = None
         m.ensure_work_file()
         self.editor.load(m.work_path)
@@ -750,7 +754,8 @@ class PlaybackViewer:
         first = None
         if stars:
             first = max([t.met.get(i, 0) for i, g in enumerate(m.required) if g.kind == "event"] or [0])
-        academy_progress.record_attempt(m.id, stars, first)
+        if not m.book_file:          # book examples never touch Academy progress
+            academy_progress.record_attempt(m.id, stars, first)
         self._mission_runs += 1
         if self._mission_runs > 1:
             total = 1 + len(m.bonus)
@@ -910,7 +915,10 @@ class PlaybackViewer:
         if self._mission_hints >= len(hints):
             self._flash("That's every hint for this mission.")
             return
-        self._mission_hints = academy_progress.reveal_hint(self.mission.id, len(hints))
+        if self.mission.book_file:
+            self._mission_hints += 1
+        else:
+            self._mission_hints = academy_progress.reveal_hint(self.mission.id, len(hints))
         self._layout_result()
 
     def _next_mission(self):
@@ -2210,7 +2218,8 @@ class PlaybackViewer:
         for b in self._active_buttons():
             if b is not self.btn_menu:
                 b.draw(surface)
-        keys = "Enter next mission · " if self.mission_tracker and self.mission_tracker.stars() else "H hint · "
+        passed = self.mission_tracker and self.mission_tracker.stars()
+        keys = "Enter next mission · " if passed and self.on_next_mission else "H hint · "
         T.text(surface, keys + "change your code and press Ctrl+Enter to try again · Esc to look around",
                (self.result_rect.centerx, self.result_rect.bottom + 12), size=11, color=T.TEXT_DIM, anchor="midtop")
 

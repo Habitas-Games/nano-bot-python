@@ -108,6 +108,13 @@ errors in plain words. Your mission code lives in `academy/` (not part of the re
 Prefer reading? [`docs/learn_to_program.html`](docs/learn_to_program.html) teaches
 the same ideas in eight lessons.
 
+**Want a whole book?** [`nano-bot-book/`](nano-bot-book/README.md), *Program the
+Swarm*, teaches Python from zero for kids from about 10, teenagers and adult
+beginners, one idea per chapter, with bug hunts and challenges. Every example
+opens on its Academy map with `./run.sh --book nano-bot-book/code/ch01/first_order.py`
+and the tests check that it earns the stars the chapter promises. Chapters 0–4
+are written; the rest is planned in [`OUTLINE.md`](nano-bot-book/OUTLINE.md).
+
 **Starting your own strategy?** On the New match card, **+ New strategy** creates
 `strategies/my_strategy.py` from a commented starter, opens it in your editor,
 makes it Cyan and turns Live on.

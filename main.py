@@ -130,6 +130,13 @@ class App:
             self.playback.on_next_mission = lambda: self._start_mission(nxt)
         self.current = self.playback
 
+    def open_book_example(self, mission) -> None:
+        """main.py --book: a book example on its playground. Back leads to
+        the main menu; there is no next mission (the book says what's next)."""
+        self.playback = PlaybackViewer(self.screen.get_size(), mission=mission)
+        self.playback.on_back_to_menu = self._back_to_menu
+        self.current = self.playback
+
     def _back_to_menu(self) -> None:
         self.current = self.menu
 
@@ -199,13 +206,21 @@ def _parse_args(argv: list[str]):
                     help="the opponent (default: the example strategy)")
     ap.add_argument("--map", default="maps/marrow_junction.json", help="the map (default: Marrow Junction)")
     ap.add_argument("--seed", type=int, default=None, help="keep this seed for every rerun")
+    ap.add_argument("--book", metavar="EXAMPLE",
+                    help="open a nano-bot-book example on its Academy playground")
     return ap.parse_args(argv)
 
 
 if __name__ == "__main__":
     args = _parse_args(sys.argv[1:])
     app = App()
-    if args.play:
+    if args.book:
+        from nanobot.academy.missions import book_mission
+        try:
+            app.open_book_example(book_mission(args.book))
+        except ValueError as e:
+            sys.exit(str(e))
+    elif args.play:
         app.play_strategy(args.play, args.vs, args.map, args.seed)
     app.run()
     sys.exit(0)
