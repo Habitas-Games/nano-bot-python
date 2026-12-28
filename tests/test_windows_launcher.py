@@ -20,3 +20,30 @@ def test_run_bat_sets_up_and_passes_arguments_like_run_sh():
     targets = {w.split()[1] for w in bat.replace("||", "\n").splitlines() for w in [w.strip()] if w.startswith("goto ")}
     targets |= {part.split("goto ")[1].split()[0] for part in bat.splitlines() if "goto " in part}
     assert targets <= labels, targets - labels
+
+
+def test_every_text_file_is_read_and_written_as_utf8():
+    """Before Python 3.15, Windows opens text files as cp1252 unless told
+    otherwise, and the book, maps and Academy files contain "·", "→", "—".
+    Every open()/read_text()/write_text() in the game and tools says UTF-8."""
+    import ast
+    import glob
+    missing = []
+    files = glob.glob(os.path.join(ROOT, "nanobot", "**", "*.py"), recursive=True)
+    files += glob.glob(os.path.join(ROOT, "tools", "*.py")) + glob.glob(os.path.join(ROOT, "*.py"))
+    for path in files:
+        tree = ast.parse(open(path, encoding="utf-8").read())
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            f = node.func
+            name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
+            is_builtin_open = isinstance(f, ast.Name) and name == "open"
+            if not (is_builtin_open or name in ("read_text", "write_text")):
+                continue
+            modes = [a.value for a in node.args[1:2] if isinstance(a, ast.Constant)]
+            if any("b" in str(m) for m in modes):
+                continue
+            if not any(k.arg == "encoding" for k in node.keywords):
+                missing.append(f"{os.path.relpath(path, ROOT)}:{node.lineno}")
+    assert not missing, missing

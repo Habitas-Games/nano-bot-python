@@ -326,6 +326,17 @@ class FilePickerModal:
         pygame.draw.rect(surface, (110, 116, 134), (x, thumb_y, 4, thumb_h), border_radius=2)
 
 
+def shown_path(path: str, root: str) -> str:
+    """A path to show a player: relative to the game folder when it's inside
+    it, always with "/". On Windows a file on another drive (the game on D:,
+    the file on C:) has no relative path, so it's shown in full."""
+    try:
+        rel = os.path.relpath(path, root)
+    except ValueError:
+        rel = os.path.abspath(path)
+    return rel.replace("\\", "/")
+
+
 def _basename(path: str) -> str:
     return path.replace("\\", "/").rsplit("/", 1)[-1]
 

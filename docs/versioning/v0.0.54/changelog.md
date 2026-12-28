@@ -20,3 +20,14 @@
   (`.github/workflows/tests.yml`) runs on every push: it starts the game
   from scratch with `run.bat` on Windows (and `run.sh` on Linux), then the
   whole test suite, on Python 3.12 and 3.14.
+- **Windows fixes found by the new workflow:**
+  - The Academy and the match screen crashed on Windows when the game and
+    your mission file were on different drives (say the game on D:, your
+    files on C:): they tried to show the file's path relative to the game
+    folder, which Windows can't do across drives. Paths now fall back to
+    the full path, always written with "/".
+  - Every map, replay, Academy file, book example and setting is now read
+    and written as UTF-8. Before Python 3.15, Windows otherwise uses its
+    old cp1252 encoding, so `run --book` on a book example with "·" in it
+    could crash. A test now checks every file the game opens.
+  - The book's page navigation is written with "/" links on every system.

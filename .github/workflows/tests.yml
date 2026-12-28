@@ -21,7 +21,6 @@ jobs:
     env:
       SDL_VIDEODRIVER: dummy      # no screen on the runner
       SDL_AUDIODRIVER: dummy
-      PYTHONUTF8: "1"
       PY_PYTHON: ${{ matrix.python }}   # which Python run.bat's py launcher picks
     steps:
       - uses: actions/checkout@v4

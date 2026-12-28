@@ -34,18 +34,18 @@ class TestFailureTolerance:
         assert user_prefs.get("last_map", "fallback") == "fallback"
 
     def test_corrupt_json_returns_defaults_not_raises(self, prefs_file):
-        prefs_file.write_text("{not json!")
+        prefs_file.write_text("{not json!", encoding="utf-8")
         assert user_prefs.load() == {}
 
     def test_non_object_json_returns_defaults(self, prefs_file):
-        prefs_file.write_text(json.dumps(["a", "list"]))
+        prefs_file.write_text(json.dumps(["a", "list"]), encoding="utf-8")
         assert user_prefs.load() == {}
 
 
 class TestExistenceFilters:
     def test_existing_file_filters_stale_paths(self, prefs_file, tmp_path):
         real = tmp_path / "real.py"
-        real.write_text("# hi")
+        real.write_text("# hi", encoding="utf-8")
         user_prefs.update(last_map=str(real))
         assert user_prefs.existing_file("last_map") == str(real)
         real.unlink()
@@ -53,7 +53,7 @@ class TestExistenceFilters:
 
     def test_existing_files_drops_only_the_stale_ones(self, prefs_file, tmp_path):
         a = tmp_path / "a.py"
-        a.write_text("")
+        a.write_text("", encoding="utf-8")
         user_prefs.update(last_strategies=[str(a), str(tmp_path / "gone.py")])
         assert user_prefs.existing_files("last_strategies") == [str(a)]
 

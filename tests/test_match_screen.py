@@ -196,7 +196,7 @@ class TestResult:
 
     def test_bad_replay_file_does_not_crash(self, screen, isolated):
         bad = isolated / "nope.json"
-        bad.write_text("{}")
+        bad.write_text("{}", encoding="utf-8")
         v = _viewer(screen)
         v._load_picked_replay(str(bad))
         assert v.overlay == "setup"

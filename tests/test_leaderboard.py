@@ -117,7 +117,7 @@ class TestSaveToFile:
         lb.add_result(result(winner_id=0, scores={0: 50, 1: 10}))
         path = str(tmp_path / "results.json")
         lb.save_to_file(path)
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
         assert "entries" in data
         assert "generated" in data

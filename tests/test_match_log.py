@@ -96,7 +96,7 @@ class TestLoadErrorHandling:
 
     def test_malformed_json_returns_none_not_raises(self, tmp_path):
         path = tmp_path / "bad.json"
-        path.write_text("{not valid json")
+        path.write_text("{not valid json", encoding="utf-8")
         assert MatchLog.load_from_file(str(path)) is None
 
     def test_valid_json_array_returns_none_not_raises(self, tmp_path):
@@ -104,17 +104,17 @@ class TestLoadErrorHandling:
         # JSONDecodeError but every data.get(...) call would crash with
         # an AttributeError on a list otherwise.
         path = tmp_path / "wrong_shape.json"
-        path.write_text(json.dumps([1, 2, 3]))
+        path.write_text(json.dumps([1, 2, 3]), encoding="utf-8")
         assert MatchLog.load_from_file(str(path)) is None
 
     def test_valid_json_string_returns_none_not_raises(self, tmp_path):
         path = tmp_path / "wrong_shape.json"
-        path.write_text(json.dumps("just a string"))
+        path.write_text(json.dumps("just a string"), encoding="utf-8")
         assert MatchLog.load_from_file(str(path)) is None
 
     def test_missing_optional_fields_use_defaults(self, tmp_path):
         path = tmp_path / "minimal.json"
-        path.write_text(json.dumps({}))
+        path.write_text(json.dumps({}), encoding="utf-8")
         log = MatchLog.load_from_file(str(path))
         assert log is not None
         assert log.map_name == ""

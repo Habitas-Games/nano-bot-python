@@ -47,7 +47,7 @@ from nanobot.ui.academy import mission_ui
 from nanobot.ui.academy import code_panel
 from nanobot.ui.academy.code_editor import CodeEditor
 from nanobot.ui.playback.arena import Arena, bake_terrain
-from nanobot.ui.widgets import Button, FileBrowserModal, FilePickerModal, draw_hover_tooltips
+from nanobot.ui.widgets import Button, FileBrowserModal, FilePickerModal, draw_hover_tooltips, shown_path
 
 CELL_SIZE = 14
 TOP_H = 64
@@ -838,7 +838,7 @@ class PlaybackViewer:
         pygame.draw.line(surface, T.LINE, hr.bottomleft, hr.bottomright)
         name = "your code"
         if self.editor.path:
-            rel = os.path.relpath(self.editor.path, _ROOT)
+            rel = shown_path(self.editor.path, _ROOT)
             name = rel if not rel.startswith("..") else os.path.basename(self.editor.path)
         name = T.ellipsize(name, 12, self.btn_run.rect.x - hr.x - 40)
         T.text(surface, "YOUR CODE", (hr.x + 14, hr.y + 8), size=10, color=T.TEXT_DIM, bold=True)
@@ -913,7 +913,7 @@ class PlaybackViewer:
 
     def _open_mission_code(self):
         err = lab.open_in_editor(self.mission.work_path)
-        self._flash(err or f"Opening {os.path.relpath(self.mission.work_path, _ROOT)}…")
+        self._flash(err or f"Opening {shown_path(self.mission.work_path, _ROOT)}…")
 
     def _show_mission_hint(self):
         hints = self.mission.hints
@@ -1190,7 +1190,7 @@ class PlaybackViewer:
             path = os.path.join(STRATEGIES_DIR, f"my_strategy_{n}.py")
         try:
             os.makedirs(STRATEGIES_DIR, exist_ok=True)
-            with open(path, "w") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 f.write(NEW_STRATEGY)
         except OSError as e:
             self._flash(f"Couldn't create {os.path.basename(path)}: {e}")
@@ -1827,7 +1827,7 @@ class PlaybackViewer:
             w = min(400, self.canvas_rect.width - 24)
             rect = pygame.Rect(self.canvas_rect.x + 12, py, w, mission_ui.mission_card_height(rows))
             mission_ui.draw_mission_card(surface, rect, self.mission, rows, 0 if self._preview else frame["turn"],
-                                         os.path.relpath(self.mission.work_path, _ROOT))
+                                         shown_path(self.mission.work_path, _ROOT))
             self._mission_card_rect = rect
             py = rect.bottom + 8
         if self.live and self.mission is None:

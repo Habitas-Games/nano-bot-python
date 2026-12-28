@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import posixpath
 import re
 import sys
 
@@ -45,7 +46,8 @@ def short_title(page: str) -> str:
 
 
 def link(from_page: str, to_page: str) -> str:
-    return os.path.relpath(os.path.join(BOOK, to_page), os.path.dirname(os.path.join(BOOK, from_page)))
+    # Markdown links use "/" on every system (os.path would give "\\" on Windows).
+    return posixpath.relpath("/" + to_page, "/" + posixpath.dirname(from_page))
 
 
 def bar(pages: list[str], i: int) -> str:

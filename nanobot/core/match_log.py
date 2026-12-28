@@ -60,7 +60,7 @@ class MatchLog:
         if directory and not os.path.exists(directory):
             os.makedirs(directory, exist_ok=True)
         try:
-            with open(path, "w") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 json.dump(self.to_dict(), f, indent="\t")
         except OSError as e:
             # Confirmed reachable, not hypothetical: TournamentRunner calls
@@ -94,7 +94,7 @@ class MatchLog:
         if not os.path.exists(path):
             print(f"MatchLog: file not found: {path}")
             return None
-        with open(path, "r") as f:
+        with open(path, "r", encoding="utf-8") as f:
             try:
                 data = json.load(f)
             except json.JSONDecodeError as e:

@@ -25,7 +25,7 @@ def reset_registry_cache():
 
 def point_at(tmp_path, content: str) -> str:
     path = tmp_path / "bot_types.json"
-    path.write_text(content)
+    path.write_text(content, encoding="utf-8")
     registry.DATA_PATH = str(path)
     registry._loaded = False
     registry._data = {}

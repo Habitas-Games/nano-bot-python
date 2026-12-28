@@ -21,7 +21,7 @@ EXAMPLES = sorted(glob.glob(os.path.join(BOOK, "code", "**", "*.py"), recursive=
 
 
 def stars_promised(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         found = re.search(r"^Stars:\s*(\d+)", f.read(4000), re.M)
     return int(found.group(1)) if found else None
 
@@ -58,8 +58,8 @@ def test_example_earns_the_stars_it_promises(path):
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda p: os.path.relpath(p, BOOK))
 def test_example_says_how_to_run_it(path):
-    rel = os.path.relpath(path, ROOT)
-    with open(path) as f:
+    rel = os.path.relpath(path, ROOT).replace("\\", "/")     # the book writes "/" on every system
+    with open(path, encoding="utf-8") as f:
         assert f"./run.sh --book {rel}" in f.read(4000)
 
 
@@ -72,7 +72,7 @@ def test_book_mission_plays_the_book_file_and_never_the_academy_one():
 
 def test_unknown_playground_is_a_clear_error(tmp_path):
     p = tmp_path / "x.py"
-    p.write_text('"""Playground: 99_nope"""\n')
+    p.write_text('"""Playground: 99_nope"""\n', encoding="utf-8")
     with pytest.raises(ValueError, match="Playground"):
         M.book_mission(str(p))
 

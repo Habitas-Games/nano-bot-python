@@ -20,7 +20,7 @@ KNOWN_KEYS = ("last_map_dir", "last_strategy_dir", "last_map", "last_strategies"
 
 def load() -> dict:
     try:
-        with open(PREFS_PATH, "r") as f:
+        with open(PREFS_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
         return data if isinstance(data, dict) else {}
     except (OSError, json.JSONDecodeError):
@@ -37,7 +37,7 @@ def update(**kwargs) -> None:
     data = load()
     data.update(kwargs)
     try:
-        with open(PREFS_PATH, "w") as f:
+        with open(PREFS_PATH, "w", encoding="utf-8") as f:
             json.dump(data, f, indent="\t")
     except OSError as e:
         print(f"user_prefs: could not save {PREFS_PATH}: {e}")

@@ -62,13 +62,13 @@ class TestMissions:
             assert os.path.exists(m.opponent), m.id
             if m.art:
                 data, _ = m.map_json()
-                with open(m.map_path) as f:
+                with open(m.map_path, encoding="utf-8") as f:
                     assert json.load(f) == data, f"{m.id}: run python tools/build_academy_maps.py"
 
     @pytest.mark.parametrize("m", M.MISSIONS, ids=lambda m: m.id)
     def test_starter_loads_and_does_not_pass(self, m, tmp_path):
         path = tmp_path / f"{m.id}.py"
-        path.write_text(m.starter)
+        path.write_text(m.starter, encoding="utf-8")
         instance, err = load_strategy(str(path))
         assert err is None and instance is not None
         log, t = run_mission(m, str(path))
@@ -149,13 +149,13 @@ class TestHints:
         p = tmp_path / "s.py"
         p.write_text("from nanobot.api.nano_strategy import NanoStrategy\n\n"
                      "class S(NanoStrategy):\n    def what_to_do_next(self, map_info, my_bots):\n"
-                     "        my_bots[0].moveto((1, 1))\n")
+                     "        my_bots[0].moveto((1, 1))\n", encoding="utf-8")
         log, _ = run_mission(M.MISSIONS[0], str(p))
         assert "move_to" in log.errors[0]["hint"]
 
     def test_file_without_a_strategy_class_gets_a_hint(self, tmp_path):
         p = tmp_path / "s.py"
-        p.write_text("x = 1\n")
+        p.write_text("x = 1\n", encoding="utf-8")
         _, err = load_strategy(str(p))
         assert "NanoStrategy" in err["hint"]
 
@@ -225,13 +225,13 @@ class TestScreens:
         a = AcademyScreen(SIZE)
         m = M.MISSIONS[0]
         m.ensure_work_file()
-        with open(m.work_path, "w") as f:
+        with open(m.work_path, "w", encoding="utf-8") as f:
             f.write("changed")
         a.refresh()
         a.btn_reset.on_click()
-        assert open(m.work_path).read() == "changed"
+        assert open(m.work_path, encoding="utf-8").read() == "changed"
         a.btn_reset.on_click()
-        assert open(m.work_path).read() == m.starter
+        assert open(m.work_path, encoding="utf-8").read() == m.starter
 
     def test_mission_run_fail_hint_then_pass_and_next(self, screen, isolated):
         tmp, opened = isolated
@@ -264,14 +264,14 @@ class TestScreens:
         assert progress.of(m.id)["hints"] == 1
         v.draw(screen)
         # Type a working version in the editor and press Ctrl+Enter.
-        with open(os.path.join(SOLUTIONS, "01_hello_bot.py")) as f:
+        with open(os.path.join(SOLUTIONS, "01_hello_bot.py"), encoding="utf-8") as f:
             src = f.read()
         v.overlay = None
         v.editor.set_text(src)
         v.editor.dirty = True
         v.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, mod=pygame.KMOD_CTRL, unicode="\r"))
         assert v.running_match and not v.editor.dirty
-        with open(m.work_path) as f:
+        with open(m.work_path, encoding="utf-8") as f:
             assert f.read().strip() == src.strip()   # Run saved it
         wait(v, screen)
         assert v.mission_tracker.stars() == 3 and progress.of(m.id)["stars"] == 3
@@ -384,7 +384,7 @@ class TestCodingInTheGame:
             "        print('step', self.step)\n"
             "        my_bots[0].move_to((5, 5))\n"
             "        if self.step == 3:\n"
-            "            [][self.step]\n")
+            "            [][self.step]\n", encoding="utf-8")
         m = load_from_file(os.path.join(ROOT, "maps", "marrow_junction.json"))
         log = SimulationCore(m, [str(src), str(src)], seed=1, max_turns=4, trace=True).run()
         t1 = log.frames[0]["trace"]["0"]

@@ -15,7 +15,7 @@ from nanobot.core.simulation_core import _load_strategy_instance
 
 def write_strategy(tmp_path, filename, source):
     path = tmp_path / filename
-    path.write_text(textwrap.dedent(source))
+    path.write_text(textwrap.dedent(source), encoding="utf-8")
     return str(path)
 
 

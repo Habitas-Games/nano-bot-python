@@ -115,7 +115,7 @@ def test_field_edits_update_count_and_persist(ts, scratch):
     assert again.competitors == ts.competitors
     assert again.selected_maps == one_map()
     assert again.both_sides is True
-    prefs = json.loads((scratch / "prefs.json").read_text())
+    prefs = json.loads((scratch / "prefs.json").read_text(encoding="utf-8"))
     assert "tournament_field" in prefs
 
 
@@ -185,7 +185,7 @@ def test_clicking_a_result_watches_its_replay(ts):
 
 def test_broken_map_shows_as_error_and_run_finishes(ts, scratch):
     bad = scratch / "broken.json"
-    bad.write_text("{ not json")
+    bad.write_text("{ not json", encoding="utf-8")
     ts._add_competitors(STRATS[:2])
     ts.selected_maps = []
     ts._add_maps([str(bad)])

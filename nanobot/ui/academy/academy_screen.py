@@ -19,7 +19,7 @@ from nanobot.ui import theme as T
 from nanobot.ui.academy import mission_ui as MU
 from nanobot.ui.playback import lab
 from nanobot.ui.playback.lab import wrap
-from nanobot.ui.widgets import Button, draw_hover_tooltips
+from nanobot.ui.widgets import Button, draw_hover_tooltips, shown_path
 
 TOP_H = 64
 
@@ -117,7 +117,7 @@ class AcademyScreen:
         m.reset_work_file()
         self._confirm_reset = False
         self._sync_buttons()
-        self._flash(f"{os.path.relpath(m.work_path, ROOT)} is back to the starting code.")
+        self._flash(f"{shown_path(m.work_path, ROOT)} is back to the starting code.")
 
     def _flash(self, msg: str):
         self.toast = msg
@@ -266,7 +266,7 @@ class AcademyScreen:
             T.text(surface, T.ellipsize(g.text, 13, w - 30), (x + 24, y), size=13,
                    color=T.TEXT if not bonus else T.TEXT_DIM)
             y += 23
-        rel = os.path.relpath(m.work_path, ROOT)
+        rel = shown_path(m.work_path, ROOT)
         if p["attempts"]:
             info = f"Your file: {rel} · {p['attempts']} run{'s' if p['attempts'] != 1 else ''}"
         elif os.path.exists(m.work_path):

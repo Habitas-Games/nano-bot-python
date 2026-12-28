@@ -43,7 +43,7 @@ def string_to_stream(s: str) -> StreamDir:
 
 def load_from_file(path: str) -> MapData | None:
     try:
-        with open(path, "r") as f:
+        with open(path, "r", encoding="utf-8") as f:
             text = f.read()
     except OSError as e:
         print(f"MapLoader: could not open {path}: {e}")
@@ -228,7 +228,7 @@ def save_to_file(m: MapData, path: str, map_name: str | None = None, starting_az
     if directory and not os.path.exists(directory):
         os.makedirs(directory, exist_ok=True)
     try:
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(create_json(m, map_name, starting_azn), f, indent="\t")
     except OSError as e:
         print(f"MapLoader: could not save to {path}: {e}")

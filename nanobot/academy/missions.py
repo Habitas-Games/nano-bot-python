@@ -109,13 +109,13 @@ class Mission:
         if self.book_file or os.path.exists(self.work_path):
             return False
         os.makedirs(WORK_DIR, exist_ok=True)
-        with open(self.work_path, "w") as f:
+        with open(self.work_path, "w", encoding="utf-8") as f:
             f.write(self.starter)
         return True
 
     def reset_work_file(self) -> None:
         os.makedirs(WORK_DIR, exist_ok=True)
-        with open(self.work_path, "w") as f:
+        with open(self.work_path, "w", encoding="utf-8") as f:
             f.write(self.starter)
 
     def tracker(self) -> G.Tracker:
@@ -872,7 +872,7 @@ def playground_of(path: str) -> str | None:
     """The mission id a book example names on its "Playground:" line, or None."""
     import re
     try:
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             head = f.read(4000)
     except OSError:
         return None

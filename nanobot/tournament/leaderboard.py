@@ -57,7 +57,7 @@ class Leaderboard:
         if directory and not os.path.exists(directory):
             os.makedirs(directory, exist_ok=True)
         try:
-            with open(path, "w") as f:
+            with open(path, "w", encoding="utf-8") as f:
                 json.dump({
                     "generated": datetime.datetime.now().isoformat(),
                     "entries": self.get_sorted(),

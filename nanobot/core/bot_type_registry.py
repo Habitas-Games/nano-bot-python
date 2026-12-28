@@ -18,7 +18,7 @@ def _load() -> None:
     if not os.path.exists(DATA_PATH):
         print(f"BotTypeRegistry: data file not found: {DATA_PATH}")
         return
-    with open(DATA_PATH, "r") as f:
+    with open(DATA_PATH, "r", encoding="utf-8") as f:
         try:
             parsed = json.load(f)
         except json.JSONDecodeError as e:

@@ -21,7 +21,7 @@ def main() -> None:
     for m in MISSIONS:
         if not m.art:
             continue
-        with open(m.map_path, "w") as f:
+        with open(m.map_path, "w", encoding="utf-8") as f:
             f.write(render(m))
         print("wrote", os.path.relpath(m.map_path))
 

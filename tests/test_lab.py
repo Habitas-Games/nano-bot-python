@@ -31,7 +31,7 @@ HEADER = "from nanobot.api.nano_strategy import NanoStrategy\n\n"
 
 def _write(tmp_path, name, body):
     p = tmp_path / name
-    p.write_text(HEADER + textwrap.dedent(body))
+    p.write_text(HEADER + textwrap.dedent(body), encoding="utf-8")
     return str(p)
 
 
@@ -75,12 +75,12 @@ class TestNotes:
 
     def test_notes_do_not_change_the_match(self, tmp_path):
         quiet = (tmp_path / "quiet.py")
-        src = open(STARTER).read()
+        src = open(STARTER, encoding="utf-8").read()
         # Same strategy with every note call removed.
         import re
         stripped = re.sub(r"^\s*(\w+\.say\(.*\)|self\.mark\(.*\)|self\.line\(.*\))\s*$", "", src, flags=re.M)
         assert stripped != src
-        quiet.write_text(stripped)
+        quiet.write_text(stripped, encoding="utf-8")
         a = _run([STARTER, COMBAT], seed=11)
         b = _run([str(quiet), COMBAT], seed=11)
         assert a.final_scores == b.final_scores and a.total_turns == b.total_turns
@@ -103,7 +103,7 @@ class TestCrashReports:
         e = log.errors[0]
         assert e["turn"] == 5
         assert e["message"] == "KeyError: 'missing'"
-        want = open(path).read().splitlines().index('        return {}["missing"]') + 1
+        want = open(path, encoding="utf-8").read().splitlines().index('        return {}["missing"]') + 1
         assert e["line"] == want
         assert e["count"] == log.total_turns - 4  # every turn from 5 on was lost
         assert "simulation_core" not in e["traceback"]
@@ -148,7 +148,7 @@ class TestBench:
 
     def test_a_broken_map_is_an_error_not_a_crash(self, tmp_path):
         bad = tmp_path / "bad.json"
-        bad.write_text("[]")
+        bad.write_text("[]", encoding="utf-8")
         b = Bench(STARTER, [COMBAT], [str(bad)], workers=1)
         b.start()
         b.wait()
@@ -238,8 +238,8 @@ class TestMatchScreen:
         v._jump_to_turn(30)
         _key(v, pygame.K_l)
         assert v.live
-        fixed = open(mine).read().replace('return {}["missing"]', "return None")
-        with open(mine, "w") as f:
+        fixed = open(mine, encoding="utf-8").read().replace('return {}["missing"]', "return None")
+        with open(mine, "w", encoding="utf-8") as f:
             f.write(fixed)
         os.utime(mine, (time.time() + 5, time.time() + 5))
         v.update(0.6)
@@ -258,10 +258,10 @@ class TestMatchScreen:
         strategies = isolated / "strategies"
         strategies.mkdir()
         for src in (STARTER, COMBAT):
-            (strategies / os.path.basename(src)).write_text(open(src).read())
+            (strategies / os.path.basename(src)).write_text(open(src, encoding="utf-8").read())
         maps = isolated / "maps"
         maps.mkdir()
-        (maps / "m.json").write_text(open(MAP).read())
+        (maps / "m.json").write_text(open(MAP, encoding="utf-8").read())
         monkeypatch.setattr(pv, "STRATEGIES_DIR", str(strategies))
         monkeypatch.setattr(pv, "MAPS_DIR", str(maps))
         v = pv.PlaybackViewer(SIZE)

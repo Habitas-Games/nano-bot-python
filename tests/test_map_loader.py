@@ -126,14 +126,14 @@ class TestLoadFromFile:
 
     def test_invalid_json_returns_none(self, tmp_path):
         bad = tmp_path / "bad.json"
-        bad.write_text("{not valid json")
+        bad.write_text("{not valid json", encoding="utf-8")
         assert map_loader.load_from_file(str(bad)) is None
 
     def test_default_density_applies_to_unlisted_cells(self, tmp_path):
         path = tmp_path / "m.json"
         path.write_text(json.dumps({
             "width": 3, "height": 3, "default_density": "high", "cells": [],
-        }))
+        }), encoding="utf-8")
         m = map_loader.load_from_file(str(path))
         assert all(c["density"] == Density.HIGH for c in m._cells)
 
@@ -142,7 +142,7 @@ class TestLoadFromFile:
         path.write_text(json.dumps({
             "width": 3, "height": 3, "default_density": "low",
             "cells": [{"x": 1, "y": 1, "density": "bone"}],
-        }))
+        }), encoding="utf-8")
         m = map_loader.load_from_file(str(path))
         assert m.get_cell(1, 1)["density"] == Density.BONE
         assert m.get_cell(0, 0)["density"] == Density.LOW
@@ -152,7 +152,7 @@ class TestLoadFromFile:
         path.write_text(json.dumps({
             "width": 2, "height": 2,
             "cells": [{"x": 99, "y": 99, "density": "high"}],
-        }))
+        }), encoding="utf-8")
         m = map_loader.load_from_file(str(path))
         assert m is not None  # must not crash on an out-of-range cell
 
@@ -161,7 +161,7 @@ class TestLoadFromFile:
         path.write_text(json.dumps({
             "width": 10, "height": 10,
             "injection_zones": [{"player": 0, "x1": 2, "y1": 3, "x2": 5, "y2": 4}],
-        }))
+        }), encoding="utf-8")
         m = map_loader.load_from_file(str(path))
         # x1..x2 inclusive spans 4 cells (2,3,4,5); y1..y2 inclusive spans 2 cells (3,4)
         assert m.injection_zones[0]["rect"] == (2, 3, 4, 2)
@@ -171,13 +171,13 @@ class TestLoadFromFile:
         # attribute at all, so a map declaring a non-default budget had it
         # silently discarded on load.
         path = tmp_path / "m.json"
-        path.write_text(json.dumps({"width": 5, "height": 5, "starting_azn": 999}))
+        path.write_text(json.dumps({"width": 5, "height": 5, "starting_azn": 999}), encoding="utf-8")
         m = map_loader.load_from_file(str(path))
         assert m.starting_azn == 999
 
     def test_missing_starting_azn_defaults_to_150(self, tmp_path):
         path = tmp_path / "m.json"
-        path.write_text(json.dumps({"width": 5, "height": 5}))
+        path.write_text(json.dumps({"width": 5, "height": 5}), encoding="utf-8")
         m = map_loader.load_from_file(str(path))
         assert m.starting_azn == 150
 
@@ -325,7 +325,7 @@ class TestBonusHoldAll:
         path = str(tmp_path / "m.json")
         map_loader.save_to_file(populated_map, path)
         import json as _json
-        data = _json.load(open(path))
+        data = _json.load(open(path, encoding="utf-8"))
         data["bonus_hold_all"] = -10
-        _json.dump(data, open(path, "w"))
+        _json.dump(data, open(path, "w", encoding="utf-8"))
         assert map_loader.load_from_file(path).bonus_hold_all == 0

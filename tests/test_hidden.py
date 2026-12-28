@@ -57,7 +57,7 @@ def test_hidden_survives_save_and_load(tmp_path):
     sim = make()
     path = str(tmp_path / "h.json")
     assert save_to_file(sim._map, path)
-    data = json.load(open(path))
+    data = json.load(open(path, encoding="utf-8"))
     assert [p.get("hidden", False) for p in data["habitas_points"]] == [False, True]
     assert [n.get("hidden", False) for n in data["azn_nodes"]] == [False, True]
     m = load_from_file(path)
