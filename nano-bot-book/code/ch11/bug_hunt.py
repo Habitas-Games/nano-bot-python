@@ -3,6 +3,7 @@
 Playground: 07_spread_out
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch11/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch11/bug_hunt.py
 
 What happens: the NanoAI should plant five needles. It never moves.
 There is one mistake. Read the variables in the crash report.

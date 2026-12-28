@@ -3,6 +3,7 @@
 Playground: 06_production_line
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch19_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch19_challenge.py
 
 What happens: my_own_class.py with one new memory in the Hauler: how
 many turns it has spent on its node, collecting.

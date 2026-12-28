@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch02/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch02/bug_hunt.py
 
 What happens: a crash on the very first turn. Python is very picky about
 spelling. Can you spot the name it doesn't know?

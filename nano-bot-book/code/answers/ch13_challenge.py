@@ -3,6 +3,7 @@
 Playground: 09_fog_of_war
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch13_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch13_challenge.py
 
 What happens: search.py, plus a map of the plan. Every stop on the
 route is marked with its number, so you can see the whole zig-zag

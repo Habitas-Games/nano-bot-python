@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch16/mystery.py
+Windows: run --book nano-bot-book/code/ch16/mystery.py
 
 What happens: a friend's version of Chapter 15's strategy. No crash, no
 error, everything looks busy... and it loses. Why?

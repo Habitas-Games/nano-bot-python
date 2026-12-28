@@ -3,6 +3,7 @@
 Playground: 06_production_line
 Stars: 2
 Run it:  ./run.sh --book nano-bot-book/code/ch10/one_job_for_all.py
+Windows: run --book nano-bot-book/code/ch10/one_job_for_all.py
 
 What happens: the same as production_line.py, but all three collectors
 share ONE job, self.job. When one is full, they all switch.

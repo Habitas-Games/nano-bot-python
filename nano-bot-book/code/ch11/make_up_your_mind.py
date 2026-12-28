@@ -3,6 +3,7 @@
 Playground: 07_spread_out
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch11/make_up_your_mind.py
+Windows: run --book nano-bot-book/code/ch11/make_up_your_mind.py
 
 What happens: farthest first again, but now the NanoAI REMEMBERS the
 point it chose, in self.target. It only chooses again when that point

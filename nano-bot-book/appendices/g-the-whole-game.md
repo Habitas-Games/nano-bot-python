@@ -12,7 +12,7 @@ tournament.
 
 ## The main menu
 
-Start the game with `./run.sh` (no `--book`). The menu has:
+Start the game with `./run.sh` (Windows: `run`), no `--book`. The menu has:
 
 | Button | What it does |
 |---|---|
@@ -54,8 +54,13 @@ Keys worth knowing:
 To start a match with your own file from the terminal:
 
 ```bash
+# Linux, macOS
 ./run.sh --play strategies/my_strategy.py
 ./run.sh --play strategies/my_strategy.py --vs strategies/example_combat.py --map maps/bone_maze.json
+
+# Windows
+run --play strategies/my_strategy.py
+run --play strategies/my_strategy.py --vs strategies/example_combat.py --map maps/bone_maze.json
 ```
 
 Your strategy files go in the `strategies/` folder. Eight example

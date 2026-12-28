@@ -3,6 +3,7 @@
 Playground: 08_immune_patrol
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch12_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch12_challenge.py
 
 What happens: fight_back.py, plus a count. The collector counts the
 turns it spends shooting. Whenever no immune cell is in reach, the

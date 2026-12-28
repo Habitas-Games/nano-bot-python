@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch01/talking_bot.py
+Windows: run --book nano-bot-book/code/ch01/talking_bot.py
 
 What happens: the bot walks to the goal, talks, and rings the goal cell.
 That earns all three stars.

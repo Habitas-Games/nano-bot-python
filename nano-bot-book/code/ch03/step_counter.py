@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch03/step_counter.py
+Windows: run --book nano-bot-book/code/ch03/step_counter.py
 
 What happens: the bot counts how many times it has been asked what to do.
 The count lives on self, so it is still there next turn.

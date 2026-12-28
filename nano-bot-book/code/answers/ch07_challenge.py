@@ -3,6 +3,7 @@
 Playground: 04_the_nearest_one
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch07_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch07_challenge.py
 
 Plant on the nearest point, and draw a line to every other point.
 """

@@ -3,6 +3,7 @@
 Playground: book_starved_marrow
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch18/from_where_i_am.py
+Windows: run --book nano-bot-book/code/ch18/from_where_i_am.py
 
 What happens: the_clock.py with ONE word changed: each collector picks the
 node nearest to where IT is standing now, not the node nearest its

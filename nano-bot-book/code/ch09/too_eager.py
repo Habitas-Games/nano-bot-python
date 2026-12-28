@@ -3,6 +3,7 @@
 Playground: 05_carry_the_dose
 Stars: 1
 Run it:  ./run.sh --book nano-bot-book/code/ch09/too_eager.py
+Windows: run --book nano-bot-book/code/ch09/too_eager.py
 
 What happens: no memory this time. The collector heads for the needle
 the moment it has ANY AZN. Count the trips, and compare with carry.py.

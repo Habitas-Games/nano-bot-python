@@ -87,7 +87,8 @@ does what you meant, you've learned it.
 Every example is a file in [`code/`](code/). From the nano-bot folder:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch01/first_order.py
+./run.sh --book nano-bot-book/code/ch01/first_order.py   # Linux, macOS
+run --book nano-bot-book/code/ch01/first_order.py        # Windows
 ```
 
 It opens on its Academy map with the goals showing, your code on the

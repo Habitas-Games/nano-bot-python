@@ -3,6 +3,7 @@
 Playground: 03_plant_a_needle
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch06_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch06_challenge.py
 
 Build only when next to the point AND able to afford it AND the point is
 free, and say which turn the bot got there.

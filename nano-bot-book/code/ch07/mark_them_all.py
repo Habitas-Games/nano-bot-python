@@ -3,6 +3,7 @@
 Playground: 04_the_nearest_one
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch07/mark_them_all.py
+Windows: run --book nano-bot-book/code/ch07/mark_them_all.py
 
 What happens: the bot doesn't move. A loop rings every Habitas Point
 and labels it with how far away it is. (No stars: this one only looks.)

@@ -3,6 +3,7 @@
 Playground: 05_carry_the_dose
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch16/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch16/bug_hunt.py
 
 What happens: the needle goes up, and then... nothing. No collector ever
 appears. No crash. The "What your code did" panel says why.

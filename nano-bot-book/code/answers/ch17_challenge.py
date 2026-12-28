@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch17_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch17_challenge.py
 
 What happens: Chapter 17's defend.py plus a spotter. After the first
 needle and its two collectors, the NanoAI builds a NanoExplorer, which

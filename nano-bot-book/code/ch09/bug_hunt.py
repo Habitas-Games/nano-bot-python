@@ -3,6 +3,7 @@
 Playground: 05_carry_the_dose
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch09/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch09/bug_hunt.py
 
 What happens: the collector fills up... and then just stands on the
 node forever. No crash. Make it say its job, and watch closely.

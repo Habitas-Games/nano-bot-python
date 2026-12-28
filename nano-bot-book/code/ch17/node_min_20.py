@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch17/node_min_20.py
+Windows: run --book nano-bot-book/code/ch17/node_min_20.py
 
 What happens: Chapter 15's strategy with ONE knob turned: collectors
 only visit nodes with at least 20 AZN, instead of 5.

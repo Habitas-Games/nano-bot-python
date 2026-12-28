@@ -132,6 +132,7 @@ the same ideas in eight lessons.
 Swarm*, teaches Python from zero for kids from about 10, teenagers and adult
 beginners, one idea per chapter, with bug hunts and challenges. Every example
 opens on its Academy map with `./run.sh --book nano-bot-book/code/ch01/first_order.py`
+(Windows: `run --book …`)
 and the tests check that it earns the stars the chapter promises. All four parts
 (chapters 0–19) are written: from a first order to a full strategy that beats the
 example, debugging, the test bench and classes, with pictures drawn from the game, a

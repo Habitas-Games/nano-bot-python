@@ -125,10 +125,10 @@ run
 The first time, it spends a minute or two setting itself up. Then the game
 opens. After that it starts straight away.
 
-> **Heads up.** In this book, every command to start the game begins with
-> `./run.sh`. On Windows, type `run` in its place. For example,
-> `./run.sh --book nano-bot-book/code/ch01/first_order.py` becomes
-> `run --book nano-bot-book/code/ch01/first_order.py`.
+> **Heads up.** Every command in this book comes in two lines: the one
+> marked `# Linux, macOS` starts with `./run.sh`, the one marked `# Windows`
+> starts with `run`. Type only the line for your computer, without the
+> `#` part.
 >
 > (If your Windows terminal is *PowerShell*, the one VS Code opens, type
 > `.\run` instead of `run`.)
@@ -144,7 +144,8 @@ Every example in this book is a real file in the folder
 Try this one now, from the nano-bot folder:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch01/talking_bot.py
+./run.sh --book nano-bot-book/code/ch01/talking_bot.py   # Linux, macOS
+run --book nano-bot-book/code/ch01/talking_bot.py        # Windows
 ```
 
 You'll see this screen:
@@ -218,7 +219,7 @@ your code a thousand times without getting bored.
 - A **program** is a list of exact instructions for a computer.
 - Computers do exactly what they're told, never what you *meant*.
 - This book uses **Python**, a real language used all over the world.
-- `./run.sh --book <file>` opens an example; **Run** (Ctrl+Enter) plays it.
+- `./run.sh --book <file>` (Windows: `run --book <file>`) opens an example; **Run** (Ctrl+Enter) plays it.
 - Read → predict → run → change. Predicting is where the learning happens.
 
 ## Words to know

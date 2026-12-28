@@ -27,7 +27,8 @@ Somewhere on the right, a cell is glowing. Your job: walk the bot there.
 Open the example:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch01/first_order.py
+./run.sh --book nano-bot-book/code/ch01/first_order.py   # Linux, macOS
+run --book nano-bot-book/code/ch01/first_order.py        # Windows
 ```
 
 Here's the code (`code/ch01/first_order.py`), without its top part:
@@ -181,7 +182,8 @@ the line works again. Programmers do this all the time to test things.
 Open the second example:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch01/talking_bot.py
+./run.sh --book nano-bot-book/code/ch01/talking_bot.py   # Linux, macOS
+run --book nano-bot-book/code/ch01/talking_bot.py        # Windows
 ```
 
 ```python
@@ -221,7 +223,8 @@ Run it. ⭐⭐⭐ All three stars.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch01/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch01/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch01/bug_hunt.py        # Windows
 ```
 
 ```python

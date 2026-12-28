@@ -73,7 +73,8 @@ drive diagonally through buildings. Your bots are in the same situation.
 ## Plant it
 
 ```bash
-./run.sh --book nano-bot-book/code/ch06/plant.py
+./run.sh --book nano-bot-book/code/ch06/plant.py   # Linux, macOS
+run --book nano-bot-book/code/ch06/plant.py        # Windows
 ```
 
 ```python
@@ -139,7 +140,8 @@ Questions can also be stored in variables with good names, which makes
 long `if`s much easier to read:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch06/careful_builder.py
+./run.sh --book nano-bot-book/code/ch06/careful_builder.py   # Linux, macOS
+run --book nano-bot-book/code/ch06/careful_builder.py        # Windows
 ```
 
 ```python
@@ -179,7 +181,8 @@ still this turn.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch06/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch06/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch06/bug_hunt.py        # Windows
 ```
 
 ```python

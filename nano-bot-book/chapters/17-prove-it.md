@@ -75,8 +75,13 @@ Chapter 15's strategy has knobs. Here are two experiments, each turning
 **one** knob:
 
 ```bash
+# Linux, macOS
 ./run.sh --book nano-bot-book/code/ch17/deliver_at_10.py
 ./run.sh --book nano-bot-book/code/ch17/node_min_20.py
+
+# Windows
+run --book nano-bot-book/code/ch17/deliver_at_10.py
+run --book nano-bot-book/code/ch17/node_min_20.py
 ```
 
 ```python
@@ -115,7 +120,8 @@ shooting, and you learned to shoot in Chapter 12. So, the guess: *if our
 collectors shoot back, we'll do better against it.*
 
 ```bash
-./run.sh --book nano-bot-book/code/ch17/defend.py
+./run.sh --book nano-bot-book/code/ch17/defend.py   # Linux, macOS
+run --book nano-bot-book/code/ch17/defend.py        # Windows
 ```
 
 ```python
@@ -156,7 +162,8 @@ other people's code, it's allowed!). Our collectors are shooting blind.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch17/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch17/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch17/bug_hunt.py        # Windows
 ```
 
 *"I turned `FULL` down to 10, and NOTHING changed: the same score to the

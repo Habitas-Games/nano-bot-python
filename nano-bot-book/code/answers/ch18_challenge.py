@@ -3,6 +3,7 @@
 Playground: book_starved_marrow
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch18_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch18_challenge.py
 
 What happens: from_where_i_am.py plus a report every 100 turns: how
 much AZN is in each of our needles.

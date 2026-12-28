@@ -31,3 +31,11 @@
     old cp1252 encoding, so `run --book` on a book example with "·" in it
     could crash. A test now checks every file the game opens.
   - The book's page navigation is written with "/" links on every system.
+
+### Windows line next to every book command
+- Every `./run.sh` command in the book (README, chapters, appendices) now has its
+  Windows twin right under it, marked `# Linux, macOS` / `# Windows`, so a reader who
+  opens any page first never meets a Linux-only command.
+- Every example file's header says `Windows: run --book …` under `Run it:`.
+- Chapter 0's "Heads up" explains the two-line format; a test fails if a command
+  appears without its Windows line.

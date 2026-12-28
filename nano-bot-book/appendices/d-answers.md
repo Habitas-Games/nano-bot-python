@@ -7,7 +7,8 @@ Every answer here is a real file in `code/answers/`. Open it in the game
 to watch it earn its stars:
 
 ```bash
-./run.sh --book nano-bot-book/code/answers/ch01_challenge.py
+./run.sh --book nano-bot-book/code/answers/ch01_challenge.py   # Linux, macOS
+run --book nano-bot-book/code/answers/ch01_challenge.py        # Windows
 ```
 
 There's usually more than one right answer. If yours earns the stars

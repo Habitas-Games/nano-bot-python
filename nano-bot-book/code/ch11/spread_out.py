@@ -3,6 +3,7 @@
 Playground: 07_spread_out
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch11/spread_out.py
+Windows: run --book nano-bot-book/code/ch11/spread_out.py
 
 What happens: every turn the NanoAI makes a list of the points nobody
 owns yet, and heads for the nearest one. As points are taken, the

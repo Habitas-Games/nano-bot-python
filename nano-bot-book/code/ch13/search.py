@@ -3,6 +3,7 @@
 Playground: 09_fog_of_war
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch13/search.py
+Windows: run --book nano-bot-book/code/ch13/search.py
 
 What happens: the NanoAI sweeps the map in a zig-zag, row after row,
 like mowing a lawn. When the rival NanoAI comes into view, it

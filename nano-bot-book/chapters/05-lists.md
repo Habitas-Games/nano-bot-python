@@ -68,7 +68,8 @@ first item in the list of my bots".
 ## A route of any length
 
 ```bash
-./run.sh --book nano-bot-book/code/ch05/route.py
+./run.sh --book nano-bot-book/code/ch05/route.py   # Linux, macOS
+run --book nano-bot-book/code/ch05/route.py        # Windows
 ```
 
 ```python
@@ -128,7 +129,8 @@ What if the bot shouldn't stop at the end, but go back to the start and
 do it all again, like a guard on patrol?
 
 ```bash
-./run.sh --book nano-bot-book/code/ch05/patrol.py
+./run.sh --book nano-bot-book/code/ch05/patrol.py   # Linux, macOS
+run --book nano-bot-book/code/ch05/patrol.py        # Windows
 ```
 
 ```python
@@ -162,7 +164,8 @@ counts them in `self.laps`. Watch the bubble.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch05/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch05/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch05/bug_hunt.py        # Windows
 ```
 
 ```python

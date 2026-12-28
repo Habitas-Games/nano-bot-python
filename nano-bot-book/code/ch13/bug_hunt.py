@@ -3,6 +3,7 @@
 Playground: 09_fog_of_war
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch13/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch13/bug_hunt.py
 
 What happens: the NanoAI mows the map... and crashes the moment it
 sees the rival. There is one mistake.

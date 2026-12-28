@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch04/arrived.py
+Windows: run --book nano-bot-book/code/ch04/arrived.py
 
 What happens: the bot says "walking..." until it stands on the goal,
 then it says "made it!". One if, one else.

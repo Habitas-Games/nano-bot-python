@@ -3,6 +3,7 @@
 Playground: 06_production_line
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch19/my_own_class.py
+Windows: run --book nano-bot-book/code/ch19/my_own_class.py
 
 What happens: Chapter 10's production line, written a new way. Each
 collector gets a Hauler: an object of a class we wrote ourselves, that

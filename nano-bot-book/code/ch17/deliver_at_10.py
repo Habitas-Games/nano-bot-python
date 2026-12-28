@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch17/deliver_at_10.py
+Windows: run --book nano-bot-book/code/ch17/deliver_at_10.py
 
 What happens: Chapter 15's strategy with ONE knob turned: collectors
 deliver at 10 AZN instead of 20. Everything else is the same.

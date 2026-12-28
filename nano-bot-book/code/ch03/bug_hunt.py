@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch03/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch03/bug_hunt.py
 
 What happens: a crash on turn 1. The counter forgets itself.
 One small word is missing, twice on the same line.

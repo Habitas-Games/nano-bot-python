@@ -3,6 +3,7 @@
 Playground: 08_immune_patrol
 Stars: 1
 Run it:  ./run.sh --book nano-bot-book/code/ch12/reckless.py
+Windows: run --book nano-bot-book/code/ch12/reckless.py
 
 What happens: the collector from Chapter 9, sent through the passage
 without looking. Watch what the immune cell does to it.

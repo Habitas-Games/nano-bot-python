@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch17/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch17/bug_hunt.py
 
 What happens: "I turned FULL down to 10, and NOTHING changed: exactly
 the same score to the last point!" There is one mistake, and no crash.

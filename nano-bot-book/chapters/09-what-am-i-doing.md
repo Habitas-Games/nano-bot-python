@@ -60,7 +60,8 @@ about what it's in the middle of is called its *state*.
 ## A job, remembered
 
 ```bash
-./run.sh --book nano-bot-book/code/ch09/carry.py
+./run.sh --book nano-bot-book/code/ch09/carry.py   # Linux, macOS
+run --book nano-bot-book/code/ch09/carry.py        # Windows
 ```
 
 This is the longest example so far, so it's split into steps. First the
@@ -164,7 +165,8 @@ What if we skip the state and just say "if you're carrying anything,
 deliver it"?
 
 ```bash
-./run.sh --book nano-bot-book/code/ch09/too_eager.py
+./run.sh --book nano-bot-book/code/ch09/too_eager.py   # Linux, macOS
+run --book nano-bot-book/code/ch09/too_eager.py        # Windows
 ```
 
 ```python
@@ -197,7 +199,8 @@ only difference is one remembered word.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch09/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch09/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch09/bug_hunt.py        # Windows
 ```
 
 The collector fills up with 20 AZN… and then just stands on the node,

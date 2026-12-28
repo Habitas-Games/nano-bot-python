@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch15/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch15/bug_hunt.py
 
 What happens: the NanoAI doesn't move, and the crash report shows up on
 turn 1. There is one mistake.

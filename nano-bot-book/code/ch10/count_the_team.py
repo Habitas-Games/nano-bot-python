@@ -3,6 +3,7 @@
 Playground: 06_production_line
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch10/count_the_team.py
+Windows: run --book nano-bot-book/code/ch10/count_the_team.py
 
 What happens: the NanoAI plants a needle and builds three collectors,
 then counts its team out loud. The collectors don't work yet, so there

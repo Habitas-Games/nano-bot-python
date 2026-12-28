@@ -3,6 +3,7 @@
 Playground: 05_carry_the_dose
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch09_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch09_challenge.py
 
 carry.py, plus a delivery counter. The measurements for the other ideas
 are in Appendix D: none of them beat waiting until the collector is full.

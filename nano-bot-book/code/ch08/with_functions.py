@@ -3,6 +3,7 @@
 Playground: 04_the_nearest_one
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch08/with_functions.py
+Windows: run --book nano-bot-book/code/ch08/with_functions.py
 
 What happens: the same plan as Chapter 7, but the sums live in two
 functions with good names, so the main code reads almost like English.

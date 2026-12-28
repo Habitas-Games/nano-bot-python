@@ -3,6 +3,7 @@
 Playground: 03_plant_a_needle
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch06/careful_builder.py
+Windows: run --book nano-bot-book/code/ch06/careful_builder.py
 
 What happens: the same job, with the questions written out using and,
 or and not. Once the needle is planted, the bot says so and rests.

@@ -3,6 +3,7 @@
 Playground: 04_the_nearest_one
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch08/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch08/bug_hunt.py
 
 What happens: a crash on turn 1, deep inside nearest(). But the real
 mistake is in a different function. One word is missing.

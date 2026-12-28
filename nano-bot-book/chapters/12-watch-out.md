@@ -30,7 +30,8 @@ lost**.
 First, Chapter 9's collector, sent through without looking:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch12/reckless.py
+./run.sh --book nano-bot-book/code/ch12/reckless.py   # Linux, macOS
+run --book nano-bot-book/code/ch12/reckless.py        # Windows
 ```
 
 Watch the collector's health bar every time it crosses the passage. It
@@ -100,7 +101,8 @@ to **12 steps** away, for 1 to 5 damage. The shot needs a clear line:
 bone in the way stops it. The immune cell has 60 hp.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch12/fight_back.py
+./run.sh --book nano-bot-book/code/ch12/fight_back.py   # Linux, macOS
+run --book nano-bot-book/code/ch12/fight_back.py        # Windows
 ```
 
 ```python
@@ -149,7 +151,8 @@ and the collector still has 45 of its 50 hp. Then it delivers in peace:
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch12/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch12/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch12/bug_hunt.py        # Windows
 ```
 
 Everything goes well until the immune cell first comes into view. Then:

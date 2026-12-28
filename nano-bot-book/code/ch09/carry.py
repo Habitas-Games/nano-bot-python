@@ -3,6 +3,7 @@
 Playground: 05_carry_the_dose
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch09/carry.py
+Windows: run --book nano-bot-book/code/ch09/carry.py
 
 What happens: the NanoAI plants a needle and builds a collector. The
 collector remembers its job, "collecting" or "delivering", and only

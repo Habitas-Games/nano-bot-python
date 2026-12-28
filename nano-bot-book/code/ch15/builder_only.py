@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch15/builder_only.py
+Windows: run --book nano-bot-book/code/ch15/builder_only.py
 
 What happens: only piece 1, the builder, is switched on. The needles
 and collectors appear... and the collectors never move. Piece 2 is

@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch02/doing_math.py
+Windows: run --book nano-bot-book/code/ch02/doing_math.py
 
 What happens: Python works out where the goal is: 14 steps to the
 right of where the bot starts. The bot also says where it is right now.

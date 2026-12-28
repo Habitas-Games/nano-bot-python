@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch03_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch03_challenge.py
 
 Count the turns yourself, say how many are left, and draw a line from
 where the bot was last turn to where it is now.

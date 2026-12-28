@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch17/defend.py
+Windows: run --book nano-bot-book/code/ch17/defend.py
 
 What happens: Chapter 15's strategy plus Chapter 12's "danger first":
 a collector with an enemy in reach shoots the weakest one before doing

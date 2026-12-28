@@ -3,6 +3,7 @@
 Playground: 03_plant_a_needle
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch06/plant.py
+Windows: run --book nano-bot-book/code/ch06/plant.py
 
 What happens: the NanoAI walks up to the Habitas Point and, from one
 step away, builds a NanoNeedle on it. It checks the bank first.

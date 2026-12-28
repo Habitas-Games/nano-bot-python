@@ -3,6 +3,7 @@
 Playground: 02_waypoints
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch05_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch05_challenge.py
 
 Visit the three stops, then go home to (2, 5) and stay there.
 """

@@ -3,6 +3,7 @@
 Playground: 06_production_line
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch19/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch19/bug_hunt.py
 
 What happens: the needle goes up, the first collector appears, and the
 code crashes. There is one mistake, inside the Hauler class.

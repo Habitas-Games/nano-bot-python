@@ -3,6 +3,7 @@
 Playground: 03_plant_a_needle
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch06/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch06/bug_hunt.py
 
 What happens: no crash at all... and no needle either. This is the
 sneakiest kind of bug. Read "What your code did" to find out why.

@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch01_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch01_challenge.py
 
 Walk to the goal, say hello, and ring both the goal and the start.
 """

@@ -3,6 +3,7 @@
 Playground: 04_the_nearest_one
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch07/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch07/bug_hunt.py
 
 What happens: no crash, but the bot heads for the wrong point. Only the
 indentation of a few lines is wrong, and they use the wrong name. Which

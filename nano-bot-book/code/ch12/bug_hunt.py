@@ -3,6 +3,7 @@
 Playground: 08_immune_patrol
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch12/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch12/bug_hunt.py
 
 What happens: everything goes well until the immune cell comes into
 view. Then the code crashes. There is one mistake.

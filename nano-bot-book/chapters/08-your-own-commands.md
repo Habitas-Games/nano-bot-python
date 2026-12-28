@@ -32,7 +32,8 @@ write yourself is called a *function*.
 ## A function: `def`
 
 ```bash
-./run.sh --book nano-bot-book/code/ch08/with_functions.py
+./run.sh --book nano-bot-book/code/ch08/with_functions.py   # Linux, macOS
+run --book nano-bot-book/code/ch08/with_functions.py        # Windows
 ```
 
 ```python
@@ -142,7 +143,8 @@ indentation. That means any part of your file can use them.
 Functions don't only calculate. They can give orders too.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch08/toolkit.py
+./run.sh --book nano-bot-book/code/ch08/toolkit.py   # Linux, macOS
+run --book nano-bot-book/code/ch08/toolkit.py        # Windows
 ```
 
 ```python
@@ -192,7 +194,8 @@ from project to project.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch08/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch08/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch08/bug_hunt.py        # Windows
 ```
 
 ```python

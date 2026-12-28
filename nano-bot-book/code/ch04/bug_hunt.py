@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch04/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch04/bug_hunt.py
 
 What happens: the file won't even load. Python stops before turn 1.
 One symbol is missing. Hint: there are two kinds of "equals".

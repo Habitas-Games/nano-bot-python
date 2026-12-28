@@ -105,7 +105,8 @@ does several jobs without getting confused.
 Here's the same strategy, with one number changed:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch14/on_the_needle.py
+./run.sh --book nano-bot-book/code/ch14/on_the_needle.py   # Linux, macOS
+run --book nano-bot-book/code/ch14/on_the_needle.py        # Windows
 ```
 
 ```python
@@ -122,7 +123,8 @@ needle on turn 191. No stars.
 Now the real one:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch14/hold_the_line.py
+./run.sh --book nano-bot-book/code/ch14/hold_the_line.py   # Linux, macOS
+run --book nano-bot-book/code/ch14/hold_the_line.py        # Windows
 ```
 
 ```python
@@ -149,7 +151,8 @@ turn 138, the needle never even scratched, no bots lost. ⭐⭐⭐
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch14/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch14/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch14/bug_hunt.py        # Windows
 ```
 
 Five collectors, a lookout… and not one shot is fired. No crash. Here's

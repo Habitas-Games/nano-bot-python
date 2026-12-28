@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch15/full_strategy.py
+Windows: run --book nano-bot-book/code/ch15/full_strategy.py
 
 What happens: a whole match, 1500 turns, against the game's example
 strategy. The NanoAI plants two needles and builds two collectors for

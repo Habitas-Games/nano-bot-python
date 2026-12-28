@@ -3,6 +3,7 @@
 Playground: 06_production_line
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch10/production_line.py
+Windows: run --book nano-bot-book/code/ch10/production_line.py
 
 What happens: the NanoAI plants a needle and builds three collectors.
 Each collector gets its own node, and its own job, kept in a

@@ -28,7 +28,8 @@ point and measuring.
 ## `for`: once for each item
 
 ```bash
-./run.sh --book nano-bot-book/code/ch07/mark_them_all.py
+./run.sh --book nano-bot-book/code/ch07/mark_them_all.py   # Linux, macOS
+run --book nano-bot-book/code/ch07/mark_them_all.py        # Windows
 ```
 
 ```python
@@ -100,7 +101,8 @@ cards: look at the first card and hold it; then look at each next card,
 and if it's better than the one in your hand, swap.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch07/nearest.py
+./run.sh --book nano-bot-book/code/ch07/nearest.py   # Linux, macOS
+run --book nano-bot-book/code/ch07/nearest.py        # Windows
 ```
 
 ```python
@@ -183,7 +185,8 @@ price.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch07/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch07/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch07/bug_hunt.py        # Windows
 ```
 
 ```python

@@ -66,7 +66,8 @@ the rival can't.
 ## Reading the clock
 
 ```bash
-./run.sh --book nano-bot-book/code/ch18/the_clock.py
+./run.sh --book nano-bot-book/code/ch18/the_clock.py   # Linux, macOS
+run --book nano-bot-book/code/ch18/the_clock.py        # Windows
 ```
 
 This is Chapter 15's strategy, unchanged, plus two clues from Chapter
@@ -110,7 +111,8 @@ again, after a node that is no longer worth it.
 Now change **one word**:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch18/from_where_i_am.py
+./run.sh --book nano-bot-book/code/ch18/from_where_i_am.py   # Linux, macOS
+run --book nano-bot-book/code/ch18/from_where_i_am.py        # Windows
 ```
 
 ```python
@@ -141,7 +143,8 @@ So the plan: on turn 1, look at the smallest node, and never ask for
 more than it can give.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch18/fits_the_map.py
+./run.sh --book nano-bot-book/code/ch18/fits_the_map.py   # Linux, macOS
+run --book nano-bot-book/code/ch18/fits_the_map.py        # Windows
 ```
 
 ```python
@@ -171,7 +174,8 @@ a different map, because it reads the map first.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch18/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch18/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch18/bug_hunt.py        # Windows
 ```
 
 The crash report shows up on turn 1, and then the match plays on as if

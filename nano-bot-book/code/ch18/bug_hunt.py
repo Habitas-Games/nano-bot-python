@@ -3,6 +3,7 @@
 Playground: book_starved_marrow
 Stars: 2
 Run it:  ./run.sh --book nano-bot-book/code/ch18/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch18/bug_hunt.py
 
 What happens: the crash report shows up on turn 1, before anything else
 happens. There is one mistake.

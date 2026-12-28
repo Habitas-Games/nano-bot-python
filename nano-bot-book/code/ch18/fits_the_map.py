@@ -3,6 +3,7 @@
 Playground: book_starved_marrow
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch18/fits_the_map.py
+Windows: run --book nano-bot-book/code/ch18/fits_the_map.py
 
 What happens: from_where_i_am.py, plus a plan made on turn 1. If the
 smallest node can't fill a collector, a collector that waits for 20

@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 1
 Run it:  ./run.sh --book nano-bot-book/code/ch01/first_order.py
+Windows: run --book nano-bot-book/code/ch01/first_order.py
 
 What happens: your NanoAI walks to the glowing cell at (16, 3).
 """

@@ -3,6 +3,7 @@
 Playground: 04_the_nearest_one
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch08_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch08_challenge.py
 
 Three small functions, then plant on the nearest free point.
 """

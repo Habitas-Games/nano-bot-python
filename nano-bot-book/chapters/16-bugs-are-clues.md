@@ -31,7 +31,8 @@ A friend wrote their own version of Chapter 15's strategy. It looks
 almost the same. Run it:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch16/mystery.py
+./run.sh --book nano-bot-book/code/ch16/mystery.py   # Linux, macOS
+run --book nano-bot-book/code/ch16/mystery.py        # Windows
 ```
 
 It plants two needles and builds three collectors. The collectors walk
@@ -79,7 +80,8 @@ Here's the mystery with three clues added. **Nothing it does has
 changed**: only what it shows.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch16/clues.py
+./run.sh --book nano-bot-book/code/ch16/clues.py   # Linux, macOS
+run --book nano-bot-book/code/ch16/clues.py        # Windows
 ```
 
 ```python
@@ -185,7 +187,8 @@ One line. The guess explained every clue, and the test proved it.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch16/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch16/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch16/bug_hunt.py        # Windows
 ```
 
 The needle goes up and then… nothing. No collector ever appears. No

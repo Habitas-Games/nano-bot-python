@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 2
 Run it:  ./run.sh --book nano-bot-book/code/ch04/wait_for_it.py
+Windows: run --book nano-bot-book/code/ch04/wait_for_it.py
 
 What happens: the bot waits for 20 turns, counting down out loud,
 then sets off. < means "is smaller than".

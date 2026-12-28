@@ -3,6 +3,7 @@
 Playground: 06_production_line
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch10/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch10/bug_hunt.py
 
 What happens: the needle goes up and a collector is built... and then
 the code crashes. There is one mistake. The crash report points at it.

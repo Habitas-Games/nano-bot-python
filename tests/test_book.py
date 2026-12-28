@@ -60,7 +60,27 @@ def test_example_earns_the_stars_it_promises(path):
 def test_example_says_how_to_run_it(path):
     rel = os.path.relpath(path, ROOT).replace("\\", "/")     # the book writes "/" on every system
     with open(path, encoding="utf-8") as f:
-        assert f"./run.sh --book {rel}" in f.read(4000)
+        head = f.read(4000)
+    assert f"./run.sh --book {rel}" in head
+    assert f"Windows: run --book {rel}" in head
+
+
+def test_every_book_command_has_its_windows_line():
+    """A reader on Windows must never meet a ./run.sh command without its `run` twin."""
+    import glob, re
+    pages = [os.path.join(ROOT, "nano-bot-book", "README.md")] + sorted(
+        glob.glob(os.path.join(ROOT, "nano-bot-book", "chapters", "*.md"))
+        + glob.glob(os.path.join(ROOT, "nano-bot-book", "appendices", "*.md")))
+    missing = []
+    for page in pages:
+        text = open(page, encoding="utf-8").read()
+        for block in re.findall(r"```bash\n(.*?)```", text, flags=re.S):
+            for line in block.splitlines():
+                if line.startswith("./run.sh"):
+                    twin = "run" + line.split("#")[0].rstrip()[len("./run.sh"):]
+                    if twin not in text:
+                        missing.append(f"{os.path.basename(page)}: {line.strip()}")
+    assert not missing, "no Windows line for:\n" + "\n".join(missing)
 
 
 def test_book_mission_plays_the_book_file_and_never_the_academy_one():

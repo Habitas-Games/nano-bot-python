@@ -36,7 +36,8 @@ the end. Because it runs **every turn**, the list is always fresh: plant a
 needle and, next turn, that point isn't in it any more.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch11/spread_out.py
+./run.sh --book nano-bot-book/code/ch11/spread_out.py   # Linux, macOS
+run --book nano-bot-book/code/ch11/spread_out.py        # Windows
 ```
 
 ```python
@@ -78,7 +79,8 @@ What if the NanoAI went for the **farthest** free point instead? Far
 points first, near ones on the way back: it sounds like a plan.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch11/change_of_mind.py
+./run.sh --book nano-bot-book/code/ch11/change_of_mind.py   # Linux, macOS
+run --book nano-bot-book/code/ch11/change_of_mind.py        # Windows
 ```
 
 The only change is one word: `farthest` instead of `nearest`. Watch the
@@ -115,7 +117,8 @@ The fix is something you already know from Chapter 9: **remember**. Keep
 the choice in `self`, and only choose again when you have to.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch11/make_up_your_mind.py
+./run.sh --book nano-bot-book/code/ch11/make_up_your_mind.py   # Linux, macOS
+run --book nano-bot-book/code/ch11/make_up_your_mind.py        # Windows
 ```
 
 ```python
@@ -149,7 +152,8 @@ works.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch11/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch11/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch11/bug_hunt.py        # Windows
 ```
 
 The NanoAI should plant five needles. It never moves, and the crash

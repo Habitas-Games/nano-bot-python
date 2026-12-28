@@ -3,6 +3,7 @@
 Playground: 10_hold_the_line
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch14/on_the_needle.py
+Windows: run --book nano-bot-book/code/ch14/on_the_needle.py
 
 What happens: the same as hold_the_line.py, but the NanoAI keeps watch
 standing right on the needle. That sounds safe. Watch the raiders.

@@ -42,7 +42,8 @@ if each collector had a little **brain** of its own instead, that
 remembers its job, its node and how many trips it has made?
 
 ```bash
-./run.sh --book nano-bot-book/code/ch19/my_own_class.py
+./run.sh --book nano-bot-book/code/ch19/my_own_class.py   # Linux, macOS
+run --book nano-bot-book/code/ch19/my_own_class.py        # Windows
 ```
 
 ```python
@@ -133,7 +134,8 @@ code that's a bit beyond you:
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch19/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch19/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch19/bug_hunt.py        # Windows
 ```
 
 The first collector appears, and the code crashes inside the `Hauler`

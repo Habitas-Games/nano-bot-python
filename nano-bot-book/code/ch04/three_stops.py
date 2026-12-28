@@ -3,6 +3,7 @@
 Playground: 02_waypoints
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch04/three_stops.py
+Windows: run --book nano-bot-book/code/ch04/three_stops.py
 
 What happens: a bigger room with three stops. The bot remembers which
 stop it is heading for, and moves on each time it arrives. elif means

@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch16/clues.py
+Windows: run --book nano-bot-book/code/ch16/clues.py
 
 What happens: mystery.py with clues added. Nothing it does has changed:
 every node is marked with how much AZN it has, every collector says

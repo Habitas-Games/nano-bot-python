@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch04_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch04_challenge.py
 
 Wait until turn 10, walk, and say which turn the bot arrived on.
 """

@@ -3,6 +3,7 @@
 Playground: 09_fog_of_war
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch13/wide_rows.py
+Windows: run --book nano-bot-book/code/ch13/wide_rows.py
 
 What happens: the same search as search.py, with rows 12 cells apart
 instead of 9. Fewer rows, a shorter walk... does it still work?

@@ -3,6 +3,7 @@
 Playground: 06_production_line
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch10_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch10_challenge.py
 
 What happens: production_line.py, plus a roll call. Each turn the NanoAI
 counts how many collectors are collecting and how many are delivering,

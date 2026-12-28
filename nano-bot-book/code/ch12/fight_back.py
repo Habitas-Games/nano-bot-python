@@ -3,6 +3,7 @@
 Playground: 08_immune_patrol
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch12/fight_back.py
+Windows: run --book nano-bot-book/code/ch12/fight_back.py
 
 What happens: the NanoAI stands guard near the crossing, where it can
 see the immune cell. Everything one bot sees, all your bots know. So

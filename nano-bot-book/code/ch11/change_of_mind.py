@@ -3,6 +3,7 @@
 Playground: 07_spread_out
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch11/change_of_mind.py
+Windows: run --book nano-bot-book/code/ch11/change_of_mind.py
 
 What happens: the NanoAI heads for the FARTHEST free point instead, and
 picks again every turn. It takes one step... and changes its mind.

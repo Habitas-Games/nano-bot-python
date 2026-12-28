@@ -3,6 +3,7 @@
 Playground: 09_fog_of_war
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch13/one_row.py
+Windows: run --book nano-bot-book/code/ch13/one_row.py
 
 What happens: the NanoAI walks one line across the top of the map and
 says what it can see. The rival is hiding far away, so no stars:

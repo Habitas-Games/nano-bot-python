@@ -91,7 +91,8 @@ Don't write the whole thing and press Run. Build piece 1, check it, then
 add piece 2.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch15/builder_only.py
+./run.sh --book nano-bot-book/code/ch15/builder_only.py   # Linux, macOS
+run --book nano-bot-book/code/ch15/builder_only.py        # Windows
 ```
 
 Here piece 2 is switched off with a `#`:
@@ -138,7 +139,8 @@ another one.
 ## The whole thing
 
 ```bash
-./run.sh --book nano-bot-book/code/ch15/full_strategy.py
+./run.sh --book nano-bot-book/code/ch15/full_strategy.py   # Linux, macOS
+run --book nano-bot-book/code/ch15/full_strategy.py        # Windows
 ```
 
 Piece 2 is switched on. It hands the needles out to the collectors the
@@ -196,7 +198,8 @@ change is really better.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch15/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch15/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch15/bug_hunt.py        # Windows
 ```
 
 The NanoAI doesn't move, and the crash report shows up on turn 1. The

@@ -3,6 +3,7 @@
 Playground: 02_waypoints
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch05/patrol.py
+Windows: run --book nano-bot-book/code/ch05/patrol.py
 
 What happens: the bot goes round and round the route forever, like a
 guard on patrol. The remainder sign % brings the index back to 0.

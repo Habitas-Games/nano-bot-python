@@ -3,6 +3,7 @@
 Playground: 10_hold_the_line
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch14_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch14_challenge.py
 
 What happens: hold_the_line.py, plus a count. The code keeps a list of
 every raider id it has seen, and the NanoAI says how many came.

@@ -3,6 +3,7 @@
 Playground: 04_the_nearest_one
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch07/nearest.py
+Windows: run --book nano-bot-book/code/ch07/nearest.py
 
 What happens: a loop looks at every point and keeps the closest one so
 far. Then the bot plants its only needle there.

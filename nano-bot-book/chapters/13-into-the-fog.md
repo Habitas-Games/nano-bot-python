@@ -26,7 +26,8 @@ bonus stars: find it by turn 450, and no errors.
 ## How far can you see?
 
 ```bash
-./run.sh --book nano-bot-book/code/ch13/one_row.py
+./run.sh --book nano-bot-book/code/ch13/one_row.py   # Linux, macOS
+run --book nano-bot-book/code/ch13/one_row.py        # Windows
 ```
 
 The NanoAI walks straight across the top of the map and says how many
@@ -119,7 +120,8 @@ you wouldn't change a single line.
 ## Search, and remember
 
 ```bash
-./run.sh --book nano-bot-book/code/ch13/search.py
+./run.sh --book nano-bot-book/code/ch13/search.py   # Linux, macOS
+run --book nano-bot-book/code/ch13/search.py        # Windows
 ```
 
 The route is built once, in `__init__`, and walked like the waypoints
@@ -158,7 +160,8 @@ right along row 21… and there it is. Found on turn 354. ⭐⭐⭐
 Fewer rows means less walking. So why not rows 12 apart?
 
 ```bash
-./run.sh --book nano-bot-book/code/ch13/wide_rows.py
+./run.sh --book nano-bot-book/code/ch13/wide_rows.py   # Linux, macOS
+run --book nano-bot-book/code/ch13/wide_rows.py        # Windows
 ```
 
 `range(3, 22, 12)` gives just 3 and 15. The NanoAI sweeps both rows,
@@ -173,7 +176,8 @@ finishes the route… and never sees the rival, who is asleep on row 21,
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch13/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch13/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch13/bug_hunt.py        # Windows
 ```
 
 The NanoAI mows the map perfectly… and crashes on turn 354, the moment

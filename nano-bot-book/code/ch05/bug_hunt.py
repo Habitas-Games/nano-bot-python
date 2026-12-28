@@ -3,6 +3,7 @@
 Playground: 02_waypoints
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch05/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch05/bug_hunt.py
 
 What happens: the bot visits every stop and earns its stars... and then
 crashes. Watch the end of the match. What's wrong?

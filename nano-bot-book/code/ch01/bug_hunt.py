@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch01/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch01/bug_hunt.py
 
 What happens: nothing good! This file has ONE small mistake.
 Run it, read the crash report, and fix it. (Answer in the chapter.)

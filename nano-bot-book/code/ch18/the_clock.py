@@ -3,6 +3,7 @@
 Playground: book_starved_marrow
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch18/the_clock.py
+Windows: run --book nano-bot-book/code/ch18/the_clock.py
 
 What happens: Chapter 15's strategy on the hungriest map. It still wins,
 but only just. The NanoAI reports the body's clock, and the code counts

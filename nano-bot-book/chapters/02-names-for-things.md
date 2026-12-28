@@ -21,7 +21,8 @@ Programmers have a rule for this: **say it once**. Give the value a name,
 and use the name everywhere.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch02/names.py
+./run.sh --book nano-bot-book/code/ch02/names.py   # Linux, macOS
+run --book nano-bot-book/code/ch02/names.py        # Windows
 ```
 
 ```python
@@ -127,7 +128,8 @@ Python is a very good calculator:
 So instead of working out the goal yourself, you can let Python do it.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch02/doing_math.py
+./run.sh --book nano-bot-book/code/ch02/doing_math.py   # Linux, macOS
+run --book nano-bot-book/code/ch02/doing_math.py        # Windows
 ```
 
 ```python
@@ -211,7 +213,8 @@ it says where it is **right now**.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch02/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch02/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch02/bug_hunt.py        # Windows
 ```
 
 ```python

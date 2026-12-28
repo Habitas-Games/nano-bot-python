@@ -18,7 +18,8 @@ only said `move_to` **once**. Or did it?
 Open this example and watch the speech bubble closely:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch03/every_turn.py
+./run.sh --book nano-bot-book/code/ch03/every_turn.py   # Linux, macOS
+run --book nano-bot-book/code/ch03/every_turn.py        # Windows
 ```
 
 ```python
@@ -112,7 +113,8 @@ You need a place that survives between turns. That place is `self`.
 ## A memory: `self`
 
 ```bash
-./run.sh --book nano-bot-book/code/ch03/step_counter.py
+./run.sh --book nano-bot-book/code/ch03/step_counter.py   # Linux, macOS
+run --book nano-bot-book/code/ch03/step_counter.py        # Windows
 ```
 
 ```python
@@ -193,7 +195,8 @@ there's a shortcut: `self.times_asked += 1` does exactly the same thing.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch03/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch03/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch03/bug_hunt.py        # Windows
 ```
 
 ```python

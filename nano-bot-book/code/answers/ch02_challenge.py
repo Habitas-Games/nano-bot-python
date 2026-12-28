@@ -3,6 +3,7 @@
 Playground: 01_hello_bot
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch02_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch02_challenge.py
 
 Three named settings, and an f-string that says where the bot is
 and how many steps are left in total.

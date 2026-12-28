@@ -17,7 +17,8 @@ bots need to *react*: "if the patrol is close, wait", "if I'm full,
 deliver". Let's start small. A bot that knows when it has arrived.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch04/arrived.py
+./run.sh --book nano-bot-book/code/ch04/arrived.py   # Linux, macOS
+run --book nano-bot-book/code/ch04/arrived.py        # Windows
 ```
 
 ```python
@@ -117,7 +118,8 @@ Conditions don't have to be about position. Here's a bot that waits for
 a countdown before it sets off:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch04/wait_for_it.py
+./run.sh --book nano-bot-book/code/ch04/wait_for_it.py   # Linux, macOS
+run --book nano-bot-book/code/ch04/wait_for_it.py        # Windows
 ```
 
 ```python
@@ -161,7 +163,8 @@ rest are skipped.
 Time for a bigger room. Academy map 2 has three stops to visit in order:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch04/three_stops.py
+./run.sh --book nano-bot-book/code/ch04/three_stops.py   # Linux, macOS
+run --book nano-bot-book/code/ch04/three_stops.py        # Windows
 ```
 
 ```python
@@ -221,7 +224,8 @@ it move **on**.
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch04/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch04/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch04/bug_hunt.py        # Windows
 ```
 
 ```python

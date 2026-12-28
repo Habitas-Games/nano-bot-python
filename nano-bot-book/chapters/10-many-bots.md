@@ -30,7 +30,8 @@ crowd the same node, and only if each one knows **its own** job.
 First, look at the team.
 
 ```bash
-./run.sh --book nano-bot-book/code/ch10/count_the_team.py
+./run.sh --book nano-bot-book/code/ch10/count_the_team.py   # Linux, macOS
+run --book nano-bot-book/code/ch10/count_the_team.py        # Windows
 ```
 
 The NanoAI plants the needle, builds three collectors, and then says how
@@ -82,7 +83,8 @@ In Chapter 9 the job lived in `self.job`. Let's try that with three
 collectors:
 
 ```bash
-./run.sh --book nano-bot-book/code/ch10/one_job_for_all.py
+./run.sh --book nano-bot-book/code/ch10/one_job_for_all.py   # Linux, macOS
+run --book nano-bot-book/code/ch10/one_job_for_all.py        # Windows
 ```
 
 Watch the bubbles. All three always say the **same** word. When the
@@ -128,7 +130,8 @@ and find its **meaning** (the value). For us, the key is a collector's
 ```
 
 ```bash
-./run.sh --book nano-bot-book/code/ch10/production_line.py
+./run.sh --book nano-bot-book/code/ch10/production_line.py   # Linux, macOS
+run --book nano-bot-book/code/ch10/production_line.py        # Windows
 ```
 
 The dictionary starts empty, in `__init__`:
@@ -182,7 +185,8 @@ turn 75. ⭐⭐⭐
 ## Bug hunt 🐞
 
 ```bash
-./run.sh --book nano-bot-book/code/ch10/bug_hunt.py
+./run.sh --book nano-bot-book/code/ch10/bug_hunt.py   # Linux, macOS
+run --book nano-bot-book/code/ch10/bug_hunt.py        # Windows
 ```
 
 The needle goes up, the first collector appears… and the code crashes.

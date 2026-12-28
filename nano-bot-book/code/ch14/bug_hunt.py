@@ -3,6 +3,7 @@
 Playground: 10_hold_the_line
 Stars: 0
 Run it:  ./run.sh --book nano-bot-book/code/ch14/bug_hunt.py
+Windows: run --book nano-bot-book/code/ch14/bug_hunt.py
 
 What happens: five collectors, a lookout... and not one shot is fired.
 No crash. There is one mistake.

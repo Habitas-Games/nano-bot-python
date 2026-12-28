@@ -3,6 +3,7 @@
 Playground: 02_waypoints
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch05/route.py
+Windows: run --book nano-bot-book/code/ch05/route.py
 
 What happens: the bot follows a route stored in a list. It remembers
 WHICH stop it's on (a number), not the stop itself.

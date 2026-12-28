@@ -3,6 +3,7 @@
 Playground: 07_spread_out
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch11_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch11_challenge.py
 
 What happens: spread_out.py, plus labels. Every free point is
 marked with how many steps away it is, so you can see why the NanoAI

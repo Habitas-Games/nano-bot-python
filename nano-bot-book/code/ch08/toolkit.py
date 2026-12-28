@@ -3,6 +3,7 @@
 Playground: 04_the_nearest_one
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch08/toolkit.py
+Windows: run --book nano-bot-book/code/ch08/toolkit.py
 
 What happens: a function that gives orders. plant_needle() walks a bot
 to a point and builds there, so planting anywhere is one line.

@@ -3,6 +3,7 @@
 Playground: 11_final_exam
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/answers/ch15_challenge.py
+Windows: run --book nano-bot-book/code/answers/ch15_challenge.py
 
 What happens: full_strategy.py, plus a picture of the plan. Every turn,
 each collector gets a line to the needle it feeds and a ring on the node

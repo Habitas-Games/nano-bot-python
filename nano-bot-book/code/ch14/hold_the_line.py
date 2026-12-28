@@ -3,6 +3,7 @@
 Playground: 10_hold_the_line
 Stars: 3
 Run it:  ./run.sh --book nano-bot-book/code/ch14/hold_the_line.py
+Windows: run --book nano-bot-book/code/ch14/hold_the_line.py
 
 What happens: the NanoAI plants a needle, builds five collectors and
 stands guard in front of the needle. Every collector shoots the same
