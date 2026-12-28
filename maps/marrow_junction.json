@@ -4005,5 +4005,36 @@
 			"range": 1.5,
 			"move_every": 2
 		}
-	]
+	],
+	"script": {
+		"title": "Open ground",
+		"story": "Five points, plenty of AZN and open ground between the two bases. Nothing is hidden. A raider can walk almost anywhere, so this is the map where fighting pays. Can your team hold its own against an attacker?",
+		"beats": [
+			{
+				"text": "Fighting pays: the raider wins most of its games.",
+				"check": {
+					"kind": "wins_some",
+					"probe": "raider",
+					"at_least": 0.6
+				}
+			},
+			{
+				"text": "An undefended long supply line is easy prey: the raider beats the haulers.",
+				"check": {
+					"kind": "beats",
+					"probe": "raider",
+					"over": "hauler",
+					"at_least": 0.6
+				}
+			},
+			{
+				"text": "A team with eyes on the field still holds its own: the scouts win some games.",
+				"check": {
+					"kind": "wins_some",
+					"probe": "scout",
+					"at_least": 0.5
+				}
+			}
+		]
+	}
 }

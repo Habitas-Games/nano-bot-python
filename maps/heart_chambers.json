@@ -5429,10 +5429,6 @@
 	"bonus_hold_all": 50,
 	"habitas_points": [
 		{
-			"x": 29,
-			"y": 33
-		},
-		{
 			"x": 15,
 			"y": 15
 		},
@@ -5491,9 +5487,24 @@
 			"quantity": 30
 		},
 		{
+			"x": 20,
+			"y": 44,
+			"quantity": 60
+		},
+		{
+			"x": 39,
+			"y": 15,
+			"quantity": 60
+		},
+		{
 			"x": 29,
 			"y": 26,
-			"quantity": 40
+			"quantity": 20
+		},
+		{
+			"x": 30,
+			"y": 33,
+			"quantity": 20
 		}
 	],
 	"injection_zones": [
@@ -5561,5 +5572,47 @@
 			"range": 1.5,
 			"move_every": 3
 		}
-	]
+	],
+	"script": {
+		"title": "The side chambers",
+		"story": "The heart has four chambers joined by narrow valves, and a point in each. Each team starts in its own chamber. The two side chambers belong to nobody, and each has a point and a rich node: they're the prize. A team that stays in its own chamber starves, and a raider walks in through the valves anyway; one that goes out and takes the side chambers wins.",
+		"beats": [
+			{
+				"text": "Going out pays: the scouting team, which takes the side chambers, wins most of its games.",
+				"check": {
+					"kind": "wins_some",
+					"probe": "scout",
+					"at_least": 0.55
+				}
+			},
+			{
+				"text": "A side chamber is worth the walk: the scouting team holds 2 points by turn 600.",
+				"check": {
+					"kind": "holds",
+					"probe": "scout",
+					"points": 2,
+					"by_turn": 600,
+					"share": 0.6
+				}
+			},
+			{
+				"text": "Hiding in your own chamber is no defence: the raider beats the turtle.",
+				"check": {
+					"kind": "beats",
+					"probe": "raider",
+					"over": "turtle",
+					"at_least": 0.75
+				}
+			},
+			{
+				"text": "A team out in the chambers, watching the valves, beats the raider.",
+				"check": {
+					"kind": "beats",
+					"probe": "economy",
+					"over": "raider",
+					"at_least": 0.75
+				}
+			}
+		]
+	}
 }

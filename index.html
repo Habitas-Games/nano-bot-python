@@ -92,6 +92,27 @@
   .bot-card h4 { font-size: 13px; color: var(--accent); margin-bottom: 4px; }
   .bot-card .cost { font-size: 12px; color: var(--muted); }
   .bot-card .role { font-size: 12px; color: var(--text); margin-top: 4px; }
+  .bot-grid.deep { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .bot-grid.deep .bot-card { text-align: left; }
+  .bot-card .stats { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .bot-card .story { font-size: 13px; color: var(--text); margin-top: 8px; }
+  .bot-card .when { font-size: 12px; color: var(--muted); margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+  .bot-card .when strong { color: var(--accent); }
+
+  /* ── the game in one minute ── */
+  .minute-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 28px; }
+  .minute-grid .feature-card p + p { margin-top: 8px; }
+  .score-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  .score-table td { padding: 5px 0; border-bottom: 1px solid var(--border); color: var(--muted); }
+  .score-table td:last-child { text-align: right; color: var(--text); font-weight: 600; }
+
+  /* ── maps ── */
+  .map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 28px; }
+  .map-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .map-card h4 { font-size: 14px; margin-bottom: 2px; }
+  .map-card .title { font-size: 12px; color: var(--accent); font-style: italic; margin-bottom: 8px; }
+  .map-card p { font-size: 13px; color: var(--muted); margin: 0; }
+  .map-card .wins { margin-top: 8px; color: var(--text); }
 
   /* ── getting started ── */
   .steps { display: flex; flex-direction: column; gap: 20px; margin-top: 32px; }
@@ -220,6 +241,7 @@
 <nav>
   <div class="nav-logo"><a href="index.html">nano-bot</a></div>
   <div class="nav-links">
+    <a href="docs/start_here.html">Start here</a>
     <a href="docs/lore.html">Briefing</a>
     <a href="docs/learn_to_program.html">Learn to code</a>
     <a href="docs/tutorial.html">Tutorial</a>
@@ -247,11 +269,55 @@
     because only one of them gets used on a real patient.
   </p>
   <div class="btn-row">
-    <a href="docs/lore.html" class="btn btn-primary">🧬 Read the briefing</a>
-    <a href="docs/tutorial.html" class="btn btn-secondary">Start the tutorial</a>
+    <a href="docs/start_here.html" class="btn btn-primary">Start here: the game in ten minutes</a>
+    <a href="docs/lore.html" class="btn btn-secondary">🧬 Read the briefing</a>
     <a href="https://github.com/Habitas-Games/nano-bot-python" class="btn btn-secondary">View on GitHub</a>
   </div>
   <img src="assets/cover.png" alt="Nanobots navigating living tissue" class="hero-img">
+</section>
+
+
+<!-- ── THE GAME IN ONE MINUTE ────────────────────────────────────────────── -->
+<section id="minute">
+  <div class="section-label">The game in one minute</div>
+  <h2>Plant needles, keep them fed, don't lose your commander</h2>
+  <p style="color:var(--muted); max-width:680px">
+    Two swarms share one body, each steered by a Python program. You write one of them.
+    Once the match starts you can't touch it: 1500 turns, and your code decides every one.
+  </p>
+  <div class="minute-grid">
+    <div class="feature-card">
+      <div class="icon">🎯</div>
+      <h3>How you score</h3>
+      <p>Plant a <strong>NanoNeedle</strong> on a <strong>Habitas Point</strong> and it scores every turn.
+         Feed it <strong>AZN</strong> (the medicine) and it scores much more:</p>
+      <table class="score-table">
+        <tr><td>empty needle</td><td>5 a turn</td></tr>
+        <tr><td>needle with AZN</td><td>20 + 2×AZN</td></tr>
+        <tr><td>full needle (100 AZN)</td><td>220 a turn</td></tr>
+      </table>
+      <p>A needle uses up 1 AZN every 10 turns, so it has to keep being fed. Biggest total after 1500 turns wins.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🎒</div>
+      <h3>What you start with</h3>
+      <p>One <strong>NanoAI</strong>, your commander: the only bot that can build. Lose it and you can never build again.</p>
+      <p><strong>150 AZN</strong> in the bank to spend on bots. Refill it by carrying AZN home.</p>
+      <p>The map's tissue, and most points and nodes. Some maps <strong>hide</strong> a few until a bot of yours gets close.
+         The enemy is invisible unless one of your bots can see it.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🔁</div>
+      <h3>What your code does</h3>
+      <p>Every turn the game calls <code>what_to_do_next(map_info, my_bots)</code>. You look at what you know and give
+         each bot one order: walk, collect, hand over, shoot, build.</p>
+      <p>The loop that wins: <strong>collect</strong> AZN from nodes → <strong>feed</strong> your needles →
+         <strong>bank</strong> the rest → <strong>build</strong> more collectors and needles.</p>
+    </div>
+  </div>
+  <div class="btn-row" style="margin-top:22px">
+    <a href="docs/start_here.html" class="btn btn-secondary">Every bot and every map, explained →</a>
+  </div>
 </section>
 
 <!-- ── BRIEFING ──────────────────────────────────────────────────────────── -->
@@ -391,60 +457,138 @@
 <!-- ── BOTS ───────────────────────────────────────────────────────────────── -->
 <section id="bots">
   <div class="section-label">Fleet</div>
-  <h2>8 bot types, one starting budget</h2>
-  <p style="color:var(--muted)">
-    You begin every match with one <span class="accent">NanoAI</span> and 150 AZN in the bank.
-    Everything else you build.
+  <h2>8 bot types: which one is worth it?</h2>
+  <p style="color:var(--muted); max-width:680px">
+    You begin with one <span class="accent">NanoAI</span> and 150 AZN in the bank. Everything else you build,
+    and everything can be destroyed. The question is never "which bot is best?" but "is this one worth its
+    cost on this map, right now?"
   </p>
 
-  <div class="bot-grid">
+  <div class="bot-grid deep">
     <div class="bot-card">
       <div class="sprite-bg"><img src="assets/bots/bot_nanoai.png" alt="NanoAI"></div>
       <h4>NanoAI</h4>
-      <div class="cost">Free — spawns at start</div>
-      <div class="role">Command unit. The only bot that can build others.</div>
+      <div class="cost">Free: you start with it</div>
+      <div class="stats">20 health · sight 5</div>
+      <div class="story">Your commander and the only builder: it builds on a cell next to itself, so it has to walk to wherever you want a needle.</div>
+      <div class="when"><strong>Worth it:</strong> Keep it near home. Send it out to plant, bring it back, and run (or wall up) if a raider comes.</div>
     </div>
     <div class="bot-card">
       <div class="sprite-bg"><img src="assets/bots/bot_nanocollector.png" alt="NanoCollector"></div>
       <h4>NanoCollector</h4>
       <div class="cost">20 AZN</div>
-      <div class="role">Collects &amp; delivers AZN. Has a light attack (range 12).</div>
-    </div>
-    <div class="bot-card">
-      <div class="sprite-bg"><img src="assets/bots/bot_nanocontainer.png" alt="NanoContainer"></div>
-      <h4>NanoContainer</h4>
-      <div class="cost">25 AZN</div>
-      <div class="role">High-capacity storage for long supply chains.</div>
+      <div class="stats">50 health · carries 20 · sight 2 · shoots 12 cells</div>
+      <div class="story">The worker and the only soldier. It fetches AZN, feeds needles, banks the rest. It shoots far but sees almost nothing.</div>
+      <div class="when"><strong>Worth it:</strong> Always: collectors are your income. Fight in pairs, with an Explorer watching.</div>
     </div>
     <div class="bot-card">
       <div class="sprite-bg"><img src="assets/bots/bot_nanoneedle.png" alt="NanoNeedle"></div>
       <h4>NanoNeedle</h4>
       <div class="cost">40 AZN</div>
-      <div class="role">Stationary implant. Claims a Habitas Point and scores.</div>
+      <div class="stats">150 health · holds 100 AZN · never moves</div>
+      <div class="story">Planted on a Habitas Point, it scores every turn. Each AZN inside adds 2 points a turn, so feeding a needle you have can beat planting another.</div>
+      <div class="when"><strong>Worth it:</strong> On every point you can keep fed and defend.</div>
     </div>
     <div class="bot-card">
       <div class="sprite-bg"><img src="assets/bots/bot_nanoexplorer.png" alt="NanoExplorer"></div>
       <h4>NanoExplorer</h4>
       <div class="cost">15 AZN</div>
-      <div class="role">Ignores density — same speed everywhere. Great scout.</div>
+      <div class="stats">20 health · sight 30 · thick tissue doesn't slow it</div>
+      <div class="story">Your eyes. As a lookout it lets your collectors see raiders shooting from 12 cells away; as a scout it finds hidden points and nodes.</div>
+      <div class="when"><strong>Worth it:</strong> Nearly every map as a lookout; maps that hide things (Bone Maze, Circulation, Lymph Node) as a scout.</div>
+    </div>
+    <div class="bot-card">
+      <div class="sprite-bg"><img src="assets/bots/bot_nanocontainer.png" alt="NanoContainer"></div>
+      <h4>NanoContainer</h4>
+      <div class="cost">25 AZN</div>
+      <div class="stats">60 health · carries 60 · no gun</div>
+      <div class="story">A collector with three times the load. On a short trip it barely matters; on a long one, one trip does the work of three.</div>
+      <div class="when"><strong>Worth it:</strong> Long supply lines: needles far from the AZN, like Spinal Canal.</div>
     </div>
     <div class="bot-card">
       <div class="sprite-bg"><img src="assets/bots/bot_nanoipcreator.png" alt="NanoIPCreator"></div>
       <h4>NanoIPCreator</h4>
       <div class="cost">30 AZN</div>
-      <div class="role">Creates a new injection point mid-map. Auto-destructs in 500 turns.</div>
+      <div class="stats">20 health · sight 30 · wears out after 500 turns</div>
+      <div class="story">Opens a new injection point (a bank) where it stands. The bot wears out; the bank stays.</div>
+      <div class="when"><strong>Worth it:</strong> When the AZN is far from home and you need it in the bank to build.</div>
     </div>
     <div class="bot-card">
       <div class="sprite-bg"><img src="assets/bots/bot_nanoblocker.png" alt="NanoBlocker"></div>
       <h4>NanoBlocker</h4>
       <div class="cost">20 AZN</div>
-      <div class="role">Adds +6 turns to every enemy step through its cell.</div>
+      <div class="stats">90 health · no gun</div>
+      <div class="story">A roadblock: enemies walking through its cell lose 6 turns, and white cells slow down too.</div>
+      <div class="when"><strong>Worth it:</strong> In a narrow passage between the enemy and your needles, like the valves of Heart Chambers.</div>
     </div>
     <div class="bot-card">
       <div class="sprite-bg"><img src="assets/bots/bot_nanowall.png" alt="NanoWall"></div>
       <h4>NanoWall</h4>
       <div class="cost">25 AZN</div>
-      <div class="role">Fully blocks enemy movement. Auto-destructs in 50 turns.</div>
+      <div class="stats">100 health · crumbles after 50 turns</div>
+      <div class="story">Stops movement and blocks every shot through its cell. Built between a raider and its target, it buys time to shoot back.</div>
+      <div class="when"><strong>Worth it:</strong> In a raid, right when it happens. In peacetime it crumbles before anything hits it.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAPS ───────────────────────────────────────────────────────────────── -->
+<section id="maps">
+  <div class="section-label">The bodies</div>
+  <h2>Eight maps, eight different puzzles</h2>
+  <p style="color:var(--muted); max-width:680px">
+    Every map is built around a challenge, and the project checks that it really plays that way:
+    reference strategies, each with one style, play every map hundreds of times
+    (<a href="docs/map_design.html">how maps are checked</a>). No single plan wins everywhere.
+  </p>
+  <div class="map-grid">
+    <div class="map-card">
+      <h4>Bone Maze</h4>
+      <div class="title">The maze hides its riches</div>
+      <p>Each side has a hidden point and a rich hidden node out in the outer corridors.</p>
+      <p class="wins"><strong>Usually wins:</strong> Exploring. Bone walls block shots, so raiders struggle.</p>
+    </div>
+    <div class="map-card">
+      <h4>Circulation</h4>
+      <div class="title">The hidden heart</div>
+      <p>The middle point and its four rich nodes are hidden until someone goes in.</p>
+      <p class="wins"><strong>Usually wins:</strong> Rock, paper, scissors: explorers beat builders, raiders beat explorers, a dug-in defence beats raiders.</p>
+    </div>
+    <div class="map-card">
+      <h4>Heart Chambers</h4>
+      <div class="title">The side chambers</div>
+      <p>Four chambers joined by narrow valves. Two of them belong to nobody.</p>
+      <p class="wins"><strong>Usually wins:</strong> Going out and taking a side chamber. Hiding at home loses.</p>
+    </div>
+    <div class="map-card">
+      <h4>Immune Storm</h4>
+      <div class="title">The storm</div>
+      <p>White cells patrol the middle, around the richest nodes.</p>
+      <p class="wins"><strong>Usually wins:</strong> Holding your ground near home with a lookout and walls.</p>
+    </div>
+    <div class="map-card">
+      <h4>Lymph Node</h4>
+      <div class="title">The expansion race</div>
+      <p>Seven points, a bonus for holding them all, rich nodes hidden in the lobes.</p>
+      <p class="wins"><strong>Usually wins:</strong> Growing fast. Fighting wastes time.</p>
+    </div>
+    <div class="map-card">
+      <h4>Marrow Junction</h4>
+      <div class="title">Open ground</div>
+      <p>Nothing hidden, wide open space between the bases.</p>
+      <p class="wins"><strong>Usually wins:</strong> Fighting pays. Can you defend?</p>
+    </div>
+    <div class="map-card">
+      <h4>Spinal Canal</h4>
+      <div class="title">The long haul</div>
+      <p>The rich AZN is in the middle; the bases and most points are at the ends.</p>
+      <p class="wins"><strong>Usually wins:</strong> Patience and a lookout: raiders arrive too late.</p>
+    </div>
+    <div class="map-card">
+      <h4>Starved Marrow</h4>
+      <div class="title">Hunger</div>
+      <p>Little AZN, slow regrowth, and only 80 to start.</p>
+      <p class="wins"><strong>Usually wins:</strong> Finding every scrap. No AZN to waste on war.</p>
     </div>
   </div>
 </section>
@@ -523,8 +667,10 @@ cd nano-bot-python
       <div class="step-num">2</div>
       <div class="step-body">
         <h3>Create your strategy file</h3>
-        <p>Copy the starter and override two methods. That's your entire interface with the simulation.</p>
-        <pre>cp strategies/example_strategy.py strategies/my_strategy.py</pre>
+        <p>Copy the starter strategy: it plays a whole match with every kind of bot, and every bot has its own
+          section explaining what it does. Change one thing, play, watch, repeat. Underneath, a strategy is just
+          two methods:</p>
+        <pre>cp strategies/starter.py strategies/my_strategy.py</pre>
         <pre>from nanobot.api.nano_strategy import NanoStrategy
 
 class MyStrategy(NanoStrategy):
@@ -709,11 +855,13 @@ class MyStrategy(NanoStrategy):
 <footer>
   <div class="footer-logo">nano-bot</div>
   <div class="footer-links">
+    <a href="docs/start_here.html">Start here</a>
     <a href="docs/lore.html">Briefing</a>
     <a href="docs/learn_to_program.html">Learn to code</a>
     <a href="docs/tutorial.html">Tutorial</a>
     <a href="docs/participant_guide.html">Guide</a>
     <a href="docs/strategy_api.html">API</a>
+    <a href="docs/map_design.html">Map design</a>
     <a href="index.html">Home</a>
     <a href="#features">Features</a>
     <a href="#bots">Bot types</a>

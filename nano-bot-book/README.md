@@ -43,6 +43,7 @@ Academy map, and ends with a bug hunt and a challenge.
 | [E · For teachers and parents](appendices/e-teachers-and-parents.md) | Sessions, sticking points, pairs, a class tournament |
 | [F · Writing code in VS Code](appendices/f-vs-code.md) | Autocomplete, snippets, F5, breakpoints |
 | [G · The whole game](appendices/g-the-whole-game.md) | Matches, seeds, the test bench, running a tournament |
+| [H · The starter strategy](appendices/h-the-starter-strategy.md) | A whole swarm to copy: every bot, every input, the knobs to change |
 
 
 ## Run the examples

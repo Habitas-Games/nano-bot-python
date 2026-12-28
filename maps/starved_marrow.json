@@ -1414,5 +1414,28 @@
 			"y2": 37
 		}
 	],
-	"hazards": []
+	"hazards": [],
+	"script": {
+		"title": "Hunger",
+		"story": "Starved bone marrow: little AZN, which grows back slowly, and only three points. You start with less too. There isn't enough for a war: the team that finds every scrap and spends it well wins.",
+		"beats": [
+			{
+				"text": "Every scrap counts: the scouting team wins most of its games.",
+				"check": {
+					"kind": "wins_some",
+					"probe": "scout",
+					"at_least": 0.8
+				}
+			},
+			{
+				"text": "There's no AZN to waste on war: the plain economy beats the raider.",
+				"check": {
+					"kind": "beats",
+					"probe": "economy",
+					"over": "raider",
+					"at_least": 0.75
+				}
+			}
+		]
+	}
 }

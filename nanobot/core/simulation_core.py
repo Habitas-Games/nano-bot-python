@@ -27,6 +27,10 @@ from nanobot.api.bot_proxy import BotProxy
 from nanobot.api.nano_strategy import NanoStrategy
 
 MAX_TURNS = 1500
+# v0.0.52: a hidden node or point is found when one of a team's bots comes
+# this close (straight line). Sight alone isn't enough: someone has to go
+# and look, so a lookout parked at home finds nothing far away.
+DISCOVER_RANGE = 5
 STRATEGY_TIMEOUT_MS = 50
 # Set by the VS Code debug configs (v0.0.46): stopping on a breakpoint must
 # not count as a slow turn and forfeit it.
@@ -259,6 +263,7 @@ class SimulationCore:
             self._advance_hazards(events)
             self._turn_debug = {}
             self._turn_trace = {}
+            self._discover(events)
             self._call_strategies(turn, events)
             self._apply_action_queues(events)
             self._resolve_attacks(events)
@@ -299,6 +304,14 @@ class SimulationCore:
         self._habitas_state = [
             {"position": pos, "owner": -1, "azn_stored": 0} for pos in self._map.habitas_points
         ]
+        # v0.0.52 hidden items: a team only learns about one once a bot of
+        # its own scans it, and then knows it for good.
+        for node, spec in zip(self._azn_nodes, self._map.azn_nodes):
+            if spec.get("hidden"):
+                node["hidden"], node["found"] = True, set()
+        for hp in self._habitas_state:
+            if hp["position"] in self._map.hidden_points:
+                hp["hidden"], hp["found"] = True, set()
         self._injection_zones = [dict(z) for z in self._map.injection_zones]
         self._hazards = [
             {"id": i, "path": list(hz["path"]), "path_index": 0,
@@ -901,6 +914,27 @@ class SimulationCore:
                 return True
         return False
 
+    def _discover(self, events: list[dict]) -> None:
+        """v0.0.52: a hidden node or point becomes known to a team, for
+        good, the first turn one of its bots comes within DISCOVER_RANGE."""
+        for kind, items in (("azn_node", self._azn_nodes), ("habitas_point", self._habitas_state)):
+            for item in items:
+                if not item.get("hidden"):
+                    continue
+                for pid in range(self._player_count):
+                    if pid not in item["found"] and self._near_own_bot(pid, item["position"], DISCOVER_RANGE):
+                        item["found"].add(pid)
+                        events.append({"type": "discovered", "player": pid, "what": kind,
+                                       "at": [item["position"][0], item["position"][1]]})
+
+    def _near_own_bot(self, player_id: int, pos: tuple[int, int], radius: float) -> bool:
+        return any(b.owner_id == player_id and b.is_alive
+                   and (b.position[0] - pos[0]) ** 2 + (b.position[1] - pos[1]) ** 2 <= radius * radius
+                   for b in self._bots)
+
+    def _known(self, items: list[dict], player_id: int) -> list[dict]:
+        return [i for i in items if not i.get("hidden") or player_id in i["found"]]
+
     def _line_blocked(self, a: tuple[int, int], b: tuple[int, int]) -> bool:
         """GAME-03: an attack is blocked if any cell strictly between
         attacker and target is Bone or holds an alive NanoWall (either
@@ -943,7 +977,8 @@ class SimulationCore:
             for h in self._hazards
             if h["alive"] and self._visible_to(player_id, h["position"])
         ]
-        return MapInfo.build(self._map, turn, self._habitas_state, self._azn_nodes,
+        return MapInfo.build(self._map, turn, self._known(self._habitas_state, player_id),
+                              self._known(self._azn_nodes, player_id),
                               visible_enemies, visible_hazards,
                               self._player_azn_bank.get(player_id, 0))
 

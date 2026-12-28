@@ -1691,5 +1691,37 @@
 			"range": 1.5,
 			"move_every": 2
 		}
-	]
+	],
+	"script": {
+		"title": "The storm",
+		"story": "White cells patrol the middle of the body and attack anything that comes close. The richest nodes are out there in the storm. A raider that runs through the storm can still hurt you; a team that holds its ground near home, keeps watch and puts up walls lets the white cells and the walls do the fighting.",
+		"beats": [
+			{
+				"text": "Holding home is the way: the turtle wins most of its games.",
+				"check": {
+					"kind": "wins_some",
+					"probe": "turtle",
+					"at_least": 0.8
+				}
+			},
+			{
+				"text": "The turtle beats the raider.",
+				"check": {
+					"kind": "beats",
+					"probe": "turtle",
+					"over": "raider",
+					"at_least": 0.75
+				}
+			},
+			{
+				"text": "Spreading out into the storm loses: the raider beats the plain economy.",
+				"check": {
+					"kind": "beats",
+					"probe": "raider",
+					"over": "economy",
+					"at_least": 0.6
+				}
+			}
+		]
+	}
 }

@@ -79,6 +79,11 @@ your bots can see right now. What one bot sees, all your bots know. The
 NanoAI sees 5 cells around it, a NanoExplorer or NanoIPCreator 30, every
 other bot 2.
 
+**Hidden points and nodes.** Some maps hide some points and nodes. A
+hidden one isn't in `habitas_points` or `azn_nodes` until one of your
+bots has been within 5 cells of it; after that your team knows it for
+the rest of the match.
+
 ## Notes for you (never change the match)
 
 | You write | It draws |

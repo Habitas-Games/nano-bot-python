@@ -32,6 +32,10 @@ DOCS = os.path.join(ROOT, "docs")
 
 # md filename -> (output html, browser title, tagline, pills)
 PAGES = {
+    "START_HERE.md": ("start_here.html", "Start here — nano-bot", "The whole game in ten minutes",
+                      ["The problem", "Every bot", "Every map", "Where to begin"]),
+    "MAP_DESIGN.md": ("map_design.html", "Map design — nano-bot", "Scripts and how maps are checked",
+                      ["Scripts", "Probes", "Checks"]),
     "LORE.md": ("lore.html", "The Trials — nano-bot", "The briefing",
                 ["Story", "Why any of this matters"]),
     "TUTORIAL.md": ("tutorial.html", "Strategy Tutorial — nano-bot", "Build a competitive strategy",
@@ -56,6 +60,7 @@ REPO_URL = "https://github.com/Habitas-Games/nano-bot-python"
 # the repository root; _href() rewrites them per page. Every page gets this
 # exact list, in this order — that is the point.
 NAV_ITEMS = [
+    ("docs/start_here.html",        "Start here"),
     ("docs/lore.html",              "Briefing"),
     ("docs/learn_to_program.html",  "Learn to code"),
     ("docs/tutorial.html",          "Tutorial"),
@@ -73,7 +78,8 @@ NAV_CLASS = {"index.html#support": "nav-support"}
 # The landing page's other sections (Features, Bot types, Contribute) live in
 # the footer rather than the nav, so the menu stays the same length everywhere
 # instead of growing on one page.
-FOOTER_ITEMS = NAV_ITEMS[:5] + [
+FOOTER_ITEMS = NAV_ITEMS[:6] + [
+    ("docs/map_design.html",  "Map design"),
     ("index.html",            "Home"),
     ("index.html#features",   "Features"),
     ("index.html#bots",       "Bot types"),

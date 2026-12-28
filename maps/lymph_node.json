@@ -4256,62 +4256,86 @@
 		{
 			"x": 6,
 			"y": 14,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 50,
 			"y": 42,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 14,
 			"y": 6,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 42,
 			"y": 50,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 34,
 			"y": 34,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 22,
 			"y": 22,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 34,
 			"y": 22,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 22,
 			"y": 34,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 40,
 			"y": 6,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 16,
 			"y": 50,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 6,
 			"y": 40,
-			"quantity": 15
+			"quantity": 10
 		},
 		{
 			"x": 50,
 			"y": 16,
-			"quantity": 15
+			"quantity": 10
+		},
+		{
+			"x": 13,
+			"y": 13,
+			"quantity": 50,
+			"hidden": true
+		},
+		{
+			"x": 43,
+			"y": 43,
+			"quantity": 50,
+			"hidden": true
+		},
+		{
+			"x": 13,
+			"y": 43,
+			"quantity": 50,
+			"hidden": true
+		},
+		{
+			"x": 43,
+			"y": 13,
+			"quantity": 50,
+			"hidden": true
 		}
 	],
 	"injection_zones": [
@@ -4379,5 +4403,38 @@
 			"range": 1.5,
 			"move_every": 3
 		}
-	]
+	],
+	"script": {
+		"title": "The expansion race",
+		"story": "Seven points, and AZN everywhere, but only a little in each node. Holding every point pays a bonus every turn. Each corner lobe hides a rich node. This is a race to grow: every turn spent fighting is a turn not spent building.",
+		"beats": [
+			{
+				"text": "It's a race: the plain economy holds 3 points by turn 800.",
+				"check": {
+					"kind": "holds",
+					"probe": "economy",
+					"points": 3,
+					"by_turn": 800,
+					"share": 0.5
+				}
+			},
+			{
+				"text": "Fighting wastes time: the plain economy beats the raider.",
+				"check": {
+					"kind": "beats",
+					"probe": "economy",
+					"over": "raider",
+					"at_least": 0.8
+				}
+			},
+			{
+				"text": "The raider loses most of its games here.",
+				"check": {
+					"kind": "wins_few",
+					"probe": "raider",
+					"at_most": 0.25
+				}
+			}
+		]
+	}
 }

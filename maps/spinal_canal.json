@@ -2980,42 +2980,42 @@
 		{
 			"x": 59,
 			"y": 15,
-			"quantity": 30
+			"quantity": 10
 		},
 		{
 			"x": 3,
 			"y": 15,
-			"quantity": 30
+			"quantity": 10
 		},
 		{
 			"x": 24,
 			"y": 14,
-			"quantity": 30
+			"quantity": 80
 		},
 		{
 			"x": 38,
 			"y": 16,
-			"quantity": 30
+			"quantity": 80
 		},
 		{
 			"x": 34,
 			"y": 28,
-			"quantity": 25
+			"quantity": 40
 		},
 		{
 			"x": 28,
 			"y": 2,
-			"quantity": 25
+			"quantity": 40
 		},
 		{
 			"x": 8,
 			"y": 8,
-			"quantity": 25
+			"quantity": 10
 		},
 		{
 			"x": 54,
 			"y": 22,
-			"quantity": 25
+			"quantity": 10
 		}
 	],
 	"injection_zones": [
@@ -3059,5 +3059,45 @@
 			"range": 1.5,
 			"move_every": 3
 		}
-	]
+	],
+	"script": {
+		"title": "The long haul",
+		"story": "A long, thin canal. The rich AZN is in the middle; the ends, where the bases and most points are, have only a trickle. Everything has to be carried a long way, and raiders have a long way to walk too: by the time they arrive, a team that keeps watch is ready for them.",
+		"beats": [
+			{
+				"text": "Raiders arrive too late: the turtle beats the raider.",
+				"check": {
+					"kind": "beats",
+					"probe": "turtle",
+					"over": "raider",
+					"at_least": 0.75
+				}
+			},
+			{
+				"text": "...and so does the plain economy.",
+				"check": {
+					"kind": "beats",
+					"probe": "economy",
+					"over": "raider",
+					"at_least": 0.75
+				}
+			},
+			{
+				"text": "The raider loses most of its games here.",
+				"check": {
+					"kind": "wins_few",
+					"probe": "raider",
+					"at_most": 0.35
+				}
+			},
+			{
+				"text": "Carrying is everything: the haulers (containers and a second bank) hold their own.",
+				"check": {
+					"kind": "wins_some",
+					"probe": "hauler",
+					"at_least": 0.5
+				}
+			}
+		]
+	}
 }

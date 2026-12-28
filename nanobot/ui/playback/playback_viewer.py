@@ -226,6 +226,7 @@ class PlaybackViewer:
         self._popup_acc = [0, 0]
         self._popup_clock = 0.0
         self._thumbs: dict = {}
+        self._scripts: dict = {}
 
         self.canvas_rect = pygame.Rect(0, TOP_H, 0, 0)
         self._recompute_canvas_rect()
@@ -391,6 +392,10 @@ class PlaybackViewer:
         def name(p):
             return T.PLAYER_NAMES[p % len(T.PLAYER_NAMES)]
 
+        if t == "discovered":
+            what = "a hidden point" if e.get("what") == "habitas_point" else "a hidden AZN node"
+            x, y = e.get("at", ("?", "?"))
+            return f"{name(e.get('player', 0))} found {what} at ({x}, {y})"
         if t == "bot_built":
             owner, typ = self._bot_meta.get(e["new_bot"], (None, e.get("type_name", "?")))
             what = TYPE_SHORT.get(e.get("type_name", typ), typ)
@@ -487,7 +492,7 @@ class PlaybackViewer:
                                     tooltip="Back to the test bench (B)")
 
         # Setup overlay.
-        cw, ch = 760, 430
+        cw, ch = 760, 500
         card = pygame.Rect(0, 0, cw, ch)
         card.center = (W // 2, H // 2)
         self.setup_rect = card
@@ -2141,6 +2146,26 @@ class PlaybackViewer:
         s.fill((6, 4, 8, alpha))
         surface.blit(s, (0, 0))
 
+    def _map_script(self, path) -> dict:
+        """v0.0.52: the selected map's script (title + story), cached."""
+        if path not in self._scripts:
+            m = load_from_file(path) if path and os.path.exists(path) else None
+            self._scripts[path] = (m.script if m else {}) or {}
+        return self._scripts[path]
+
+    def _draw_map_story(self, surface, top: int):
+        """The map's title and story under the three cards: what this map
+        is about, so a player knows what to expect before pressing Start."""
+        script = self._map_script(self.selected_map)
+        if not script.get("title"):
+            return
+        card = self.setup_rect
+        x, w = card.x + 24, card.width - 48
+        from nanobot.ui.playback.lab import wrap
+        T.text(surface, script["title"].upper(), (x, top), size=11, color=T.GOLD, bold=True)
+        for k, line in enumerate(wrap(script.get("story", ""), 12, w)[:4]):
+            T.text(surface, line, (x, top + 18 + 16 * k), size=12, color=T.TEXT_DIM)
+
     def _thumb(self, path):
         if path not in self._thumbs:
             m = load_from_file(path) if path and os.path.exists(path) else None
@@ -2163,6 +2188,7 @@ class PlaybackViewer:
                           player=0, hint="Click to choose a strategy")
         self._choice_card(surface, self.card_p1, "AMBER", _pretty(self.selected_p1), T.player_color(1), mouse,
                           player=1, hint="Click to choose a strategy")
+        self._draw_map_story(surface, self.card_map.bottom + 14)
         vs = ((self.card_p0.right + self.card_p1.left) // 2, self.card_p0.y + 88)
         pygame.draw.circle(surface, T.BG, vs, 18)
         pygame.draw.circle(surface, T.LINE, vs, 18, 1)

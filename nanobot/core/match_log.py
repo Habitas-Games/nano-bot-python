@@ -128,11 +128,21 @@ class MatchLog:
 
     @staticmethod
     def _serialize_azn(nodes: list[dict]) -> list[dict]:
-        return [{"pos": [n["position"][0], n["position"][1]], "qty": n["quantity"]} for n in nodes]
+        return [MatchLog._with_found({"pos": [n["position"][0], n["position"][1]], "qty": n["quantity"]}, n)
+                for n in nodes]
 
     @staticmethod
     def _serialize_habitas(points: list[dict]) -> list[dict]:
         return [
-            {"pos": [hp["position"][0], hp["position"][1]], "owner": hp["owner"], "azn": hp["azn_stored"]}
+            MatchLog._with_found(
+                {"pos": [hp["position"][0], hp["position"][1]], "owner": hp["owner"], "azn": hp["azn_stored"]}, hp)
             for hp in points
         ]
+
+    @staticmethod
+    def _with_found(out: dict, item: dict) -> dict:
+        """v0.0.52 hidden items: the replay records which teams know it."""
+        if item.get("hidden"):
+            out["hidden"] = True
+            out["found"] = sorted(item["found"])
+        return out

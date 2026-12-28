@@ -8091,7 +8091,8 @@
 	"habitas_points": [
 		{
 			"x": 30,
-			"y": 30
+			"y": 30,
+			"hidden": true
 		},
 		{
 			"x": 30,
@@ -8114,22 +8115,26 @@
 		{
 			"x": 30,
 			"y": 24,
-			"quantity": 40
+			"quantity": 50,
+			"hidden": true
 		},
 		{
 			"x": 30,
 			"y": 36,
-			"quantity": 40
+			"quantity": 50,
+			"hidden": true
 		},
 		{
 			"x": 24,
 			"y": 30,
-			"quantity": 25
+			"quantity": 50,
+			"hidden": true
 		},
 		{
 			"x": 36,
 			"y": 30,
-			"quantity": 25
+			"quantity": 50,
+			"hidden": true
 		},
 		{
 			"x": 6,
@@ -8193,5 +8198,48 @@
 			"range": 1.5,
 			"move_every": 2
 		}
-	]
+	],
+	"script": {
+		"title": "The hidden heart",
+		"story": "Four points sit on the edge of the body, where the bloodstream carries you round. The heart of the map, its middle point and four rich nodes, is hidden until someone goes in. Whoever finds it gets rich, but a fast raider can punish a team that spreads out, and a team that digs in can stop the raider. Rock, paper, scissors.",
+		"beats": [
+			{
+				"text": "The scouts find the heart: a scouting team finds 4 hidden things by turn 600.",
+				"check": {
+					"kind": "finds",
+					"probe": "scout",
+					"items": 4,
+					"by_turn": 600,
+					"share": 0.5
+				}
+			},
+			{
+				"text": "Finding the heart beats every builder: the scouts beat the plain economy...",
+				"check": {
+					"kind": "beats",
+					"probe": "scout",
+					"over": "economy",
+					"at_least": 0.75
+				}
+			},
+			{
+				"text": "The raider beats the spread-out scouts.",
+				"check": {
+					"kind": "beats",
+					"probe": "raider",
+					"over": "scout",
+					"at_least": 0.75
+				}
+			},
+			{
+				"text": "Digging in beats the raider: the turtle (lookout, blockers, walls) beats it.",
+				"check": {
+					"kind": "beats",
+					"probe": "turtle",
+					"over": "raider",
+					"at_least": 0.6
+				}
+			}
+		]
+	}
 }

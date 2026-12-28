@@ -23,6 +23,11 @@ your class once, and calls your methods — `what_to_do_next` once per
 turn for 1500 turns. You issue commands by calling methods on the bot
 objects the engine hands you. That's the whole model.
 
+**Starting point.** `strategies/starter.py` is a complete, commented
+strategy that uses every bot type and beats every example that ships
+with the game in most matches: copy it and change it. The sections below
+are the reference.
+
 ## Minimal working strategy (copy this, it compiles and scores)
 
 ```python
@@ -153,8 +158,8 @@ done.
 | `map_info.bonus_hold_all` | int | extra points/turn while you hold every Habitas Point (0 = none) |
 | `map_info.dose_every` | int | a fed needle burns 1 AZN every this many turns (0 = never) |
 | `map_info.regrow_every` | int | each AZN node regrows 1 every this many turns, up to its start (0 = never) |
-| `map_info.habitas_points` | list[`HabitasPointInfo`] | all scoring points |
-| `map_info.azn_nodes` | list[`AZNNodeInfo`] | all AZN resource nodes |
+| `map_info.habitas_points` | list[`HabitasPointInfo`] | the scoring points **you know about**: all of them, except hidden ones nobody on your team has found yet |
+| `map_info.azn_nodes` | list[`AZNNodeInfo`] | the AZN resource nodes **you know about** (same rule) |
 | `map_info.visible_enemies` | list[dict] | enemy bots within your bots' scan radius — each `{"id", "type", "position", "hp"}` (fog of war: only what you can see) |
 | `map_info.hazards` | list[dict] | white cells within scan — each `{"id", "position", "hp"}` |
 | `map_info.get_cell(x, y)` | `CellInfo` or `None` | terrain at a cell (`None` if out of bounds) |
@@ -168,6 +173,14 @@ unclaimed), `.azn_stored` (int).
 Note `visible_enemies` / `hazards` elements are **dicts** (use
 `enemy["position"]`), while `habitas_points` / `azn_nodes` elements are
 **objects** (use `hp.position`).
+
+**Hidden points and nodes.** A map can mark some points and nodes as
+hidden. A hidden one is missing from your `habitas_points` / `azn_nodes`
+until one of **your** bots comes within **5 cells** of it (straight
+line); from that turn on it is in your lists for the rest of the match.
+The other team has to find it separately. Because the lists can grow
+during a match, find things by position (`p.position == (x, y)`), not by
+list index.
 
 ## The 8 bot types (stats from data/bot_types.json)
 

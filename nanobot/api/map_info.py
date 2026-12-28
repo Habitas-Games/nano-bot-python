@@ -3,9 +3,11 @@
 Fog of war (GAME-01): `visible_enemies` and `hazards` contain only what
 lies within the scan radius of at least one of *your* alive bots — the
 engine computes visibility before building this snapshot, so a strategy
-never sees the ground truth. Static map knowledge (terrain, Habitas
-Points, AZN nodes) is always fully visible: it's anatomy, not troop
-movement."""
+never sees the ground truth. Terrain is always fully visible, and so are
+Habitas Points and AZN nodes, except the ones a map marks hidden (v0.0.52):
+those appear in `habitas_points` / `azn_nodes` from the first turn one of
+your bots comes within 5 cells of them, and stay there for the rest of the
+match."""
 
 from __future__ import annotations
 

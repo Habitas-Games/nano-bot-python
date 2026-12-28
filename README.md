@@ -77,13 +77,25 @@ result to watch its replay. It ends on a podium for the top three.
 ## Maps
 
 Eight maps ship in `maps/`, all with 180° rotational symmetry so both sides
-get the same map. Besides Bone Maze, Heart Chambers and Marrow Junction,
-five are built to test one skill each: **Spinal Canal** (long lanes and
-chokepoints), **Lymph Node** (seven points, many small AZN nodes:
-expansion), **Immune Storm** (five white cells guarding the rich AZN),
-**Circulation** (a clockwise bloodstream ring around a walled core) and
-**Starved Marrow** (small, 80 starting AZN, early contact). The
-participant guide's map chapter shows them all.
+get the same map. Each one is built around a **script**, a challenge
+written into the map file, and some hide points and nodes that only
+appear once one of your bots comes within 5 cells:
+
+| Map | The challenge |
+|---|---|
+| Bone Maze | The maze hides its riches: hidden points and nodes in the outer corridors |
+| Circulation | The hidden heart: the core's point and rich nodes are hidden |
+| Heart Chambers | The side chambers: two free chambers with a point and a rich node each |
+| Immune Storm | The storm: white cells guard the richest nodes |
+| Lymph Node | The expansion race: seven points, rich nodes hidden in the lobes |
+| Marrow Junction | Open ground: the map where fighting pays |
+| Spinal Canal | The long haul: rich AZN in the middle, far from home |
+| Starved Marrow | Hunger: little AZN, slow regrowth, no room for a war |
+
+`tools/check_maps.py` plays four reference styles (economy, scout,
+hauler, turtle) and a raider against each other on every map and checks
+each map plays the way its script says. See
+[Map design](docs/MAP_DESIGN.md).
 
 ## Writing a strategy
 
@@ -143,9 +155,17 @@ Stage 3 goes from 2/24 to 20/24 against `example_combat`).
 > different API (the participant guide is styled HTML meant for human
 > reading, which LLMs consume poorly). Paste that file in, not a link.
 
+New here? Read [Start here](docs/START_HERE.md) first (the game in ten
+minutes), then copy the **starter strategy**: one file that uses every
+bot type, explains every input in plain words, and has the main choices
+pulled out as knobs at the top. It beats every example that ships with
+the game in most matches.
+
 ```bash
-cp strategies/example_strategy.py strategies/my_strategy.py
+cp strategies/starter.py strategies/my_strategy.py
 ```
+
+The shorter example below shows the bare shape of a strategy:
 
 ```python
 from nanobot.api.nano_strategy import NanoStrategy
@@ -222,6 +242,10 @@ python run_headless.py --map maps/bone_maze.json \
 python run_bench.py strategies/my_strategy.py
 python run_bench.py strategies/my_strategy.py --opponents "strategies/example_*.py" --maps "maps/bone*.json"
 
+# Check every map plays the way its script says (a few minutes)
+python tools/check_maps.py
+python tools/check_maps.py maps/lymph_node.json
+
 # Round-robin tournament over everything in strategies/ and maps/
 python run_tournament.py
 python run_tournament.py --both-sides   # also play each pairing with sides swapped
@@ -255,7 +279,8 @@ Human-facing docs live in two forms, from **one source**:
 - **Markdown** (`docs/*.md`) is the source of truth — it renders on
   GitHub, and `STRATEGY_API.md` must stay markdown because its job is
   being pasted into an AI assistant.
-- **HTML** (`docs/lore.html`, `tutorial.html`, `strategy_api.html`, `vscode.html`) is
+- **HTML** (`docs/start_here.html`, `lore.html`, `tutorial.html`, `strategy_api.html`,
+  `vscode.html`, `map_design.html`) is
   what the website links to, because a browser shows raw `.md` as
   unstyled text.
 

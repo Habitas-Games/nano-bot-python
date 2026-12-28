@@ -128,7 +128,7 @@ class TestTools:
     def test_new_azn_nodes_use_the_chosen_amount(self, ed):
         key(ed, pygame.K_a)
         ed._change_azn_default(15)
-        x, y = 2, 25
+        x, y = 2, 28
         assert ed.doc.is_passable(x, y)
         click(ed, cell_pos(ed, x, y))
         node = next(n for n in ed.doc.azn_nodes if tuple(n["position"]) == (x, y))
@@ -137,7 +137,7 @@ class TestTools:
     def test_patrol_finish_from_the_inspector(self, ed):
         key(ed, pygame.K_w)
         n = len(ed.doc.hazards)
-        for c in ((2, 25), (2, 28)):
+        for c in ((2, 28), (2, 31)):
             click(ed, cell_pos(ed, *c))
         assert ed.wants_escape
         ed._finish_patrol()

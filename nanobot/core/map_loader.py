@@ -109,12 +109,20 @@ def _parse_body(data: dict, width: int, height: int) -> MapData:
 
     for hp in data.get("habitas_points", []):
         m.habitas_points.append((int(hp["x"]), int(hp["y"])))
+        if hp.get("hidden"):
+            m.hidden_points.add((int(hp["x"]), int(hp["y"])))
 
     for azn in data.get("azn_nodes", []):
-        m.azn_nodes.append({
+        node = {
             "position": (int(azn["x"]), int(azn["y"])),
             "quantity": int(azn.get("quantity", 10)),
-        })
+        }
+        if azn.get("hidden"):
+            node["hidden"] = True
+        m.azn_nodes.append(node)
+
+    if isinstance(data.get("script"), dict):
+        m.script = data["script"]
 
     for zone in data.get("injection_zones", []):
         x1, y1 = int(zone["x1"]), int(zone["y1"])
@@ -180,10 +188,19 @@ def create_json(m: MapData, map_name: str | None = None, starting_azn: int | Non
             out["cells"].append(cell_obj)
 
     for hp in m.habitas_points:
-        out["habitas_points"].append({"x": hp[0], "y": hp[1]})
+        point = {"x": hp[0], "y": hp[1]}
+        if hp in m.hidden_points:
+            point["hidden"] = True
+        out["habitas_points"].append(point)
 
     for azn in m.azn_nodes:
-        out["azn_nodes"].append({"x": azn["position"][0], "y": azn["position"][1], "quantity": azn["quantity"]})
+        node = {"x": azn["position"][0], "y": azn["position"][1], "quantity": azn["quantity"]}
+        if azn.get("hidden"):
+            node["hidden"] = True
+        out["azn_nodes"].append(node)
+
+    if m.script:
+        out["script"] = m.script
 
     for zone in m.injection_zones:
         rx, ry, rw, rh = zone["rect"]

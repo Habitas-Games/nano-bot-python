@@ -301,11 +301,26 @@ class Arena:
                                  r * (2.6 if dx else 1.8), r * (1.8 if dx else 2.6)))
             pygame.draw.circle(surface, (150, 26, 44), (px, py), max(1, r * 0.45))
 
+    def _draw_secret(self, surface, c, cs, color) -> None:
+        """v0.0.52: a hidden node or point nobody has found yet — a faint
+        dotted ring with a question mark, so a spectator knows it's there."""
+        r = cs * 0.62
+        for i in range(10):
+            a = self.clock * 0.4 + i * math.tau / 10
+            pygame.draw.circle(surface, T.mix(T.BG, color, 0.55), (c[0] + math.cos(a) * r, c[1] + math.sin(a) * r),
+                               max(1, cs * 0.06))
+        f = T.font(max(9, int(cs * 0.8)), bold=True)
+        img = f.render("?", True, T.mix(T.BG, color, 0.7))
+        surface.blit(img, img.get_rect(center=(int(c[0]), int(c[1]))))
+
     def draw_azn(self, surface, origin, cs, nodes) -> None:
         ox, oy = origin
         for n in nodes:
             x, y = n["pos"]
             c = (ox + (x + 0.5) * cs, oy + (y + 0.5) * cs)
+            if n.get("hidden") and not n.get("found"):
+                self._draw_secret(surface, c, cs, T.GOOD)
+                continue
             qty = n["qty"]
             if qty <= 0:
                 _aacircle(surface, (70, 110, 84), c, max(2, cs * 0.25), 1)
@@ -327,6 +342,9 @@ class Arena:
         for hp in points:
             x, y = hp["pos"]
             c = (ox + (x + 0.5) * cs, oy + (y + 0.5) * cs)
+            if hp.get("hidden") and not hp.get("found"):
+                self._draw_secret(surface, c, cs, T.GOLD)
+                continue
             owner = hp["owner"]
             col = T.player_color(owner) if owner >= 0 else T.GOLD
             pulse = (self.clock * 0.8 + x * 0.13) % 1.0

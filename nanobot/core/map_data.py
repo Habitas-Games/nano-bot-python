@@ -61,7 +61,13 @@ class MapData:
         self.dose_every: int = DOSE_EVERY
         self.regrow_every: int = REGROW_EVERY
         self.habitas_points: list[tuple[int, int]] = []
-        self.azn_nodes: list[dict] = []  # {"position": (x, y), "quantity": int}
+        self.azn_nodes: list[dict] = []  # {"position": (x, y), "quantity": int[, "hidden": True]}
+        # v0.0.52: points a team only learns about once one of its bots
+        # scans them (nodes carry their own "hidden" flag).
+        self.hidden_points: set[tuple[int, int]] = set()
+        # v0.0.52: what the map is meant to be about (see docs/MAP_DESIGN.md):
+        # {"title", "story", "beats": [{"text", "check": {...}}]}.
+        self.script: dict = {}
         self.injection_zones: list[dict] = []  # {"player": int, "rect": (x, y, w, h)}
         # Immune-system hazards ("white cells") — GAME-02. Each:
         # {"path": [(x, y), ...], "hp": int, "damage": int (max per hit),

@@ -64,6 +64,14 @@ class MapCanvasRenderer:
         a = self.arena
         a.draw_habitas(surface, origin, cs, [{"pos": tuple(p), "owner": -1} for p in m.habitas_points])
         a.draw_azn(surface, origin, cs, [{"pos": tuple(n["position"]), "qty": n["quantity"]} for n in m.azn_nodes])
+        # v0.0.52: hidden items (set in the map file) get a dotted ring, the
+        # same look the match uses before anyone has found them.
+        for pos in list(m.hidden_points) + [n["position"] for n in m.azn_nodes if n.get("hidden")]:
+            c = (origin[0] + (pos[0] + 0.5) * cs, origin[1] + (pos[1] + 0.5) * cs)
+            for i in range(10):
+                ang = i * math.tau / 10
+                pygame.draw.circle(surface, (235, 235, 245), (c[0] + math.cos(ang) * cs * 1.1, c[1] + math.sin(ang) * cs * 1.1),
+                                   max(1, cs * 0.07))
         self._draw_patrols(surface, m, origin, cs, selection)
         a.draw_hazards(surface, origin, cs, [{"pos": tuple(h["path"][0]), "id": i, "alive": True}
                                              for i, h in enumerate(m.hazards) if h.get("path")])
