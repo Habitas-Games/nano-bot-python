@@ -1,6 +1,6 @@
 # Capítulo 9 · ¿Qué estoy haciendo?
 <!-- nav -->
-[← 8 · Crea tus propios comandos](08-tus-propios-comandos.md) · [Índice](../README.md) · [10 · Many bots at once (en inglés) →](../../chapters/10-many-bots.md)
+[← 8 · Crea tus propios comandos](08-tus-propios-comandos.md) · [Índice](../README.md) · [10 · Muchos bots a la vez →](10-muchos-bots.md)
 <!-- /nav -->
 <!-- translated-from: nano-bot-book/chapters/09-what-am-i-doing.md sha256:f97d470efd68 -->
 
@@ -278,10 +278,10 @@ los nombres de los estados en constantes con nombre,
 convierte en un NameError que se rompe haciendo ruido, en vez de un error
 silencioso.)
 
-**Siguiente (parte 3):** [todo un equipo de recolectores (capítulo 10, en inglés). →](../../chapters/10-many-bots.md)
+**Siguiente (parte 3):** [todo un equipo de recolectores. →](10-muchos-bots.md)
 
 ---
 
 <!-- nav -->
-[← 8 · Crea tus propios comandos](08-tus-propios-comandos.md) · [Índice](../README.md) · [10 · Many bots at once (en inglés) →](../../chapters/10-many-bots.md)
+[← 8 · Crea tus propios comandos](08-tus-propios-comandos.md) · [Índice](../README.md) · [10 · Muchos bots a la vez →](10-muchos-bots.md)
 <!-- /nav -->
