@@ -230,7 +230,7 @@ veces sin aburrirse.
 > **Para los adultos que ayudan.** No necesitas saber programar para ayudar.
 > Lo más útil que puedes hacer es preguntar «¿qué crees que va a pasar?»
 > antes de cada intento, y «¿por qué crees que hizo eso?» después. El
-> apéndice E (en inglés) tiene más ideas.
+> [apéndice E](../appendices/e-para-docentes-y-familias.md) tiene más ideas.
 
 ---
 

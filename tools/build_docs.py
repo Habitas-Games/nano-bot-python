@@ -190,7 +190,7 @@ def footer_for(page: str) -> str:
 
 # Shown at the top of every Spanish page until the whole site is translated.
 ES_BANNER = ('<p class="lang-note">Estás leyendo la versión en español. Por ahora, la '
-             'página de inicio, «Empieza aquí» y los 20 capítulos del libro están '
+             'página de inicio, «Empieza aquí» y el libro completo están '
              'traducidos; lo demás se abre en inglés mientras lo traducimos.</p>')
 
 

@@ -1,4 +1,4 @@
-<!-- translated-from: nano-bot-book/README.md sha256:0ed96ee5dd05 -->
+<!-- translated-from: nano-bot-book/README.md sha256:17f0b5738ee3 -->
 # Program the Swarm
 
 *Aprende Python dando órdenes a un enjambre de robots diminutos dentro de un cuerpo vivo.*
@@ -16,9 +16,9 @@ juego te dice si tu bot hizo el trabajo. Después tienes un error que cazar y
 un reto que superar. Sin diapositivas ni exámenes: si el enjambre hace lo
 que quisiste decir, lo aprendiste.
 
-> **Sobre esta traducción.** Los 20 capítulos ya están en español, con
-> sus ejemplos (en [`code/`](code/)). Los apéndices se abren en inglés
-> mientras los traducimos. El juego también está en inglés por ahora; cuando el libro
+> **Sobre esta traducción.** Todo el libro está en español: los 20
+> capítulos, los ocho apéndices y sus ejemplos (en [`code/`](code/)). El
+> juego está en inglés por ahora; cuando el libro
 > cita algo de la pantalla, te dice qué significa. Los nombres del juego
 > (*Habitas Points*, *AZN*, *NanoAI*…) y los comandos de Python se quedan
 > en inglés, igual que en la pantalla.
@@ -30,17 +30,17 @@ que quisiste decir, lo aprendiste.
   paso pequeño a la vez. Está escrito para lectores desde unos 10 años, y
   para adultos que creen que «no son buenos para la tecnología».
 - **¿Ya programas?** Vas a pasar rápido por las partes 1 a 3 (o puedes
-  saltártelas: el [apéndice B](../appendices/b-quick-reference.md), en
-  inglés, tiene toda la API en unas pocas páginas). El verdadero acertijo
-  empieza en el [capítulo 14](../chapters/14-the-other-team.md): un
+  saltártelas: el [apéndice B](appendices/b-referencia-rapida.md)
+  tiene toda la API en unas pocas páginas). El verdadero acertijo
+  empieza en el [capítulo 14](chapters/14-el-otro-equipo.md): un
   enjambre rival, niebla de guerra, AZN que se acaba, un límite de 50 ms
   por turno y un banco de pruebas para demostrar tus ideas en vez de
   esperar que funcionen. Toma la
-  [estrategia inicial](../appendices/h-the-starter-strategy.md) y trata de
+  [estrategia inicial](appendices/h-la-estrategia-inicial.md) y trata de
   ganarle en todos los mapas, o organiza un torneo con tus amigos
-  ([apéndice G](../appendices/g-the-whole-game.md)).
+  ([apéndice G](appendices/g-el-juego-completo.md)).
 - **¿Das clases o le enseñas a un niño?** El
-  [apéndice E](../appendices/e-teachers-and-parents.md) tiene planes de
+  [apéndice E](appendices/e-para-docentes-y-familias.md) tiene planes de
   sesión, los tropiezos más comunes, programación en parejas y un torneo
   para la clase.
 
@@ -82,14 +82,14 @@ que quisiste decir, lo aprendiste.
 | [18 · El cuerpo vivo](chapters/18-el-cuerpo-vivo.md) | El tiempo: dosis, recrecimiento, cuentas sobre el futuro, adaptarse |
 | [19 · ¿Y ahora qué?](chapters/19-y-ahora-que.md) | Clases propias, leer el código de otros |
 | **Al final** | |
-| [A · Python cheat sheet](../appendices/a-python-cheat-sheet.md) (en inglés) | Todo el Python del libro, en unas pocas páginas |
-| [B · Quick reference](../appendices/b-quick-reference.md) (en inglés) | Cada bot, cada orden y cada dato, en unas pocas páginas |
-| [C · Words to know](../appendices/c-words-to-know.md) (en inglés) | Cada palabra nueva, de la A a la Z |
-| [D · Answers](../appendices/d-answers.md) (en inglés) | Cazas de errores y retos. Las respuestas de los retos en español están en [`code/answers/`](code/answers/) |
-| [E · For teachers and parents](../appendices/e-teachers-and-parents.md) (en inglés) | Sesiones, tropiezos, parejas, un torneo en clase |
-| [F · Writing code in VS Code](../appendices/f-vs-code.md) (en inglés) | Autocompletado, fragmentos, F5, puntos de interrupción |
-| [G · The whole game](../appendices/g-the-whole-game.md) (en inglés) | Partidas, semillas, el banco de pruebas, organizar un torneo |
-| [H · The starter strategy](../appendices/h-the-starter-strategy.md) (en inglés) | Un enjambre completo para copiar: cada bot, cada dato, las perillas que cambiar |
+| [A · Chuleta de Python](appendices/a-chuleta-de-python.md) | Todo el Python del libro, en unas pocas páginas |
+| [B · Referencia rápida](appendices/b-referencia-rapida.md) | Cada bot, cada orden y cada dato, en unas pocas páginas |
+| [C · Palabras nuevas](appendices/c-palabras-nuevas.md) | Cada palabra nueva, de la A a la Z |
+| [D · Respuestas](appendices/d-respuestas.md) | Cazas de errores y retos, con los archivos en [`code/answers/`](code/answers/) |
+| [E · Para docentes y familias](appendices/e-para-docentes-y-familias.md) | Sesiones, tropiezos, parejas, un torneo en clase |
+| [F · Programar en VS Code](appendices/f-vs-code.md) | Autocompletado, fragmentos, F5, puntos de interrupción |
+| [G · El juego completo](appendices/g-el-juego-completo.md) | Partidas, semillas, el banco de pruebas, organizar un torneo |
+| [H · La estrategia inicial](appendices/h-la-estrategia-inicial.md) | Un enjambre completo para copiar: cada bot, cada dato, las perillas que cambiar |
 
 
 ## Corre los ejemplos
@@ -108,4 +108,4 @@ ejemplos del libro nunca tocan tus propios archivos ni tu progreso en la
 Academy.
 
 En VS Code, abre un ejemplo y presiona **F5** → *Open this book example on
-its playground* (mira el [apéndice F](../appendices/f-vs-code.md), en inglés).
+its playground* (mira el [apéndice F](appendices/f-vs-code.md)).

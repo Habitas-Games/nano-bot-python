@@ -194,7 +194,7 @@ revisar cada paso:
 (En Windows, `.venv\Scripts\python` en lugar de `.venv/bin/python`.)
 
 (Lo que probamos nosotros está en `code/answers/ch17_reto.py`, y lo que
-dijo el banco, en el apéndice D, en inglés.)
+dijo el banco, en el [apéndice D](../appendices/d-respuestas.md).)
 
 ---
 

@@ -224,7 +224,7 @@ cada mapa en la pantalla New match.
 
 ¿Nunca has programado? El
 [libro](https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/es/README.md)
-(sus 20 capítulos ya están en español) y la **Academy** dentro del juego
+(ya está todo en español) y la **Academy** dentro del juego
 (en inglés) empiezan desde cero. ¿Ya programas? El [tutorial](../TUTORIAL.md) construye una
 estrategia competitiva paso a paso, y la [Strategy API](../STRATEGY_API.md)
 tiene todo en una sola página (los dos en inglés).

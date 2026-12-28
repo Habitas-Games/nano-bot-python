@@ -213,8 +213,8 @@ datos que hacen el puntaje (`map_info.azn_bank`, y cuánto AZN tiene cada
 una de tus agujas). Juega una partida entera y anota una cosa que no sabías
 de tu propia estrategia.
 
-(Este reto no tiene respuesta: se trata de **tu** código. En el apéndice D,
-en inglés, hay algunas ideas.)
+(Este reto no tiene respuesta: se trata de **tu** código. En el
+[apéndice D](../appendices/d-respuestas.md) hay algunas ideas.)
 
 ---
 

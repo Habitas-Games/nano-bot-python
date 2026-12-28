@@ -1,6 +1,6 @@
 # Capítulo 19 · ¿Y ahora qué?
 <!-- nav -->
-[← 18 · El cuerpo vivo](18-el-cuerpo-vivo.md) · [Índice](../README.md) · [A · Python cheat sheet (en inglés) →](../../appendices/a-python-cheat-sheet.md)
+[← 18 · El cuerpo vivo](18-el-cuerpo-vivo.md) · [Índice](../README.md) · [A · Chuleta de Python →](../appendices/a-chuleta-de-python.md)
 <!-- /nav -->
 <!-- translated-from: nano-bot-book/chapters/19-where-next.md sha256:941f4d0cc01d -->
 
@@ -169,7 +169,7 @@ como está. Conserva las tres estrellas.
 - Toma tu estrategia del capítulo 15, 17 o 18 y hazla **tuya**. Corre el
   banco. Elige el rival contra el que más pierdes. Lee su archivo. Arregla
   una cosa a la vez.
-- Haz un **mapa** con el editor de mapas (apéndice G, en inglés), y mira
+- Haz un **mapa** con el editor de mapas ([apéndice G](../appendices/g-el-juego-completo.md)), y mira
   qué estrategia se las arregla mejor.
 - Organiza un **torneo** con amigos, un club o una clase (apéndice G).
   Nada enseña tanto como perder contra la idea de otra persona, y después
@@ -227,5 +227,5 @@ recuerdos de un objeto siempre empiezan con `self.`.
 ---
 
 <!-- nav -->
-[← 18 · El cuerpo vivo](18-el-cuerpo-vivo.md) · [Índice](../README.md) · [A · Python cheat sheet (en inglés) →](../../appendices/a-python-cheat-sheet.md)
+[← 18 · El cuerpo vivo](18-el-cuerpo-vivo.md) · [Índice](../README.md) · [A · Chuleta de Python →](../appendices/a-chuleta-de-python.md)
 <!-- /nav -->
