@@ -16,3 +16,7 @@
   program and the VS Code guide give the Windows command next to the
   Linux one.
 - **VS Code tasks work on Windows** (they used the Linux path to Python).
+- **Tests on Windows, automatically.** A GitHub Actions workflow
+  (`.github/workflows/tests.yml`) runs on every push: it starts the game
+  from scratch with `run.bat` on Windows (and `run.sh` on Linux), then the
+  whole test suite, on Python 3.12 and 3.14.

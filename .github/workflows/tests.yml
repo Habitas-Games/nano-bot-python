@@ -1,0 +1,54 @@
+# Runs the launcher from scratch and the whole test suite on Windows and
+# Linux, on every push and pull request. Windows is the point: nobody on
+# the team develops on it, so this is where Windows-only breakage shows up.
+name: tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ["3.12", "3.14"]
+    env:
+      SDL_VIDEODRIVER: dummy      # no screen on the runner
+      SDL_AUDIODRIVER: dummy
+      PYTHONUTF8: "1"
+      PY_PYTHON: ${{ matrix.python }}   # which Python run.bat's py launcher picks
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      # The launcher a new player uses: creates .venv, installs the game,
+      # starts main.py (--help makes it exit right after starting).
+      - name: First start with run.bat (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: run.bat --help
+
+      - name: First start with run.sh (Linux)
+        if: runner.os != 'Windows'
+        run: ./run.sh --help
+
+      - name: Test tools
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
+          "$PY" -m pip install -q -r requirements-dev.txt
+
+      - name: Tests
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
+          "$PY" -m pytest -q
