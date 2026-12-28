@@ -67,7 +67,7 @@ A cada bot le das **una orden**: `move_to` (moverse), `collect_from`
 Después el juego mueve todo, resuelve las peleas, cuenta los puntos de las
 agujas y empieza el turno siguiente. El tejido grueso tarda varios turnos
 por paso; el hueso no se puede cruzar. La lista completa de órdenes está
-en la [Strategy API](../STRATEGY_API.md) (en inglés).
+en la [Strategy API](STRATEGY_API.md).
 
 ## Los bots: para qué sirve cada uno
 
@@ -190,7 +190,7 @@ en tiempos de paz se desmorona antes de que algo lo golpee.
 Cada mapa es un espejo: los dos equipos reciben el mismo mapa, volteado.
 Cada uno tiene un **guion**, el desafío para el que fue diseñado, y el
 proyecto comprueba que los mapas de verdad se juegan así (mira
-[Map design](../MAP_DESIGN.md), en inglés). Puedes leer la historia de
+[Diseño de mapas](MAP_DESIGN.md)). Puedes leer la historia de
 cada mapa en la pantalla New match.
 
 | Mapa | El desafío | Lo que suele ganar |
@@ -225,6 +225,6 @@ cada mapa en la pantalla New match.
 ¿Nunca has programado? El
 [libro](https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/es/README.md)
 (ya está todo en español) y la **Academy** dentro del juego
-(en inglés) empiezan desde cero. ¿Ya programas? El [tutorial](../TUTORIAL.md) construye una
-estrategia competitiva paso a paso, y la [Strategy API](../STRATEGY_API.md)
-tiene todo en una sola página (los dos en inglés).
+(en inglés) empiezan desde cero. ¿Ya programas? El [tutorial](TUTORIAL.md) construye una
+estrategia competitiva paso a paso, y la [Strategy API](STRATEGY_API.md)
+tiene todo en una sola página.

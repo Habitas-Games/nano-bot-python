@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diseño de mapas — nano-bot</title>
+<!-- GENERATED from docs/es/MAP_DESIGN.md by tools/build_docs.py — do not edit by hand. -->
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="alternate" hreflang="en" href="../map_design.html">
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><a href="../../es/index.html">nano-bot</a></div>
+  <div class="nav-links">
+    <a href="start_here.html">Empieza aquí</a>
+    <a href="lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="../learn_to_program.html">Aprende a programar</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="../participant_guide.html">Guía</a>
+    <a href="strategy_api.html">API</a>
+    <a href="../../es/index.html#start">Comienza</a>
+    <a href="../../es/index.html#support" class="nav-support">Apoya</a>
+    <a href="../map_design.html" class="nav-lang" hreflang="en" lang="en">English</a>
+    <a href="https://github.com/Habitas-Games/nano-bot-python" class="nav-gh">GitHub &#8599;</a>
+  </div>
+</nav>
+<div class="doc">
+<div class="doc-head">
+  <h1>Los guiones y cómo se revisan los mapas</h1>
+  <div class="tagline">nano-bot &mdash; Habitas Games</div>
+  <span class="pill">Guiones</span><span class="pill">Sondas</span><span class="pill">Revisiones</span>
+</div>
+<p class="lang-note">Estás leyendo la versión en español. Ya está traducida casi toda la documentación y el libro completo; la guía para participantes y «Aprende a programar» se abren en inglés mientras los traducimos.</p>
+<h1>Diseño de mapas: los guiones y cómo se revisan</h1>
+<p>Cada mapa que viene con nano-bot tiene un <strong>guion</strong> (<em>script</em>): una historia corta sobre para qué sirve el mapa, y una lista de <strong>momentos</strong> (<em>beats</em>), afirmaciones sobre cómo se juega el mapa que una computadora puede revisar. <code>tools/check_maps.py</code> juega el mapa muchas veces y califica cada momento con PASS (pasa) o FAIL (falla). Un mapa solo está terminado cuando pasan sus momentos.</p>
+<p>Esta página es para cualquiera que haga o cambie mapas, incluidos los tuyos. Los campos del archivo (<code>script</code>, <code>beats</code>, <code>check</code>…) y los textos del juego están en inglés.</p>
+<h2>Por qué</h2>
+<p>Un mapa es más que una distribución. Cada uno debería hacer que valga la pena probar un plan distinto, para que el juego no lo decida una sola estrategia en todas partes. Antes de que los mapas tuvieran guiones, un atacante agresivo ganaba en casi todos los mapas, la mayor parte de cada mapa nunca se pisaba, y varios bots nunca valía la pena construirlos. Los guiones hacen explícito el propósito de cada mapa, y el revisor lo demuestra.</p>
+<h2>El guion en el archivo del mapa</h2>
+<pre><code>&quot;script&quot;: {
+  &quot;title&quot;: &quot;The long haul&quot;,
+  &quot;story&quot;: &quot;A long, thin canal. The rich AZN is in the middle; ...&quot;,
+  &quot;beats&quot;: [
+    {&quot;text&quot;: &quot;Raiders arrive too late: the turtle beats the raider.&quot;,
+     &quot;check&quot;: {&quot;kind&quot;: &quot;beats&quot;, &quot;probe&quot;: &quot;turtle&quot;, &quot;over&quot;: &quot;raider&quot;, &quot;at_least&quot;: 0.75}}
+  ]
+}</code></pre>
+<p>El título y la historia se muestran en la pantalla <em>New match</em>.</p>
+<h2>Sondas: jugadores de referencia</h2>
+<p>El revisor hace jugar <strong>sondas</strong> (<em>probes</em>) entre sí: estrategias simples, cada una con un estilo. Cuatro de ellas son <a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/strategies/starter.py"><code>strategies/starter.py</code></a> con su lista de compras y sus perillas cambiadas (mira <code>tools/map_probes/</code>), así que todas comparten el mismo código bien probado:</p>
+<table><thead><tr><th>Sonda</th><th>Estilo</th></tr></thead><tbody><tr><td><code>economy</code></td><td>Recolectores y agujas, un Explorer que solo vigila.</td></tr><tr><td><code>scout</code></td><td>Lo mismo, más un Explorer que explora todo el mapa. Planta en cualquier punto.</td></tr><tr><td><code>hauler</code></td><td>La economía más dos Containers y un IP Creator, para líneas de suministro largas.</td></tr><tr><td><code>turtle</code></td><td>Un vigía, dos Blockers, Walls durante un ataque, y solo los puntos más cerca de casa.</td></tr><tr><td><code>raider</code></td><td><code>strategies/example_combat.py</code>: se lanza al ataque, caza bots enemigos.</td></tr></tbody></table>
+<p>Cada sonda juega contra todas las demás, desde los dos lados, con varias semillas (6 si no dices otra cosa, así que 12 partidas por cruce).</p>
+<h2>Tipos de revisión</h2>
+<table><thead><tr><th>kind</th><th>pasa cuando</th><th>campos</th></tr></thead><tbody><tr><td><code>beats</code></td><td><code>probe</code> gana al menos <code>at_least</code> de sus partidas contra <code>over</code></td><td><code>probe</code>, <code>over</code>, <code>at_least</code></td></tr><tr><td><code>wins_some</code></td><td><code>probe</code> gana al menos <code>at_least</code> de todas sus partidas</td><td><code>probe</code>, <code>at_least</code></td></tr><tr><td><code>wins_few</code></td><td><code>probe</code> gana como máximo <code>at_most</code> de todas sus partidas</td><td><code>probe</code>, <code>at_most</code></td></tr><tr><td><code>not_only_combat</code></td><td>alguna sonda que no sea el atacante le gana al menos <code>at_least</code></td><td><code>at_least</code></td></tr><tr><td><code>holds</code></td><td><code>probe</code> tiene <code>points</code> puntos a la vez para el turno <code>by_turn</code>, en al menos <code>share</code> de sus partidas</td><td><code>probe</code>, <code>points</code>, <code>by_turn</code>, <code>share</code></td></tr><tr><td><code>finds</code></td><td><code>probe</code> encuentra <code>items</code> cosas escondidas para el turno <code>by_turn</code>, en al menos <code>share</code> de sus partidas</td><td><code>probe</code>, <code>items</code>, <code>by_turn</code>, <code>share</code></td></tr><tr><td><code>misses</code></td><td><code>probe</code> encuentra <code>items</code> cosas escondidas para el turno <code>by_turn</code> en como máximo <code>share</code> de sus partidas</td><td><code>probe</code>, <code>items</code>, <code>by_turn</code>, <code>share</code></td></tr><tr><td><code>coverage</code></td><td>entre todas las sondas pisan al menos <code>at_least</code> de las casillas transitables</td><td><code>at_least</code></td></tr></tbody></table>
+<p>Pon los umbrales un poco por debajo de lo que mides, para que un cambio chico en otra parte no dé vuelta un momento. Escribe el texto de cada momento como lo que notaría quien juega («raiders arrive too late», los atacantes llegan tarde), no como el número.</p>
+<h2>Puntos y nodos escondidos</h2>
+<p>Un punto o un nodo con <code>&quot;hidden&quot;: true</code> no está en el <code>map_info</code> de un equipo hasta que uno de los bots de ese equipo llega a <strong>5 casillas</strong> o menos de él. Después de eso el equipo lo conoce para siempre; el otro equipo igual tiene que encontrarlo por su cuenta. Verlo desde más lejos no basta, así que un vigía estacionado en casa no encuentra nada lejano: alguien tiene que ir a mirar. El editor de mapas conserva la marca al guardar, pero todavía no la puede poner: agrégala a mano en el archivo del mapa.</p>
+<h2>Hacer un mapa</h2>
+<ol><li>Escribe el título, la historia y los momentos <strong>primero</strong>: qué debería pasar, y por qué.</li><li>Arma el mapa en el editor, y después agrega las marcas <code>hidden</code> y el guion al archivo.</li><li>Mantenlo <strong>justo</strong>: pon todo en pares en espejo, (x, y) para un lado y (ancho−1−x, alto−1−y) para el otro. Una cosa sola en el medio tiene que estar exactamente a la misma distancia de las dos bases. <code>tests/test_map_scripts.py</code> lo revisa.</li><li>Ejecuta <code>python tools/check_maps.py maps/tu_mapa.json</code>, lee los números, y mira algunas partidas de las sondas. Si un momento falla, cambia el mapa, no el momento, salvo que el momento estuviera equivocado sobre qué es el mapa.</li><li>Ejecuta todas las pruebas.</li></ol>
+<hr>
+<p style="color:var(--muted);font-size:13px">
+  <a href="MAP_DESIGN.md">Ver el código markdown</a> &middot; esta página se genera a partir de él.
+</p>
+</div>
+<footer>
+  <div class="footer-logo">nano-bot</div>
+  <div class="footer-links">
+    <a href="start_here.html">Empieza aquí</a>
+    <a href="lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="../learn_to_program.html">Aprende a programar</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="../participant_guide.html">Guía</a>
+    <a href="strategy_api.html">API</a>
+    <a href="map_design.html">Diseño de mapas</a>
+    <a href="../../es/index.html">Inicio</a>
+    <a href="../../es/index.html#features">Funciones</a>
+    <a href="../../es/index.html#bots">Tipos de bot</a>
+    <a href="../../es/index.html#contribute">Contribuye</a>
+    <a href="../../es/index.html#support">Apoya</a>
+  </div>
+  <div class="footer-right">
+    MIT License<br>
+    <span style="color:var(--muted)">Hecho con Python + pygame</span>
+  </div>
+</footer>
+</body>
+</html>

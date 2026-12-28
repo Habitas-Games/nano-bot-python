@@ -50,6 +50,16 @@ PAGES = {
 PAGES_ES = {
     "es/START_HERE.md": ("es/start_here.html", "Empieza aquí — nano-bot", "Todo el juego en diez minutos",
                          ["El problema", "Cada bot", "Cada mapa", "Por dónde empezar"]),
+    "es/MAP_DESIGN.md": ("es/map_design.html", "Diseño de mapas — nano-bot", "Los guiones y cómo se revisan los mapas",
+                         ["Guiones", "Sondas", "Revisiones"]),
+    "es/LORE.md": ("es/lore.html", "Las Pruebas — nano-bot", "La historia",
+                   ["Historia", "Por qué importa todo esto"]),
+    "es/TUTORIAL.md": ("es/tutorial.html", "Tutorial de estrategias — nano-bot", "Arma una estrategia competitiva",
+                       ["4 etapas", "Cada número medido", "Supone Python básico"]),
+    "es/STRATEGY_API.md": ("es/strategy_api.html", "API de estrategias — nano-bot", "La referencia completa de la API",
+                           ["Cada orden", "Una página"]),
+    "es/VSCODE.md": ("es/vscode.html", "Kit de VS Code — nano-bot", "Autocompletado, documentación al pasar el mouse, F5 para jugar",
+                     ["Nada que memorizar", "Puntos de interrupción", "Snippets"]),
 }
 ALL_MD_PAGES = {**PAGES, **PAGES_ES}
 
@@ -104,18 +114,18 @@ FOOTER_ITEMS = NAV_ITEMS[:7] + [
 # point at the English page; the Spanish pages say so in a banner.
 NAV_ITEMS_ES = [
     ("docs/es/start_here.html",     "Empieza aquí"),
-    ("docs/lore.html",              "Historia"),
+    ("docs/es/lore.html",           "Historia"),
     ("es/index.html#book",          "Libro"),
     ("docs/learn_to_program.html",  "Aprende a programar"),
-    ("docs/tutorial.html",          "Tutorial"),
+    ("docs/es/tutorial.html",       "Tutorial"),
     ("docs/participant_guide.html", "Guía"),
-    ("docs/strategy_api.html",      "API"),
+    ("docs/es/strategy_api.html",   "API"),
     ("es/index.html#start",         "Comienza"),
     ("es/index.html#support",       "Apoya"),
 ]
 NAV_CLASS["es/index.html#support"] = "nav-support"
 FOOTER_ITEMS_ES = NAV_ITEMS_ES[:7] + [
-    ("docs/map_design.html",     "Diseño de mapas"),
+    ("docs/es/map_design.html",  "Diseño de mapas"),
     ("es/index.html",            "Inicio"),
     ("es/index.html#features",   "Funciones"),
     ("es/index.html#bots",       "Tipos de bot"),
@@ -128,6 +138,11 @@ FOOTER_ITEMS_ES = NAV_ITEMS_ES[:7] + [
 TWINS = {
     "index.html": "es/index.html",
     "docs/start_here.html": "docs/es/start_here.html",
+    "docs/lore.html": "docs/es/lore.html",
+    "docs/tutorial.html": "docs/es/tutorial.html",
+    "docs/strategy_api.html": "docs/es/strategy_api.html",
+    "docs/vscode.html": "docs/es/vscode.html",
+    "docs/map_design.html": "docs/es/map_design.html",
 }
 TWINS.update({es: en for en, es in list(TWINS.items())})
 
@@ -189,9 +204,10 @@ def footer_for(page: str) -> str:
 
 
 # Shown at the top of every Spanish page until the whole site is translated.
-ES_BANNER = ('<p class="lang-note">Estás leyendo la versión en español. Por ahora, la '
-             'página de inicio, «Empieza aquí» y el libro completo están '
-             'traducidos; lo demás se abre en inglés mientras lo traducimos.</p>')
+ES_BANNER = ('<p class="lang-note">Estás leyendo la versión en español. Ya está '
+             'traducida casi toda la documentación y el libro completo; la guía para '
+             'participantes y «Aprende a programar» se abren en inglés mientras los '
+             'traducimos.</p>')
 
 
 def _inline(text: str) -> str:

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kit de VS Code — nano-bot</title>
+<!-- GENERATED from docs/es/VSCODE.md by tools/build_docs.py — do not edit by hand. -->
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="alternate" hreflang="en" href="../vscode.html">
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><a href="../../es/index.html">nano-bot</a></div>
+  <div class="nav-links">
+    <a href="start_here.html">Empieza aquí</a>
+    <a href="lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="../learn_to_program.html">Aprende a programar</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="../participant_guide.html">Guía</a>
+    <a href="strategy_api.html">API</a>
+    <a href="../../es/index.html#start">Comienza</a>
+    <a href="../../es/index.html#support" class="nav-support">Apoya</a>
+    <a href="../vscode.html" class="nav-lang" hreflang="en" lang="en">English</a>
+    <a href="https://github.com/Habitas-Games/nano-bot-python" class="nav-gh">GitHub &#8599;</a>
+  </div>
+</nav>
+<div class="doc">
+<div class="doc-head">
+  <h1>Autocompletado, documentación al pasar el mouse, F5 para jugar</h1>
+  <div class="tagline">nano-bot &mdash; Habitas Games</div>
+  <span class="pill">Nada que memorizar</span><span class="pill">Puntos de interrupción</span><span class="pill">Snippets</span>
+</div>
+<p class="lang-note">Estás leyendo la versión en español. Ya está traducida casi toda la documentación y el libro completo; la guía para participantes y «Aprende a programar» se abren en inglés mientras los traducimos.</p>
+<h1>nano-bot en VS Code</h1>
+<p>Escribe tu estrategia en VS Code sin memorizar la biblioteca. Escribe <code>bot.</code> y aparece la lista de lo que tiene un bot, con una línea sobre cada cosa. Pasa el mouse sobre un nombre para leer su documentación. Un error de escritura como <code>&quot;NanoNedle&quot;</code> queda subrayado antes de que ejecutes nada. Aprieta <strong>F5</strong> para ver jugar tu estrategia.</p>
+<p>No hay que instalar nada aparte de VS Code y el proyecto. El kit es la carpeta <code>.vscode/</code> del repositorio.</p>
+<p>Los menús de VS Code aparecen aquí en inglés, que es como vienen si no cambias el idioma (<strong>Ctrl+Shift+P</strong> → <strong>Configure Display Language</strong> → <code>es</code>). La documentación que aparece al escribir y al pasar el mouse está en inglés, igual que los nombres de la API.</p>
+<h2>Prepararlo (una vez)</h2>
+<ol><li>Abre el juego una vez con <code>./run.sh</code> (en Windows: <code>run</code>), para que exista la carpeta <code>.venv</code>. Se prepara sola la primera vez.</li><li>En VS Code: <strong>File → Open Folder…</strong> (Archivo → Abrir carpeta…) y elige la carpeta <code>nano-bot-python</code> (la carpeta completa, no un archivo).</li><li>VS Code te ofrece las extensiones recomendadas (Python, Pylance, Python Debugger). Acepta. Si no pregunta: panel de extensiones, escribe <code>@recommended</code>.</li><li>Abre cualquier archivo de <code>strategies/</code>. Abajo a la derecha debería aparecer el Python de <code>.venv</code>. Si no, aprieta Ctrl+Shift+P → <strong>Python: Select Interpreter</strong> → elige el que está en <code>.venv</code> (<code>.venv/bin/python</code> en Linux y macOS, <code>.venv\Scripts\python.exe</code> en Windows).</li></ol>
+<p>Para revisar que funcione, pasa el mouse sobre <code>NanoStrategy</code> en un archivo de ejemplo. Deberías ver qué es y cómo usarlo.</p>
+<h2>Lo que obtienes mientras escribes</h2>
+<table><thead><tr><th>Escribes</th><th>Ves</th></tr></thead><tbody><tr><td><code>bot.</code></td><td>Todo lo que tiene un bot: <code>position</code>, <code>azn</code>, <code>hp</code>, <code>move_to</code>, <code>build</code>… cada uno con una descripción de una línea</td></tr><tr><td><code>map_info.</code></td><td><code>azn_nodes</code>, <code>habitas_points</code>, <code>visible_enemies</code>, <code>azn_bank</code>, <code>turn</code>…</td></tr><tr><td><code>bot.type == &quot;</code></td><td>Los ocho nombres de bot para elegir</td></tr><tr><td><code>bot.build(&quot;</code></td><td>Los siete bots que puedes construir</td></tr><tr><td><code>enemy[&quot;</code></td><td>Las claves que tiene un enemigo: <code>id</code>, <code>type</code>, <code>position</code>, <code>hp</code></td></tr><tr><td><code>self.mark(cell, &quot;x&quot;, &quot;</code></td><td>Los colores de las notas</td></tr><tr><td>el mouse sobre cualquier nombre</td><td>Su documentación, con un ejemplo</td></tr><tr><td>Ctrl+clic en un nombre</td><td>Salta a donde está definido en la biblioteca</td></tr></tbody></table>
+<p>Los nombres equivocados quedan subrayados en rojo antes de ejecutar: <code>bot.positon</code>, <code>&quot;NanoNedle&quot;</code>, <code>enemy[&quot;pos&quot;]</code>, un color que no existe.</p>
+<p><strong>La única regla:</strong> deja <code>what_to_do_next(self, map_info, my_bots)</code> escrito exactamente así. VS Code lee los tipos del método que estás reemplazando, así que sabe que <code>my_bots</code> es una lista de bots y <code>bot.</code> se completa. Las estrategias nuevas que crea el juego (y el snippet <code>nbstrategy</code>) ya traen los tipos escritos:</p>
+<pre><code>from nanobot.api.bot_proxy import BotProxy
+from nanobot.api.map_info import MapInfo
+from nanobot.api.nano_strategy import NanoStrategy
+from nanobot.api.types import BUILD_COST, Position
+
+class MyStrategy(NanoStrategy):
+    def what_to_do_next(self, map_info: MapInfo, my_bots: list[BotProxy]) -&gt; None:
+        ...</code></pre>
+<p><code>nanobot.api.types</code> también tiene los nombres que puedes querer en tus propias funciones: <code>Position</code>, <code>BotType</code>, <code>BuildableType</code>, <code>EnemyInfo</code>, <code>HazardInfo</code>, <code>NoteColor</code> y <code>BUILD_COST</code> (lo que cuesta cada bot, por ejemplo <code>BUILD_COST[&quot;NanoNeedle&quot;]</code> es 40).</p>
+<h2>Snippets</h2>
+<p>Escribe el prefijo en un archivo <code>.py</code> y aprieta <strong>Tab</strong>. Tab otra vez pasa al siguiente espacio por llenar. Donde un espacio tiene una lista, elige de ella.</p>
+<table><thead><tr><th>Prefijo</th><th>Escribe</th></tr></thead><tbody><tr><td><code>nbstrategy</code></td><td>Un archivo de estrategia completo: los imports, una función <code>distance</code>, la clase</td></tr><tr><td><code>nbai</code></td><td><code>nano_ai = …</code> tu NanoAI, y se detiene si ya no está</td></tr><tr><td><code>nbeach</code></td><td>Un ciclo sobre tus bots de un tipo</td></tr><tr><td><code>nbnearest</code></td><td>El nodo de AZN o el Habitas Point más cercano a un bot</td></tr><tr><td><code>nbenemy</code></td><td>El enemigo visible más cercano</td></tr><tr><td><code>nbfree</code></td><td>Los Habitas Points que todavía no son de nadie</td></tr><tr><td><code>nbcollector</code></td><td>Un recolector que junta AZN y lo entrega a tu aguja más cercana</td></tr><tr><td><code>nbbuild</code></td><td>Construir un bot si el banco alcanza</td></tr><tr><td><code>nbmemo</code></td><td>Recordar algo entre turnos en <code>self</code></td></tr><tr><td><code>nbmark</code></td><td>Una nota en la arena (un anillo en una casilla, con etiqueta y color)</td></tr></tbody></table>
+<h2>Ejecutar y depurar</h2>
+<p>Con tu archivo de estrategia abierto:</p>
+<ul><li><strong>F5</strong> → <strong>Watch my strategy in the game</strong> (mira tu estrategia en el juego). Elige un mapa y un rival, y el juego se abre en esa partida con Live activado. Guarda en VS Code y la partida se vuelve a jugar con la misma semilla. Los puntos de interrupción funcionan: pon uno en una línea (clic a la izquierda del número de línea) y el juego se detiene ahí, con cada variable a la vista en el panel Run. El límite de 50 ms por turno se apaga mientras depuras, así que detenerte no te hace perder el turno.</li><li><strong>Debug my strategy (no window, fast)</strong> (depura sin ventana, rápido), en la misma lista de F5, juega una partida completa en la terminal. Úsalo para detenerte en el turno 900 sin mirar 900 turnos. Ayuda un punto de interrupción con condición: clic derecho en el punto rojo → <strong>Edit Breakpoint</strong> → <code>map_info.turn == 900</code>.</li><li><strong>Terminal → Run Task…</strong> tiene tres tareas:</li><li><em>play my strategy in the game</em>: como F5, sin el depurador.</li><li><em>quick match (text only)</em>: una partida contra la estrategia de ejemplo; imprime el puntaje.</li><li><em>bench against every example</em>: todos los rivales, todos los mapas, los dos lados.</li></ul>
+<p>Lo mismo funciona desde cualquier terminal:</p>
+<pre><code>.venv/bin/python main.py --play strategies/mi_estrategia.py \
+    --vs strategies/example_combat.py --map maps/bone_maze.json --seed 7</code></pre>
+<p>En Windows, empieza con <code>run</code> en vez de <code>.venv/bin/python main.py</code> (<code>run --play strategies/mi_estrategia.py …</code>).</p>
+<p><code>--vs</code>, <code>--map</code> y <code>--seed</code> son opcionales. Sin <code>--seed</code>, cada vez que lo vuelves a ejecutar usa una semilla nueva.</p>
+<h2>¿No usas VS Code?</h2>
+<p>Otros editores que usan Pyright o Pylance (Cursor, Zed, Neovim con pyright) obtienen los mismos autocompletados y la misma documentación a partir de la misma información de tipos. Apúntalos al intérprete de <code>.venv</code>. La referencia completa es <a href="strategy_api.html">STRATEGY_API.md</a>. El editor de la Academy dentro del juego tiene una Toolbox con la misma lista.</p>
+<hr>
+<p style="color:var(--muted);font-size:13px">
+  <a href="VSCODE.md">Ver el código markdown</a> &middot; esta página se genera a partir de él.
+</p>
+</div>
+<footer>
+  <div class="footer-logo">nano-bot</div>
+  <div class="footer-links">
+    <a href="start_here.html">Empieza aquí</a>
+    <a href="lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="../learn_to_program.html">Aprende a programar</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="../participant_guide.html">Guía</a>
+    <a href="strategy_api.html">API</a>
+    <a href="map_design.html">Diseño de mapas</a>
+    <a href="../../es/index.html">Inicio</a>
+    <a href="../../es/index.html#features">Funciones</a>
+    <a href="../../es/index.html#bots">Tipos de bot</a>
+    <a href="../../es/index.html#contribute">Contribuye</a>
+    <a href="../../es/index.html#support">Apoya</a>
+  </div>
+  <div class="footer-right">
+    MIT License<br>
+    <span style="color:var(--muted)">Hecho con Python + pygame</span>
+  </div>
+</footer>
+</body>
+</html>
