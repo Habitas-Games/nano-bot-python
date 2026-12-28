@@ -1,6 +1,6 @@
 # Capítulo 5 · Listas
 <!-- nav -->
-[← 4 · Tomar decisiones](04-tomar-decisiones.md) · [Índice](../README.md) · [6 · Building things (en inglés) →](../../chapters/06-building-things.md)
+[← 4 · Tomar decisiones](04-tomar-decisiones.md) · [Índice](../README.md) · [6 · Construir cosas →](06-construir-cosas.md)
 <!-- /nav -->
 <!-- translated-from: nano-bot-book/chapters/05-lists.md sha256:7d943fae7af7 -->
 
@@ -243,10 +243,10 @@ todavía hay una:
 `if nano_ai.position == destino and self.parada < len(RUTA) - 1:`.
 O da la vuelta con `self.parada = (self.parada + 1) % len(RUTA)`.
 
-**Siguiente:** [construir cosas, y gastar con inteligencia (capítulo 6, en inglés) →](../../chapters/06-building-things.md)
+**Siguiente:** [construir cosas, y gastar con inteligencia. →](06-construir-cosas.md)
 
 ---
 
 <!-- nav -->
-[← 4 · Tomar decisiones](04-tomar-decisiones.md) · [Índice](../README.md) · [6 · Building things (en inglés) →](../../chapters/06-building-things.md)
+[← 4 · Tomar decisiones](04-tomar-decisiones.md) · [Índice](../README.md) · [6 · Construir cosas →](06-construir-cosas.md)
 <!-- /nav -->

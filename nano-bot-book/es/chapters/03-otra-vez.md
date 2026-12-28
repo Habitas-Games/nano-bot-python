@@ -64,7 +64,7 @@ calcula por él, una ruta que rodea el hueso. Un paso siempre es a una
 casilla vecina: izquierda, derecha, arriba o abajo. Los bots nunca se
 mueven en diagonal.
 
-![La ruta que sigue un bot, con los números de turno](../../images/ch03-movement.png)
+![La ruta que sigue un bot, con los números de turno](../../images/es/ch03-movement.png)
 
 Este es el mapa 2 de la Academy, que vas a usar en el capítulo 4. El rastro
 amarillo muestra cada casilla donde estuvo el bot, y los números son los

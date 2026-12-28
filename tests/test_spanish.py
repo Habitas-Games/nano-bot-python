@@ -111,3 +111,12 @@ def test_spanish_book_links_resolve():
             if ref.startswith(("http", "#")):
                 continue
             assert os.path.exists(os.path.normpath(os.path.join(base, ref.split("#")[0]))), f"{page} -> {ref}"
+
+
+def test_book_nav_keeps_page_bodies_with_empty_bars():
+    """An empty nav bar must not swallow the page down to the bottom bar."""
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import book_nav
+    page = "# T\n<!-- nav -->\n<!-- /nav -->\nmarker\nbody\n<!-- nav -->\n<!-- /nav -->\n"
+    assert book_nav.NAV_BLOCK.sub("\n", page) == "# T\nmarker\nbody\n"

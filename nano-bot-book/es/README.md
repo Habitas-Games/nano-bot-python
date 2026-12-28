@@ -1,4 +1,4 @@
-<!-- translated-from: nano-bot-book/README.md sha256:d3bb66996270 -->
+<!-- translated-from: nano-bot-book/README.md sha256:fefffb30cee8 -->
 # Program the Swarm
 
 *Aprende Python dando órdenes a un enjambre de robots diminutos dentro de un cuerpo vivo.*
@@ -16,7 +16,7 @@ juego te dice si tu bot hizo el trabajo. Después tienes un error que cazar y
 un reto que superar. Sin diapositivas ni exámenes: si el enjambre hace lo
 que quisiste decir, lo aprendiste.
 
-> **Sobre esta traducción.** Los capítulos 0 a 5 ya están en español, con
+> **Sobre esta traducción.** Los capítulos 0 a 9 ya están en español, con
 > sus ejemplos (en [`code/`](code/)). Los demás se abren en inglés mientras
 > los traducimos. El juego también está en inglés por ahora; cuando el libro
 > cita algo de la pantalla, te dice qué significa. Los nombres del juego
@@ -65,10 +65,10 @@ que quisiste decir, lo aprendiste.
 | [4 · Tomar decisiones](chapters/04-tomar-decisiones.md) | `if`, `elif`, `else`, `True` / `False` |
 | **Parte 2 · Pensar con anticipación** | |
 | [5 · Listas](chapters/05-listas.md) | Listas, índices, `len`, el error de pasarse por uno |
-| [6 · Building things](../chapters/06-building-things.md) (en inglés) | Construir una aguja, el banco, `and` / `or` / `not`, pasos |
-| [7 · Loops](../chapters/07-loops.md) (en inglés) | Ciclos `for`, `None`, el mejor hasta ahora |
-| [8 · Make your own commands](../chapters/08-your-own-commands.md) (en inglés) | Funciones, parámetros, `return` |
-| [9 · What am I doing?](../chapters/09-what-am-i-doing.md) (en inglés) | Estado, máquinas de estados, el recolector |
+| [6 · Construir cosas](chapters/06-construir-cosas.md) | Construir una aguja, el banco, `and` / `or` / `not`, pasos |
+| [7 · Ciclos](chapters/07-ciclos.md) | Ciclos `for`, `None`, el mejor hasta ahora |
+| [8 · Crea tus propios comandos](chapters/08-tus-propios-comandos.md) | Funciones, parámetros, `return` |
+| [9 · ¿Qué estoy haciendo?](chapters/09-que-estoy-haciendo.md) | Estado, máquinas de estados, el recolector |
 | **Parte 3 · Un equipo entero** | |
 | [10 · Many bots at once](../chapters/10-many-bots.md) (en inglés) | Listas por comprensión, ids, diccionarios |
 | [11 · Choosing from what's left](../chapters/11-choosing-whats-left.md) (en inglés) | Listas nuevas cada turno, `in`, decidirse |
@@ -85,7 +85,7 @@ que quisiste decir, lo aprendiste.
 | [A · Python cheat sheet](../appendices/a-python-cheat-sheet.md) (en inglés) | Todo el Python del libro, en unas pocas páginas |
 | [B · Quick reference](../appendices/b-quick-reference.md) (en inglés) | Cada bot, cada orden y cada dato, en unas pocas páginas |
 | [C · Words to know](../appendices/c-words-to-know.md) (en inglés) | Cada palabra nueva, de la A a la Z |
-| [D · Answers](../appendices/d-answers.md) (en inglés) | Cazas de errores y retos. Las respuestas de los capítulos 0 a 5 en español están en [`code/answers/`](code/answers/) |
+| [D · Answers](../appendices/d-answers.md) (en inglés) | Cazas de errores y retos. Las respuestas de los capítulos 0 a 9 en español están en [`code/answers/`](code/answers/) |
 | [E · For teachers and parents](../appendices/e-teachers-and-parents.md) (en inglés) | Sesiones, tropiezos, parejas, un torneo en clase |
 | [F · Writing code in VS Code](../appendices/f-vs-code.md) (en inglés) | Autocompletado, fragmentos, F5, puntos de interrupción |
 | [G · The whole game](../appendices/g-the-whole-game.md) (en inglés) | Partidas, semillas, el banco de pruebas, organizar un torneo |

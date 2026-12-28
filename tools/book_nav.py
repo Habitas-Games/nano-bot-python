@@ -25,7 +25,9 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BOOK = os.path.join(ROOT, "nano-bot-book")
 START, END = "<!-- nav -->", "<!-- /nav -->"
-NAV_BLOCK = re.compile(r"\n?<!-- nav -->\n.*?\n<!-- /nav -->\n?", re.S)
+# One bar = the start line, any lines that are not a bar line, the end line.
+# (Never ".*?" across lines: an empty block would then reach the page's other bar.)
+NAV_BLOCK = re.compile(r"\n?<!-- nav -->\n(?:(?!<!-- /?nav -->)[^\n]*\n)*<!-- /nav -->\n?")
 NEXT_LINE = re.compile(r"^(\*\*(?:Next|Siguiente)[^*]*:\*\*) (?:\[(.+?) →\]\([^)]*\)|(.+?) →)$", re.M)
 
 # Each language: its folder inside the book, its contents heading, and words.

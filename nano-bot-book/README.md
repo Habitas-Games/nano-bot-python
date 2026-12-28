@@ -15,7 +15,7 @@ and the game tells you whether your bot did the job. Then you get a bug
 to hunt and a challenge to beat. No slides, no quizzes: if the swarm
 does what you meant, you've learned it.
 
-> 🌐 **En español:** los capítulos 0 a 5 ya están traducidos, con sus
+> 🌐 **En español:** los capítulos 0 a 9 ya están traducidos, con sus
 > ejemplos, en [`es/`](es/README.md).
 
 ## Who it's for
