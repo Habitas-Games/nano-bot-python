@@ -1,4 +1,7 @@
 # Chapter 3 · Again, and again, and again
+<!-- nav -->
+[← 2 · Names for things](02-names-for-things.md) · [Contents](../README.md) · [4 · Making decisions →](04-making-decisions.md)
+<!-- /nav -->
 
 *In this chapter you'll discover that your code doesn't run once, it runs
 every single turn, and you'll give your program a memory.*
@@ -264,4 +267,10 @@ with `self.line(self.last_position, nano_ai.position)`. (Hint: in
 **Bug hunt answer:** it should be `self.times_asked = self.times_asked + 1`.
 Both sides need `self.`.
 
-**Next:** teaching your code to make decisions. →
+**Next:** [teaching your code to make decisions. →](04-making-decisions.md)
+
+---
+
+<!-- nav -->
+[← 2 · Names for things](02-names-for-things.md) · [Contents](../README.md) · [4 · Making decisions →](04-making-decisions.md)
+<!-- /nav -->

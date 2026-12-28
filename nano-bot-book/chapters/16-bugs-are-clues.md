@@ -1,4 +1,7 @@
 # Chapter 16 · Bugs are clues
+<!-- nav -->
+[← 15 · Your first full strategy](15-your-first-full-strategy.md) · [Contents](../README.md) · [17 · Is it better? Prove it. →](17-prove-it.md)
+<!-- /nav -->
 
 *In this chapter there's no new Python. There's a mystery: a strategy
 that runs without a single error, and loses. You'll solve it the way
@@ -231,4 +234,10 @@ the NanoAI (1 step, no diagonals) and not bone."* It should be
 `(x, y + 1)`. (Better still, use `free_cell_next_to`, which also checks
 for bone.)
 
-**Next:** is it better? Prove it. →
+**Next:** [is it better? Prove it. →](17-prove-it.md)
+
+---
+
+<!-- nav -->
+[← 15 · Your first full strategy](15-your-first-full-strategy.md) · [Contents](../README.md) · [17 · Is it better? Prove it. →](17-prove-it.md)
+<!-- /nav -->

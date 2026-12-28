@@ -30,7 +30,10 @@ def test_site_pages_have_no_raw_markdown_links():
         html = open(os.path.join(ROOT, page), encoding="utf-8").read()
         md_links = re.findall(r'href="([^"]*\.md)"', html)
         allowed = {"docs/STRATEGY_API.md", "STRATEGY_API.md"}   # the paste-me spec
-        bad = [m for m in md_links if m not in allowed]
+        # github.com/…/blob/… pages are rendered by GitHub, not raw text:
+        # that's where the book is read.
+        bad = [m for m in md_links if m not in allowed
+               and not m.startswith("https://github.com/Habitas-Games/nano-bot-python/blob/")]
         assert not bad, f"{page} links to raw markdown: {bad}"
 
 

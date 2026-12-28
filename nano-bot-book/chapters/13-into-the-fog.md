@@ -1,4 +1,7 @@
 # Chapter 13 · Into the fog
+<!-- nav -->
+[← 12 · Watch out!](12-watch-out.md) · [Contents](../README.md) · [14 · The other team →](14-the-other-team.md)
+<!-- /nav -->
 
 *In this chapter you search for something you can't see. You'll build a
 route with a loop instead of typing it, sweep a big map like mowing a
@@ -217,3 +220,9 @@ is empty and the loop never runs.
 
 **That's Part 3!** Your swarm has a team, divides the work, defends
 itself and explores. In Part 4 you meet the real opponent. →
+
+---
+
+<!-- nav -->
+[← 12 · Watch out!](12-watch-out.md) · [Contents](../README.md) · [14 · The other team →](14-the-other-team.md)
+<!-- /nav -->

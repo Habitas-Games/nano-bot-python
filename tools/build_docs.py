@@ -62,6 +62,7 @@ REPO_URL = "https://github.com/Habitas-Games/nano-bot-python"
 NAV_ITEMS = [
     ("docs/start_here.html",        "Start here"),
     ("docs/lore.html",              "Briefing"),
+    ("index.html#book",             "Book"),
     ("docs/learn_to_program.html",  "Learn to code"),
     ("docs/tutorial.html",          "Tutorial"),
     ("docs/participant_guide.html", "Guide"),
@@ -78,7 +79,7 @@ NAV_CLASS = {"index.html#support": "nav-support"}
 # The landing page's other sections (Features, Bot types, Contribute) live in
 # the footer rather than the nav, so the menu stays the same length everywhere
 # instead of growing on one page.
-FOOTER_ITEMS = NAV_ITEMS[:6] + [
+FOOTER_ITEMS = NAV_ITEMS[:7] + [
     ("docs/map_design.html",  "Map design"),
     ("index.html",            "Home"),
     ("index.html#features",   "Features"),

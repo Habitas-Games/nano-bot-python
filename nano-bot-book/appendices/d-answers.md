@@ -1,4 +1,7 @@
 # Appendix D · Answers
+<!-- nav -->
+[← C · Words to know](c-words-to-know.md) · [Contents](../README.md) · [E · For teachers and parents →](e-teachers-and-parents.md)
+<!-- /nav -->
 
 Every answer here is a real file in `code/answers/`. Open it in the game
 to watch it earn its stars:
@@ -547,3 +550,9 @@ stored it in `self` in `__init__`, so that's where it lives.
 ```
 
 The strategy didn't change at all. That's the point of a class.
+
+---
+
+<!-- nav -->
+[← C · Words to know](c-words-to-know.md) · [Contents](../README.md) · [E · For teachers and parents →](e-teachers-and-parents.md)
+<!-- /nav -->

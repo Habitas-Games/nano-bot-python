@@ -1,4 +1,7 @@
 # Chapter 9 · What am I doing?
+<!-- nav -->
+[← 8 · Make your own commands](08-your-own-commands.md) · [Contents](../README.md) · [10 · Many bots at once →](10-many-bots.md)
+<!-- /nav -->
 
 *In this chapter your swarm grows to three bots, and you'll give a bot a
 job it remembers: collecting or delivering. That idea, called **state**,
@@ -265,4 +268,10 @@ programmers make code better: measure, change one thing, measure again.
 named constants, `DELIVERING = "delivering"`, and use the name. Then a
 typo is a NameError that crashes loudly, instead of a silent bug.)
 
-**Next (Part 3):** a whole team of collectors. →
+**Next (Part 3):** [a whole team of collectors. →](10-many-bots.md)
+
+---
+
+<!-- nav -->
+[← 8 · Make your own commands](08-your-own-commands.md) · [Contents](../README.md) · [10 · Many bots at once →](10-many-bots.md)
+<!-- /nav -->

@@ -1,4 +1,7 @@
 # Chapter 0 · Before you start
+<!-- nav -->
+[Contents](../README.md) · [1 · Your first order →](01-your-first-order.md)
+<!-- /nav -->
 
 *In this chapter you'll find out what a program is, get nano-bot running on
 your computer, and learn how to use this book.*
@@ -230,4 +233,10 @@ your code a thousand times without getting bored.
 - **nanobot**: one of your tiny robots.
 - **AZN**: the medicine your bots carry.
 
-**Next:** your first order. →
+**Next:** [your first order. →](01-your-first-order.md)
+
+---
+
+<!-- nav -->
+[Contents](../README.md) · [1 · Your first order →](01-your-first-order.md)
+<!-- /nav -->

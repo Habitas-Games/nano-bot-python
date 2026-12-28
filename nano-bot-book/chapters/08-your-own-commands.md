@@ -1,4 +1,7 @@
 # Chapter 8 · Make your own commands
+<!-- nav -->
+[← 7 · Loops](07-loops.md) · [Contents](../README.md) · [9 · What am I doing? →](09-what-am-i-doing.md)
+<!-- /nav -->
 
 *In this chapter you'll write functions: commands you invent yourself,
 with names you choose, that you can use again and again.*
@@ -257,4 +260,10 @@ Write these functions and use them to plant on the nearest point:
 **Bug hunt answer:** `distance` needs `return`:
 `return abs(a[0] - b[0]) + abs(a[1] - b[1])`.
 
-**Next:** a bot that knows what it's doing. →
+**Next:** [a bot that knows what it's doing. →](09-what-am-i-doing.md)
+
+---
+
+<!-- nav -->
+[← 7 · Loops](07-loops.md) · [Contents](../README.md) · [9 · What am I doing? →](09-what-am-i-doing.md)
+<!-- /nav -->

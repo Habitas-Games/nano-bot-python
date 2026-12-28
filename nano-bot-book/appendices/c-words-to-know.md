@@ -1,4 +1,7 @@
 # Appendix C · Words to know
+<!-- nav -->
+[← B · nano-bot quick reference](b-quick-reference.md) · [Contents](../README.md) · [D · Answers →](d-answers.md)
+<!-- /nav -->
 
 Every new word in the book, A to Z, with the chapter where you meet it.
 Some words mean two things; both are here.
@@ -153,3 +156,9 @@ Some words mean two things; both are here.
 ## Z
 
 - **zig-zag search**: sweeping a map in rows, turning at each end. *(Chapter 13)*
+
+---
+
+<!-- nav -->
+[← B · nano-bot quick reference](b-quick-reference.md) · [Contents](../README.md) · [D · Answers →](d-answers.md)
+<!-- /nav -->

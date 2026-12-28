@@ -1,4 +1,7 @@
 # Chapter 14 · The other team
+<!-- nav -->
+[← 13 · Into the fog](13-into-the-fog.md) · [Contents](../README.md) · [15 · Your first full strategy →](15-your-first-full-strategy.md)
+<!-- /nav -->
 
 *In this chapter there's someone else in the body, and they want your
 needle gone. You'll read what the enemy is doing, decide what matters
@@ -190,4 +193,10 @@ There's no bot type called `Collector`: enemy collectors are
 `"NanoCollector"`, like yours. So the list is always empty, and nobody
 shoots. The `say` shows `raiders: 0` even with a raider in plain view.
 
-**Next:** your first full strategy. →
+**Next:** [your first full strategy. →](15-your-first-full-strategy.md)
+
+---
+
+<!-- nav -->
+[← 13 · Into the fog](13-into-the-fog.md) · [Contents](../README.md) · [15 · Your first full strategy →](15-your-first-full-strategy.md)
+<!-- /nav -->

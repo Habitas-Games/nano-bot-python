@@ -1,4 +1,7 @@
 # Chapter 4 · Making decisions
+<!-- nav -->
+[← 3 · Again, and again, and again](03-again-and-again.md) · [Contents](../README.md) · [5 · Lists →](05-lists.md)
+<!-- /nav -->
 
 *In this chapter your code will start making choices: doing one thing or
 another depending on what's happening in the body.*
@@ -279,4 +282,10 @@ Mark the goal, too. Get all three stars.
 
 **Bug hunt answer:** `if nano_ai.position == GOAL:`, with two equals signs.
 
-**Next:** lists, and a bot that follows a route of any length. →
+**Next:** [lists, and a bot that follows a route of any length. →](05-lists.md)
+
+---
+
+<!-- nav -->
+[← 3 · Again, and again, and again](03-again-and-again.md) · [Contents](../README.md) · [5 · Lists →](05-lists.md)
+<!-- /nav -->

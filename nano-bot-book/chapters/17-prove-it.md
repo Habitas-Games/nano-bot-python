@@ -1,4 +1,7 @@
 # Chapter 17 · Is it better? Prove it.
+<!-- nav -->
+[← 16 · Bugs are clues](16-bugs-are-clues.md) · [Contents](../README.md) · [18 · The living body →](18-the-living-body.md)
+<!-- /nav -->
 
 *In this chapter you stop guessing. You'll test a strategy in 128 matches
 at once, change one thing at a time, and find out that some ideas that
@@ -202,4 +205,10 @@ use it: it still says `collector.azn == 20`. So changing `FULL` changes
 nothing. It should be `collector.azn >= FULL`. (A knob is only a knob if
 the code reads it.)
 
-**Next:** the living body. →
+**Next:** [the living body. →](18-the-living-body.md)
+
+---
+
+<!-- nav -->
+[← 16 · Bugs are clues](16-bugs-are-clues.md) · [Contents](../README.md) · [18 · The living body →](18-the-living-body.md)
+<!-- /nav -->

@@ -1,4 +1,7 @@
 # Chapter 12 · Watch out!
+<!-- nav -->
+[← 11 · Choosing from what's left](11-choosing-whats-left.md) · [Contents](../README.md) · [13 · Into the fog →](13-into-the-fog.md)
+<!-- /nav -->
 
 *In this chapter something on the map fights back. You'll read what
 your bots can see, measure how close danger is, and decide what to do
@@ -190,4 +193,10 @@ hazard is a dictionary, and dictionaries don't have dots. The crash
 waits until the cell is seen because, before that, `map_info.hazards`
 is empty and the loop never runs.
 
-**Next:** into the fog. →
+**Next:** [into the fog. →](13-into-the-fog.md)
+
+---
+
+<!-- nav -->
+[← 11 · Choosing from what's left](11-choosing-whats-left.md) · [Contents](../README.md) · [13 · Into the fog →](13-into-the-fog.md)
+<!-- /nav -->

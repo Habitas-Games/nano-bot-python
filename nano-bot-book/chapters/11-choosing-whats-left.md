@@ -1,4 +1,7 @@
 # Chapter 11 · Choosing from what's left
+<!-- nav -->
+[← 10 · Many bots at once](10-many-bots.md) · [Contents](../README.md) · [12 · Watch out! →](12-watch-out.md)
+<!-- /nav -->
 
 *In this chapter the NanoAI claims five Habitas Points, one after another.
 You'll make a list of what's still free, choose from it, and find out
@@ -188,4 +191,10 @@ is `[]`, `nearest` gives back `None`, and `target.position` crashes.
 It should be `== -1`. (And that's why the empty check matters: this
 version skipped it.)
 
-**Next:** watch out! →
+**Next:** [watch out! →](12-watch-out.md)
+
+---
+
+<!-- nav -->
+[← 10 · Many bots at once](10-many-bots.md) · [Contents](../README.md) · [12 · Watch out! →](12-watch-out.md)
+<!-- /nav -->

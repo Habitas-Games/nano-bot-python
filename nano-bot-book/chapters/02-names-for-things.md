@@ -1,4 +1,7 @@
 # Chapter 2 · Names for things
+<!-- nav -->
+[← 1 · Your first order](01-your-first-order.md) · [Contents](../README.md) · [3 · Again, and again, and again →](03-again-and-again.md)
+<!-- /nav -->
 
 *In this chapter you'll give names to values so you can use them again,
 do some maths with Python, and put numbers inside text.*
@@ -283,4 +286,10 @@ the difference in x **plus** the difference in y.
 
 **Bug hunt answer:** `GAOL` should be `GOAL`.
 
-**Next:** your code runs more than once… a lot more. →
+**Next:** [your code runs more than once… a lot more. →](03-again-and-again.md)
+
+---
+
+<!-- nav -->
+[← 1 · Your first order](01-your-first-order.md) · [Contents](../README.md) · [3 · Again, and again, and again →](03-again-and-again.md)
+<!-- /nav -->

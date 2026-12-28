@@ -1,4 +1,7 @@
 # Chapter 15 · Your first full strategy
+<!-- nav -->
+[← 14 · The other team](14-the-other-team.md) · [Contents](../README.md) · [16 · Bugs are clues →](16-bugs-are-clues.md)
+<!-- /nav -->
 
 *In this chapter you play a whole match: 1500 turns, a real map, a real
 opponent. You'll plan a big program, split it into pieces, and build it
@@ -240,4 +243,10 @@ It's missing `collectors`, so Python doesn't know what to put in
 `map_info`. Add `collectors` in the call, in the same place as in the
 `def`.
 
-**Next:** bugs are clues. →
+**Next:** [bugs are clues. →](16-bugs-are-clues.md)
+
+---
+
+<!-- nav -->
+[← 14 · The other team](14-the-other-team.md) · [Contents](../README.md) · [16 · Bugs are clues →](16-bugs-are-clues.md)
+<!-- /nav -->

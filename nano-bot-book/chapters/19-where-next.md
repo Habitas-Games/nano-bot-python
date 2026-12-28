@@ -1,4 +1,7 @@
 # Chapter 19 · Where next?
+<!-- nav -->
+[← 18 · The living body](18-the-living-body.md) · [Contents](../README.md) · [A · Python cheat sheet →](../appendices/a-python-cheat-sheet.md)
+<!-- /nav -->
 
 *In this last chapter you'll write a class of your own, learn to read
 other people's code without fear, and see where everything you've
@@ -211,3 +214,9 @@ uses plain `node`, which doesn't exist inside `act`. It should be
 start with `self.`.
 
 **The end.** (And the beginning.)
+
+---
+
+<!-- nav -->
+[← 18 · The living body](18-the-living-body.md) · [Contents](../README.md) · [A · Python cheat sheet →](../appendices/a-python-cheat-sheet.md)
+<!-- /nav -->

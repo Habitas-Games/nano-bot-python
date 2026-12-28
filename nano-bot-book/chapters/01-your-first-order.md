@@ -1,4 +1,7 @@
 # Chapter 1 · Your first order
+<!-- nav -->
+[← 0 · Before you start](00-before-you-start.md) · [Contents](../README.md) · [2 · Names for things →](02-names-for-things.md)
+<!-- /nav -->
 
 *In this chapter you'll give a bot its first command, learn how the game
 finds places on the map, and fix your first bug.*
@@ -295,4 +298,10 @@ Get all three stars. (Answer in Appendix D.)
 **Bug hunt answer:** a position needs its own brackets:
 `nano_ai.move_to((16, 3))`.
 
-**Next:** giving names to things. →
+**Next:** [giving names to things. →](02-names-for-things.md)
+
+---
+
+<!-- nav -->
+[← 0 · Before you start](00-before-you-start.md) · [Contents](../README.md) · [2 · Names for things →](02-names-for-things.md)
+<!-- /nav -->

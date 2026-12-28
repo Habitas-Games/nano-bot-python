@@ -1,4 +1,7 @@
 # Chapter 18 · The living body
+<!-- nav -->
+[← 17 · Is it better? Prove it.](17-prove-it.md) · [Contents](../README.md) · [19 · Where next? →](19-where-next.md)
+<!-- /nav -->
 
 *In this chapter you think about time. The body isn't a still picture:
 medicine gets used up, AZN grows back, and the world changes while your
@@ -210,4 +213,10 @@ many turns until it's empty? Check your answer against the report.
 because that's the only turn the print runs (`if map_info.turn == 1:`).
 After a crash, the next turn starts fresh.
 
-**Next:** where next? →
+**Next:** [where next? →](19-where-next.md)
+
+---
+
+<!-- nav -->
+[← 17 · Is it better? Prove it.](17-prove-it.md) · [Contents](../README.md) · [19 · Where next? →](19-where-next.md)
+<!-- /nav -->

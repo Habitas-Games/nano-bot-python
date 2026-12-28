@@ -1,4 +1,7 @@
 # Appendix G · The whole game: matches, the bench and tournaments
+<!-- nav -->
+[← F · Writing code in VS Code](f-vs-code.md) · [Contents](../README.md) · [H · The starter strategy →](h-the-starter-strategy.md)
+<!-- /nav -->
 
 The book works on small Academy maps, one mission at a time. The real
 game is bigger: two swarms, a full-size body, 1500 turns. This appendix
@@ -150,3 +153,9 @@ Main menu → **Map editor**. Paint bone, tissue of different densities and
 bloodstreams (fast one-way currents), and place Habitas Points, AZN nodes
 and each team's starting zone. Save it in `maps/` and it appears
 everywhere maps are listed: in matches, the bench and tournaments.
+
+---
+
+<!-- nav -->
+[← F · Writing code in VS Code](f-vs-code.md) · [Contents](../README.md) · [H · The starter strategy →](h-the-starter-strategy.md)
+<!-- /nav -->

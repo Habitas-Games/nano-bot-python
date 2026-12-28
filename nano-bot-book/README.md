@@ -1,11 +1,47 @@
 # Program the Swarm
 
-*A first book of programming, with tiny robots in a giant body.*
+*Learn Python by commanding a swarm of tiny robots inside a living body.*
 
-A whole book that teaches **Python from zero** with nano-bot, for kids
-from about 10, teenagers, and grown-ups who have never written a line of
-code. Every chapter teaches one idea, uses it straight away on a small
-Academy map, and ends with a bug hunt and a challenge.
+Somewhere inside a body, a treatment is failing, and two swarms of nanobots
+are racing to deliver the medicine that would fix it.
+Yours does exactly what your code tells it to: collect medicine, plant
+needles, dodge the immune system, and outsmart the other team. Nothing
+moves until you write it.
+
+**Program the Swarm** is a free book that turns that game into a Python
+course. Every chapter teaches one idea and puts it to work straight away:
+one command opens the example on its own small map, you press **Run**,
+and the game tells you whether your bot did the job. Then you get a bug
+to hunt and a challenge to beat. No slides, no quizzes: if the swarm
+does what you meant, you've learned it.
+
+## Who it's for
+
+- **Never written code?** Start at [Chapter 0](chapters/00-before-you-start.md).
+  The book starts from zero and goes all the way to a full strategy,
+  one small step at a time. It's written for readers from about 10 years
+  old, and for grown-ups who think they "aren't technical".
+- **Already program?** You'll get through Parts 1–3 fast (or skip them:
+  [Appendix B](appendices/b-quick-reference.md) has the whole API on a
+  few pages). The real puzzle starts at
+  [Chapter 14](chapters/14-the-other-team.md): a rival swarm, fog of war,
+  AZN that runs out, a 50 ms turn limit, and a test bench
+  to prove your ideas instead of hoping. Grab the
+  [starter strategy](appendices/h-the-starter-strategy.md), then try to
+  beat it on every map, or run a tournament with friends
+  ([Appendix G](appendices/g-the-whole-game.md)).
+- **Teaching a class or a child?** [Appendix E](appendices/e-teachers-and-parents.md)
+  has session plans, the usual sticking points, pair programming and a
+  class tournament.
+
+## What's inside
+
+- **20 chapters** in four parts, from a first order to a full strategy.
+- **80 example files** that run on their own map with one command. The
+  project's tests run every one of them, so they keep working.
+- **A bug hunt and a challenge in every chapter**, with answers at the back.
+- A Python cheat sheet, a glossary, and a guide to writing your code in
+  VS Code with autocomplete.
 
 ## Read it
 

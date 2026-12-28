@@ -1,4 +1,7 @@
 # Appendix H · The starter strategy: a whole swarm to make your own
+<!-- nav -->
+[← G · The whole game](g-the-whole-game.md) · [Contents](../README.md)
+<!-- /nav -->
 
 In the chapters you built strategies one idea at a time. On a full-size
 map you need all of those ideas at once: an economy, needles, scouts,
@@ -182,3 +185,9 @@ maps you win.
 - *hidden point / hidden node*: one that only appears in your
   `map_info` once one of your bots has been within 5 cells of it.
 - *lookout*: an explorer that stays near home to see raiders coming.
+
+---
+
+<!-- nav -->
+[← G · The whole game](g-the-whole-game.md) · [Contents](../README.md)
+<!-- /nav -->

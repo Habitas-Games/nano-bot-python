@@ -84,3 +84,12 @@ def test_book_playgrounds_are_not_academy_missions():
         assert m.number == 0 and m.heading == "BOOK PLAYGROUND"
         assert os.path.exists(M.map_path(m))        # a real map
     assert M.MISSIONS[0].heading == "MISSION 1"
+
+
+def test_every_page_links_to_the_next():
+    """Every chapter and appendix has Previous / Contents / Next bars that
+    match the order in the book's README (python tools/book_nav.py)."""
+    import subprocess
+    import sys
+    done = subprocess.run([sys.executable, "tools/book_nav.py", "--check"], capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout

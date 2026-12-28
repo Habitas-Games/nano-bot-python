@@ -1,4 +1,7 @@
 # Appendix B · nano-bot quick reference
+<!-- nav -->
+[← A · Python cheat sheet](a-python-cheat-sheet.md) · [Contents](../README.md) · [C · Words to know →](c-words-to-know.md)
+<!-- /nav -->
 
 Everything your code can use, on a few pages. The game's **Toolbox**
 shows the same list while you write.
@@ -103,3 +106,9 @@ Colours: `team`, `red`, `green`, `blue`, `yellow`, `white`, `pink`, `cyan`, `amb
 
 The complete reference, with every detail, is
 [`docs/STRATEGY_API.md`](../../docs/STRATEGY_API.md).
+
+---
+
+<!-- nav -->
+[← A · Python cheat sheet](a-python-cheat-sheet.md) · [Contents](../README.md) · [C · Words to know →](c-words-to-know.md)
+<!-- /nav -->

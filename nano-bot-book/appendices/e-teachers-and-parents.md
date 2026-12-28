@@ -1,4 +1,7 @@
 # Appendix E · For teachers and parents
+<!-- nav -->
+[← D · Answers](d-answers.md) · [Contents](../README.md) · [F · Writing code in VS Code →](f-vs-code.md)
+<!-- /nav -->
 
 This appendix is for the adult in the room. You don't need to know how to
 program to use this book with a learner. You need to be curious alongside
@@ -126,3 +129,9 @@ a class. Some tips:
   once? How could you test it properly?*
 - Chapter 18: *What in your life grows back slowly if you use it up?*
 - Chapter 19: *What would you build next, if you could build anything?*
+
+---
+
+<!-- nav -->
+[← D · Answers](d-answers.md) · [Contents](../README.md) · [F · Writing code in VS Code →](f-vs-code.md)
+<!-- /nav -->

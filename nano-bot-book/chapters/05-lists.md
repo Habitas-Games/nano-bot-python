@@ -1,4 +1,7 @@
 # Chapter 5 · Lists
+<!-- nav -->
+[← 4 · Making decisions](04-making-decisions.md) · [Contents](../README.md) · [6 · Building things →](06-building-things.md)
+<!-- /nav -->
 
 *In this chapter you'll keep many values in one place, walk a route of any
 length, and meet the most famous bug in programming: going one past the
@@ -229,4 +232,10 @@ Use a list for the route, a number in `self` to remember the stop, and
 `if nano_ai.position == target and self.stop < len(ROUTE) - 1:`.
 Or wrap around with `self.stop = (self.stop + 1) % len(ROUTE)`.
 
-**Next:** building things, and spending wisely. →
+**Next:** [building things, and spending wisely. →](06-building-things.md)
+
+---
+
+<!-- nav -->
+[← 4 · Making decisions](04-making-decisions.md) · [Contents](../README.md) · [6 · Building things →](06-building-things.md)
+<!-- /nav -->

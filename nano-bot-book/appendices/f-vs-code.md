@@ -1,4 +1,7 @@
 # Appendix F · Writing code in VS Code
+<!-- nav -->
+[← E · For teachers and parents](e-teachers-and-parents.md) · [Contents](../README.md) · [G · The whole game →](g-the-whole-game.md)
+<!-- /nav -->
 
 The game's own editor is all you need for this book. But sooner or later
 you'll want a **real code editor**: the kind professional programmers use
@@ -157,3 +160,9 @@ debugging, that limit is switched off, so freezing never costs you a turn.
 
 The full guide for grown-up programmers is
 [`docs/VSCODE.md`](../../docs/VSCODE.md).
+
+---
+
+<!-- nav -->
+[← E · For teachers and parents](e-teachers-and-parents.md) · [Contents](../README.md) · [G · The whole game →](g-the-whole-game.md)
+<!-- /nav -->

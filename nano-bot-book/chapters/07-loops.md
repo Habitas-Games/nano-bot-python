@@ -1,4 +1,7 @@
 # Chapter 7 · Loops
+<!-- nav -->
+[← 6 · Building things](06-building-things.md) · [Contents](../README.md) · [8 · Make your own commands →](08-your-own-commands.md)
+<!-- /nav -->
 
 *In this chapter you'll make Python do the same thing for every item in a
 list, and use that to find the best choice out of many.*
@@ -249,4 +252,10 @@ That needs a second loop, after the first one.
 them 4 spaces less, so they line up with `for`), and use `best` and
 `best_steps` instead of `site` and `steps`. That's `nearest.py`.
 
-**Next:** making your own commands. →
+**Next:** [making your own commands. →](08-your-own-commands.md)
+
+---
+
+<!-- nav -->
+[← 6 · Building things](06-building-things.md) · [Contents](../README.md) · [8 · Make your own commands →](08-your-own-commands.md)
+<!-- /nav -->

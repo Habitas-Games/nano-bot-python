@@ -1,4 +1,7 @@
 # Chapter 6 · Building things
+<!-- nav -->
+[← 5 · Lists](05-lists.md) · [Contents](../README.md) · [7 · Loops →](07-loops.md)
+<!-- /nav -->
 
 *In this chapter your NanoAI builds its first NanoNeedle. You'll count
 steps, check your budget, and combine questions with `and`, `or` and
@@ -244,4 +247,10 @@ point (use `map_info.turn`), and say it every turn after that too.
 **Bug hunt answer:** you can't build on the cell you're standing on.
 Build when `distance == 1`, and only walk while `distance > 1`.
 
-**Next:** loops, and finding the best of many. →
+**Next:** [loops, and finding the best of many. →](07-loops.md)
+
+---
+
+<!-- nav -->
+[← 5 · Lists](05-lists.md) · [Contents](../README.md) · [7 · Loops →](07-loops.md)
+<!-- /nav -->

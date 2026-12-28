@@ -1,4 +1,7 @@
 # Chapter 10 · Many bots at once
+<!-- nav -->
+[← 9 · What am I doing?](09-what-am-i-doing.md) · [Contents](../README.md) · [11 · Choosing from what's left →](11-choosing-whats-left.md)
+<!-- /nav -->
 
 *In this chapter your swarm grows to five bots. You'll pick bots out of
 a list, give each one its own job, and meet the **dictionary**: a way to
@@ -225,4 +228,10 @@ stored yet: a new collector has no job in the dictionary, and
 Use `self.jobs.get(collector.id, "collecting")`, which gives the default
 instead.
 
-**Next:** choosing from what's left. →
+**Next:** [choosing from what's left. →](11-choosing-whats-left.md)
+
+---
+
+<!-- nav -->
+[← 9 · What am I doing?](09-what-am-i-doing.md) · [Contents](../README.md) · [11 · Choosing from what's left →](11-choosing-whats-left.md)
+<!-- /nav -->

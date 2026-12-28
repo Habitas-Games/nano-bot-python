@@ -1,4 +1,7 @@
 # Appendix A · Python cheat sheet
+<!-- nav -->
+[← 19 · Where next?](../chapters/19-where-next.md) · [Contents](../README.md) · [B · nano-bot quick reference →](b-quick-reference.md)
+<!-- /nav -->
 
 Every piece of Python this book uses, on a few pages. The number in
 brackets is the chapter that explains it.
@@ -148,3 +151,9 @@ self.line(a, b, "cyan")                                     # a line         (3)
 The crash report under your code names the error, shows the line, gives
 a hint in plain words, and shows your variables at that moment. Read it
 before you change anything.
+
+---
+
+<!-- nav -->
+[← 19 · Where next?](../chapters/19-where-next.md) · [Contents](../README.md) · [B · nano-bot quick reference →](b-quick-reference.md)
+<!-- /nav -->
