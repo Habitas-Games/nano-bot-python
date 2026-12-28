@@ -112,9 +112,9 @@ the same ideas in eight lessons.
 Swarm*, teaches Python from zero for kids from about 10, teenagers and adult
 beginners, one idea per chapter, with bug hunts and challenges. Every example
 opens on its Academy map with `./run.sh --book nano-bot-book/code/ch01/first_order.py`
-and the tests check that it earns the stars the chapter promises. Parts 1 and 2
-(chapters 0–9) are written, with pictures drawn from the game, a VS Code guide and a
-tournament guide; the rest is planned in [`OUTLINE.md`](nano-bot-book/OUTLINE.md).
+and the tests check that it earns the stars the chapter promises. Parts 1 to 3
+(chapters 0–13) are written, with pictures drawn from the game, a VS Code guide and a
+tournament guide; Part 4, the real match, is on its way.
 
 **Starting your own strategy?** On the New match card, **+ New strategy** creates
 `strategies/my_strategy.py` from a commented starter, opens it in your editor,

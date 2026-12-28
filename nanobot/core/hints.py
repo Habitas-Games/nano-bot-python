@@ -80,8 +80,8 @@ def _attribute_hint(owner: str, attr: str) -> str | None:
                 f"`my_list[0].{attr}`, or loop over it with `for item in my_list:`.")
     if owner == "dict":
         return (f"That's a dictionary: read it with ['{attr}'] instead of .{attr}. "
-                "Enemies in map_info.visible_enemies look like "
-                "{'id', 'type', 'position', 'hp'} — e.g. enemy['position'].")
+                "Enemies in map_info.visible_enemies and hazards in map_info.hazards are "
+                "dictionaries — e.g. enemy['position'], hazard['hp'].")
     if owner in ("int", "str", "float"):
         return f"That's a {owner}, which has no `.{attr}`. Check which variable is on this line."
     # Most likely the strategy itself: self.something.
@@ -172,8 +172,12 @@ def friendly_hint(exc: BaseException, source_line: str = "") -> str | None:
         return ("The list is shorter than you think — maybe empty. Check `if my_list:` or "
                 "`len(my_list)` before using [i].")
     if name == "KeyError":
-        return ("That dictionary has no such key. Enemies in map_info.visible_enemies have "
-                "'id', 'type', 'position' and 'hp'.")
+        key = msg.strip()
+        if re.fullmatch(r"-?\d+", key):
+            return (f"That dictionary has nothing stored under {key} yet. The first time, read it "
+                    f"with `.get(key, default)`, or store something under that key before you read it.")
+        return (f"That dictionary has no key {key}. Enemies in map_info.visible_enemies and hazards "
+                "in map_info.hazards have 'position' and 'hp' (enemies also 'id' and 'type').")
     if name == "ZeroDivisionError":
         return "You divided by zero. Check that the number you divide by isn't 0 first."
     if name == "ValueError" and ("min()" in msg or "max()" in msg):

@@ -11,3 +11,8 @@ strategies/example_adaptive.py
 
 # Academy: each player's own mission code
 /academy/
+
+# Book: writers' notes and tools, kept locally only
+/nano-bot-book/STYLE.md
+/nano-bot-book/OUTLINE.md
+/nano-bot-book/tools/

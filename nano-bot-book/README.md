@@ -23,13 +23,18 @@ Academy map, and ends with a bug hunt and a challenge.
 | [7 · Loops](chapters/07-loops.md) | `for` loops, `None`, the best so far |
 | [8 · Make your own commands](chapters/08-your-own-commands.md) | Functions, parameters, `return` |
 | [9 · What am I doing?](chapters/09-what-am-i-doing.md) | State, state machines, the collector |
+| **Part 3 · A whole team** | |
+| [10 · Many bots at once](chapters/10-many-bots.md) | List comprehensions, ids, dictionaries |
+| [11 · Choosing from what's left](chapters/11-choosing-whats-left.md) | Fresh lists every turn, `in`, making up your mind |
+| [12 · Watch out!](chapters/12-watch-out.md) | Reading the world, danger first, the lookout |
+| [13 · Into the fog](chapters/13-into-the-fog.md) | Searching, `range`, building a route with a loop |
 | **At the back** | |
 | [B · Quick reference](appendices/b-quick-reference.md) | Every bot, order and fact on a few pages |
 | [D · Answers](appendices/d-answers.md) | Bug hunts and challenges |
 | [F · Writing code in VS Code](appendices/f-vs-code.md) | Autocomplete, snippets, F5, breakpoints |
 | [G · The whole game](appendices/g-the-whole-game.md) | Matches, seeds, the test bench, running a tournament |
 
-The rest of the book is planned in [OUTLINE.md](OUTLINE.md).
+Part 4, *The real match*, is on its way.
 
 ## Run the examples
 
@@ -46,14 +51,3 @@ own Academy files or progress.
 
 In VS Code, open an example and press **F5** → *Open this book example on
 its playground* (see [Appendix F](appendices/f-vs-code.md)).
-
-## For writers
-
-- [STYLE.md](STYLE.md): voice, code rules and the shape of a chapter.
-- [OUTLINE.md](OUTLINE.md): the whole book and what's done.
-- `images/` are drawn from the real game by `tools/make_images.py`
-  (`.venv/bin/python nano-bot-book/tools/make_images.py`). Re-run it when
-  the game's look changes.
-- `tests/test_book.py` runs every file in `code/` on its playground and
-  checks it earns the stars its docstring promises (`Stars: N`). Bug hunts
-  promise 0. Run `.venv/bin/python -m pytest tests/test_book.py`.

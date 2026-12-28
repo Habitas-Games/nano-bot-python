@@ -136,6 +136,9 @@ class TestHints:
         assert "None" in self.hint_for("None.position")
         assert "my_bots" in self.hint_for("my_bots[1]", "my_bots[1]")
         assert "empty" in self.hint_for("min([])")
+        assert ".get(" in self.hint_for("{}[3]")                 # a bot id not stored yet
+        assert "'type'" in self.hint_for("{'type': 1}['Type']")  # a misspelt key
+        assert "['position']" in self.hint_for("{}.position")    # a dot on a dictionary
         for src, word in (("if x = 3:\n  pass", "=="), ("if x == 3\n  pass", "colon"), ("print('hi)", "quotes")):
             try:
                 compile(src, "f", "exec")

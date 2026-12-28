@@ -74,6 +74,11 @@ class MyStrategy(NanoStrategy):
 | `map_info.hazards` | immune cells you can see: `hazard["position"]`, `hazard["hp"]` |
 | `map_info.get_cell(x, y)` | that cell: `.is_bone`, `.density` (or `None` off the map) |
 
+**Who sees what.** `visible_enemies` and `hazards` only list what one of
+your bots can see right now. What one bot sees, all your bots know. The
+NanoAI sees 5 cells around it, a NanoExplorer or NanoIPCreator 30, every
+other bot 2.
+
 ## Notes for you (never change the match)
 
 | You write | It draws |
