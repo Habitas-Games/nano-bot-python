@@ -85,7 +85,7 @@ every symbol in it does.
 
 ## Getting nano-bot
 
-You need a computer running Linux, macOS or Windows, with **Python 3.12 or
+You need a computer running Linux, macOS or Windows, with **Python 3.10 or
 newer**. If you're not sure, ask a grown-up or a teacher to help with this
 part. You only do it once.
 

@@ -26,3 +26,7 @@ commands stay in English, as they appear on screen.
   link and image on them exists, they share one menu, every page can switch
   language to its twin, the Spanish landing has the same sections as the
   English one, and every translation names its source.
+- **One Python version everywhere: 3.10 or newer.** The book said 3.12 while
+  the README and website said 3.10. The code needs nothing newer than 3.10, and
+  the automatic tests now run on Python 3.10 as well as 3.12 and 3.14, on
+  Windows and Linux, so the claim is checked on every push.

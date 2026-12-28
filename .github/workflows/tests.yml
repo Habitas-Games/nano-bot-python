@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
-        python: ["3.12", "3.14"]
+        python: ["3.10", "3.12", "3.14"]
     env:
       SDL_VIDEODRIVER: dummy      # no screen on the runner
       SDL_AUDIODRIVER: dummy
