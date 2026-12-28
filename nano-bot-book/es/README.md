@@ -1,4 +1,4 @@
-<!-- translated-from: nano-bot-book/README.md sha256:299617e32455 -->
+<!-- translated-from: nano-bot-book/README.md sha256:0ed96ee5dd05 -->
 # Program the Swarm
 
 *Aprende Python dando órdenes a un enjambre de robots diminutos dentro de un cuerpo vivo.*
@@ -16,9 +16,9 @@ juego te dice si tu bot hizo el trabajo. Después tienes un error que cazar y
 un reto que superar. Sin diapositivas ni exámenes: si el enjambre hace lo
 que quisiste decir, lo aprendiste.
 
-> **Sobre esta traducción.** Los capítulos 0 a 13 ya están en español, con
-> sus ejemplos (en [`code/`](code/)). Los demás se abren en inglés mientras
-> los traducimos. El juego también está en inglés por ahora; cuando el libro
+> **Sobre esta traducción.** Los 20 capítulos ya están en español, con
+> sus ejemplos (en [`code/`](code/)). Los apéndices se abren en inglés
+> mientras los traducimos. El juego también está en inglés por ahora; cuando el libro
 > cita algo de la pantalla, te dice qué significa. Los nombres del juego
 > (*Habitas Points*, *AZN*, *NanoAI*…) y los comandos de Python se quedan
 > en inglés, igual que en la pantalla.
@@ -75,17 +75,17 @@ que quisiste decir, lo aprendiste.
 | [12 · ¡Cuidado!](chapters/12-cuidado.md) | Leer el mundo, el peligro primero, el vigía |
 | [13 · En la niebla](chapters/13-en-la-niebla.md) | Buscar, `range`, armar una ruta con un ciclo |
 | **Parte 4 · La partida de verdad** | |
-| [14 · The other team](../chapters/14-the-other-team.md) (en inglés) | Enemigos, concentrar el fuego, prioridades |
-| [15 · Your first full strategy](../chapters/15-your-first-full-strategy.md) (en inglés) | Planear, métodos, una pieza a la vez, perillas |
-| [16 · Bugs are clues](../chapters/16-bugs-are-clues.md) (en inglés) | Depurar como detective, `print` |
-| [17 · Is it better? Prove it.](../chapters/17-prove-it.md) (en inglés) | El banco de pruebas, cambiar una cosa, medir |
-| [18 · The living body](../chapters/18-the-living-body.md) (en inglés) | El tiempo: dosis, recrecimiento, cuentas sobre el futuro, adaptarse |
-| [19 · Where next?](../chapters/19-where-next.md) (en inglés) | Clases propias, leer el código de otros |
+| [14 · El otro equipo](chapters/14-el-otro-equipo.md) | Enemigos, concentrar el fuego, prioridades |
+| [15 · Tu primera estrategia completa](chapters/15-tu-primera-estrategia-completa.md) | Planear, métodos, una pieza a la vez, perillas |
+| [16 · Los errores son pistas](chapters/16-los-errores-son-pistas.md) | Depurar como detective, `print` |
+| [17 · ¿Es mejor? Demuéstralo.](chapters/17-demuestralo.md) | El banco de pruebas, cambiar una cosa, medir |
+| [18 · El cuerpo vivo](chapters/18-el-cuerpo-vivo.md) | El tiempo: dosis, recrecimiento, cuentas sobre el futuro, adaptarse |
+| [19 · ¿Y ahora qué?](chapters/19-y-ahora-que.md) | Clases propias, leer el código de otros |
 | **Al final** | |
 | [A · Python cheat sheet](../appendices/a-python-cheat-sheet.md) (en inglés) | Todo el Python del libro, en unas pocas páginas |
 | [B · Quick reference](../appendices/b-quick-reference.md) (en inglés) | Cada bot, cada orden y cada dato, en unas pocas páginas |
 | [C · Words to know](../appendices/c-words-to-know.md) (en inglés) | Cada palabra nueva, de la A a la Z |
-| [D · Answers](../appendices/d-answers.md) (en inglés) | Cazas de errores y retos. Las respuestas de los capítulos 0 a 13 en español están en [`code/answers/`](code/answers/) |
+| [D · Answers](../appendices/d-answers.md) (en inglés) | Cazas de errores y retos. Las respuestas de los retos en español están en [`code/answers/`](code/answers/) |
 | [E · For teachers and parents](../appendices/e-teachers-and-parents.md) (en inglés) | Sesiones, tropiezos, parejas, un torneo en clase |
 | [F · Writing code in VS Code](../appendices/f-vs-code.md) (en inglés) | Autocompletado, fragmentos, F5, puntos de interrupción |
 | [G · The whole game](../appendices/g-the-whole-game.md) (en inglés) | Partidas, semillas, el banco de pruebas, organizar un torneo |

@@ -1,6 +1,6 @@
 # Capítulo 13 · En la niebla
 <!-- nav -->
-[← 12 · ¡Cuidado!](12-cuidado.md) · [Índice](../README.md) · [14 · The other team (en inglés) →](../../chapters/14-the-other-team.md)
+[← 12 · ¡Cuidado!](12-cuidado.md) · [Índice](../README.md) · [14 · El otro equipo →](14-el-otro-equipo.md)
 <!-- /nav -->
 <!-- translated-from: nano-bot-book/chapters/13-into-the-fog.md sha256:df506227cbcb -->
 
@@ -232,10 +232,10 @@ ejecuta.
 
 **¡Esa es la parte 3!** Tu enjambre tiene un equipo, reparte el trabajo, se
 defiende y explora. En la parte 4 conoces al verdadero rival:
-[el otro equipo (capítulo 14, en inglés) →](../../chapters/14-the-other-team.md)
+[el otro equipo →](14-el-otro-equipo.md)
 
 ---
 
 <!-- nav -->
-[← 12 · ¡Cuidado!](12-cuidado.md) · [Índice](../README.md) · [14 · The other team (en inglés) →](../../chapters/14-the-other-team.md)
+[← 12 · ¡Cuidado!](12-cuidado.md) · [Índice](../README.md) · [14 · El otro equipo →](14-el-otro-equipo.md)
 <!-- /nav -->
