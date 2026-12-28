@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import html
 import os
+import posixpath
 import re
 import sys
 
@@ -45,8 +46,18 @@ PAGES = {
     "VSCODE.md": ("vscode.html", "VS Code kit — nano-bot", "Autocomplete, docs on hover, F5 to play",
                   ["No memorising", "Breakpoints", "Snippets"]),
 }
-# links between generated docs get rewritten to their .html counterparts
+# Spanish pages: source in docs/es/, output next to it. Same tuple shape.
+PAGES_ES = {
+    "es/START_HERE.md": ("es/start_here.html", "Empieza aquí — nano-bot", "Todo el juego en diez minutos",
+                         ["El problema", "Cada bot", "Cada mapa", "Por dónde empezar"]),
+}
+ALL_MD_PAGES = {**PAGES, **PAGES_ES}
+
+# links between generated docs get rewritten to their .html counterparts.
+# Spanish pages link to English ones as ../X.md (that works on GitHub too).
 LINK_MAP = {md: out for md, (out, *_rest) in PAGES.items()}
+LINK_MAP.update({"../" + md: "../" + out for md, (out, *_rest) in PAGES.items()})
+LINK_MAP.update({posixpath.basename(md): posixpath.basename(out) for md, (out, *_rest) in PAGES_ES.items()})
 
 STYLE_HREF = "../assets/site.css"   # shared shell: tokens, nav, footer, doc typography
 
@@ -89,37 +100,82 @@ FOOTER_ITEMS = NAV_ITEMS[:7] + [
 ]
 
 
-def _href(target: str, in_docs: bool) -> str:
+# The Spanish menu: same places, Spanish words. Pages not translated yet
+# point at the English page; the Spanish pages say so in a banner.
+NAV_ITEMS_ES = [
+    ("docs/es/start_here.html",     "Empieza aquí"),
+    ("docs/lore.html",              "Historia"),
+    ("es/index.html#book",          "Libro"),
+    ("docs/learn_to_program.html",  "Aprende a programar"),
+    ("docs/tutorial.html",          "Tutorial"),
+    ("docs/participant_guide.html", "Guía"),
+    ("docs/strategy_api.html",      "API"),
+    ("es/index.html#start",         "Comienza"),
+    ("es/index.html#support",       "Apoya"),
+]
+NAV_CLASS["es/index.html#support"] = "nav-support"
+FOOTER_ITEMS_ES = NAV_ITEMS_ES[:7] + [
+    ("docs/map_design.html",     "Diseño de mapas"),
+    ("es/index.html",            "Inicio"),
+    ("es/index.html#features",   "Funciones"),
+    ("es/index.html#bots",       "Tipos de bot"),
+    ("es/index.html#contribute", "Contribuye"),
+    ("es/index.html#support",    "Apoya"),
+]
+
+# Each page and its other-language twin. The language switch in the menu
+# goes to the twin, or to the other language's home when there is none yet.
+TWINS = {
+    "index.html": "es/index.html",
+    "docs/start_here.html": "docs/es/start_here.html",
+}
+TWINS.update({es: en for en, es in list(TWINS.items())})
+
+
+def is_spanish(page: str) -> bool:
+    return page.startswith(("es/", "docs/es/"))
+
+
+def _href(target: str, page: str) -> str:
     """Rewrite a root-relative target for the page that will contain it."""
-    if target.startswith("index.html"):
-        anchor = target[len("index.html"):]
-        if in_docs:
-            return "../index.html" + anchor
-        return anchor or "index.html"          # on the landing page: just the anchor
-    return target[len("docs/"):] if in_docs else target
+    file, _, anchor = target.partition("#")
+    anchor = "#" + anchor if anchor else ""
+    if file == page:
+        return anchor or posixpath.basename(file)   # same page: just the anchor
+    return posixpath.relpath(file, posixpath.dirname(page) or ".") + anchor
+
+
+def _lang_switch(page: str) -> str:
+    if is_spanish(page):
+        target, label, lang = TWINS.get(page, "index.html"), "English", "en"
+    else:
+        target, label, lang = TWINS.get(page, "es/index.html"), "Español", "es"
+    return f'    <a href="{_href(target, page)}" class="nav-lang" hreflang="{lang}" lang="{lang}">{label}</a>\n'
 
 
 def nav_for(page: str) -> str:
     """`page` is the page's path from the repo root, e.g. 'docs/lore.html'."""
-    in_docs = page.startswith("docs/")
-    home = _href("index.html", in_docs)
+    es = is_spanish(page)
+    home = _href("es/index.html" if es else "index.html", page)
     links = []
-    for target, label in NAV_ITEMS:
+    for target, label in (NAV_ITEMS_ES if es else NAV_ITEMS):
         classes = [c for c in (NAV_CLASS.get(target), "here" if target == page else None) if c]
         attr = f' class="{" ".join(classes)}"' if classes else ""
-        links.append(f'    <a href="{_href(target, in_docs)}"{attr}>{label}</a>')
+        links.append(f'    <a href="{_href(target, page)}"{attr}>{label}</a>')
     return ("<nav>\n"
             f'  <div class="nav-logo"><a href="{home}">{BRAND}</a></div>\n'
             '  <div class="nav-links">\n'
             + "\n".join(links) + "\n"
+            + _lang_switch(page) +
             f'    <a href="{REPO_URL}" class="nav-gh">GitHub &#8599;</a>\n'
             "  </div>\n"
             "</nav>")
 
 
 def footer_for(page: str) -> str:
-    in_docs = page.startswith("docs/")
-    links = [f'    <a href="{_href(t, in_docs)}">{label}</a>' for t, label in FOOTER_ITEMS]
+    es = is_spanish(page)
+    links = [f'    <a href="{_href(t, page)}">{label}</a>' for t, label in (FOOTER_ITEMS_ES if es else FOOTER_ITEMS)]
+    built = "Hecho con Python + pygame" if es else "Built with Python + pygame"
     return ("<footer>\n"
             f'  <div class="footer-logo">{BRAND}</div>\n'
             '  <div class="footer-links">\n'
@@ -127,9 +183,15 @@ def footer_for(page: str) -> str:
             "  </div>\n"
             '  <div class="footer-right">\n'
             "    MIT License<br>\n"
-            '    <span style="color:var(--muted)">Built with Python + pygame</span>\n'
+            f'    <span style="color:var(--muted)">{built}</span>\n'
             "  </div>\n"
             "</footer>")
+
+
+# Shown at the top of every Spanish page until the whole site is translated.
+ES_BANNER = ('<p class="lang-note">Estás leyendo la versión en español. Por ahora, la '
+             'página de inicio y «Empieza aquí» están traducidas; las demás páginas y el '
+             'libro se abren en inglés mientras los traducimos.</p>')
 
 
 def _inline(text: str) -> str:
@@ -246,24 +308,36 @@ def md_to_html(md: str) -> str:
 
 
 def render_page(md_name: str) -> tuple[str, str]:
-    out_name, title, tagline, pills = PAGES[md_name]
+    out_name, title, tagline, pills = ALL_MD_PAGES[md_name]
     md = open(os.path.join(DOCS, md_name), encoding="utf-8").read()
+    md = re.sub(r"<!--.*?-->\n?", "", md, flags=re.S)     # translation markers etc.
     body = md_to_html(md)
+    es = is_spanish("docs/" + out_name)
     pill_html = "".join(f'<span class="pill">{html.escape(p)}</span>' for p in pills)
     note = ""
     if md_name == "STRATEGY_API.md":
         note = ('<blockquote><p>Using an AI assistant? Paste the '
                 '<a href="STRATEGY_API.md">raw markdown version</a> into the chat rather than '
                 'this page — it is written to be machine-read.</p></blockquote>')
+    if es:
+        note = ES_BANNER
+    style_href = "../" + STYLE_HREF if es else STYLE_HREF
+    source = ("Ver el código markdown" if es else "View the markdown source",
+              "esta página se genera a partir de él." if es else "this page is generated from it.")
+    twin = TWINS.get("docs/" + out_name)
+    alt = ""
+    if twin:
+        alt = (f'<link rel="alternate" hreflang="{"en" if es else "es"}" '
+               f'href="{_href(twin, "docs/" + out_name)}">\n')
     page = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{"es" if es else "en"}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{html.escape(title)}</title>
 <!-- GENERATED from docs/{md_name} by tools/build_docs.py \u2014 do not edit by hand. -->
-<link rel="stylesheet" href="{STYLE_HREF}">
-</head>
+<link rel="stylesheet" href="{style_href}">
+{alt}</head>
 <body>
 {nav_for("docs/" + out_name)}
 <div class="doc">
@@ -276,7 +350,7 @@ def render_page(md_name: str) -> tuple[str, str]:
 {body}
 <hr>
 <p style="color:var(--muted);font-size:13px">
-  <a href="{md_name}">View the markdown source</a> &middot; this page is generated from it.
+  <a href="{posixpath.basename(md_name)}">{source[0]}</a> &middot; {source[1]}
 </p>
 </div>
 {footer_for("docs/" + out_name)}
@@ -289,7 +363,7 @@ def render_page(md_name: str) -> tuple[str, str]:
 # Hand-written pages: only their <nav> and <footer> are managed here, so the
 # menu can't drift between the landing page and the documentation. Everything
 # else in these files is edited by hand as usual.
-SHELL_PAGES = ["index.html", "docs/participant_guide.html", "docs/learn_to_program.html"]
+SHELL_PAGES = ["index.html", "es/index.html", "docs/participant_guide.html", "docs/learn_to_program.html"]
 
 
 def apply_shell(page: str, text: str) -> str:
@@ -304,7 +378,7 @@ def apply_shell(page: str, text: str) -> str:
 def main() -> int:
     check = "--check" in sys.argv
     stale = []
-    for md_name in PAGES:
+    for md_name in ALL_MD_PAGES:
         out_name, page = render_page(md_name)
         path = os.path.join(DOCS, out_name)
         existing = open(path, encoding="utf-8").read() if os.path.exists(path) else None

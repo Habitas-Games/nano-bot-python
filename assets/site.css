@@ -72,6 +72,18 @@ nav {
   display: flex; align-items: center; gap: 6px;
 }
 .nav-gh:hover { border-color: var(--accent) !important; text-decoration: none !important; }
+/* Language switch: sits right, just before the GitHub button. */
+.nav-links a.nav-lang { margin-left: auto; color: var(--heading); font-size: 13px; }
+.nav-links a.nav-lang::before { content: "\1F310\00a0"; }
+.nav-links a.nav-lang:hover { color: var(--accent); }
+.nav-lang + .nav-gh { margin-left: 4px; }
+/* "This page is in Spanish, the rest isn't yet" note on Spanish pages. */
+.lang-note {
+  max-width: 860px; margin: 16px auto 0; padding: 10px 16px;
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  border-radius: 8px; font-size: 13px; color: var(--muted);
+}
+.doc .lang-note { margin: 0 0 24px; }
 
 /* ── footer (identical on every page) ── */
 footer {
@@ -170,4 +182,10 @@ pre code { background: none; border: none; padding: 0; font-size: 13px; color: v
 @media (max-width: 600px) {
   .footer-right { margin-left: 0; }
   .doc-head h1 { font-size: 26px; }
+}
+
+/* Phones: the menu wraps onto several rows, so keep each row short. */
+@media (max-width: 600px) {
+  .nav-links a { padding: 7px 9px; font-size: 13px; }
+  .nav-links a.nav-lang { margin-left: 0; }
 }

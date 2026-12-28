@@ -25,7 +25,7 @@ def test_site_pages_have_no_raw_markdown_links():
     reader to one — except the deliberate 'view the markdown source' /
     'paste this into your AI assistant' pointers."""
     import re
-    pages = ["index.html", "docs/participant_guide.html", "docs/learn_to_program.html"]
+    pages = ["index.html", "es/index.html", "docs/participant_guide.html", "docs/learn_to_program.html"]
     for page in pages:
         html = open(os.path.join(ROOT, page), encoding="utf-8").read()
         md_links = re.findall(r'href="([^"]*\.md)"', html)

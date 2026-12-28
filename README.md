@@ -4,7 +4,7 @@ A turn-based AI programming competition set inside a simulated human body.
 
 ![A match in progress](assets/screens/match.jpg)
 
-Website: https://habitas-games.github.io/nano-bot-python/
+Website: https://habitas-games.github.io/nano-bot-python/ · en español: https://habitas-games.github.io/nano-bot-python/es/
 
 This repository is named `nano-bot-python` because it is the
 **Python + pygame-ce port** of the [nano-bot](../nano-bot) Godot project, for

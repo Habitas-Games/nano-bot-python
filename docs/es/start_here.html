@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empieza aquí — nano-bot</title>
+<!-- GENERATED from docs/es/START_HERE.md by tools/build_docs.py — do not edit by hand. -->
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="alternate" hreflang="en" href="../start_here.html">
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><a href="../../es/index.html">nano-bot</a></div>
+  <div class="nav-links">
+    <a href="start_here.html" class="here">Empieza aquí</a>
+    <a href="../lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="../learn_to_program.html">Aprende a programar</a>
+    <a href="../tutorial.html">Tutorial</a>
+    <a href="../participant_guide.html">Guía</a>
+    <a href="../strategy_api.html">API</a>
+    <a href="../../es/index.html#start">Comienza</a>
+    <a href="../../es/index.html#support" class="nav-support">Apoya</a>
+    <a href="../start_here.html" class="nav-lang" hreflang="en" lang="en">English</a>
+    <a href="https://github.com/Habitas-Games/nano-bot-python" class="nav-gh">GitHub &#8599;</a>
+  </div>
+</nav>
+<div class="doc">
+<div class="doc-head">
+  <h1>Todo el juego en diez minutos</h1>
+  <div class="tagline">nano-bot &mdash; Habitas Games</div>
+  <span class="pill">El problema</span><span class="pill">Cada bot</span><span class="pill">Cada mapa</span><span class="pill">Por dónde empezar</span>
+</div>
+<p class="lang-note">Estás leyendo la versión en español. Por ahora, la página de inicio y «Empieza aquí» están traducidas; las demás páginas y el libro se abren en inglés mientras los traducimos.</p>
+<h1>Empieza aquí</h1>
+<p>¿Eres nuevo en nano-bot? Esta página te explica todo el juego en unos diez minutos: qué tienes que lograr, con qué empiezas, para qué sirve cada bot, qué hace distinto a cada mapa y por dónde empezar a escribir código.</p>
+<blockquote><p>Los nombres del juego (<em>Habitas Points</em>, <em>AZN</em>, <em>NanoAI</em>, los nombres de los mapas) se quedan en inglés, igual que en la pantalla. Los comandos que escribes en Python, como <code>move_to</code>, también.</p></blockquote>
+<h2>El problema en un minuto</h2>
+<p>Dos enjambres de nanobots entran al mismo cuerpo. Cada enjambre lo dirige un programa en Python, y tú escribes uno de ellos. Cuando empieza la partida ya no puedes tocarlo: el código es lo único que tiene.</p>
+<p>En algún lugar del tejido están los <strong>Habitas Points</strong>, los lugares donde la medicina hace su trabajo. Un equipo suma puntos cuando planta una <strong>NanoNeedle</strong> (una aguja) en un punto y la mantiene llena de <strong>AZN</strong>, la medicina:</p>
+<table><thead><tr><th>Una aguja en un punto…</th><th>suma, cada turno</th></tr></thead><tbody><tr><td>sin AZN adentro</td><td>5 puntos</td></tr><tr><td>con AZN adentro</td><td>20 puntos, <strong>más 2 por cada AZN guardado</strong> (hasta 100 AZN)</td></tr></tbody></table>
+<p>O sea, una aguja bien alimentada puede dar 220 puntos por turno. Una aguja gasta 1 AZN cada 10 turnos, así que hay que seguir alimentándola.</p>
+<p>El AZN está en los <strong>nodos de AZN</strong> (las manchas verdes) repartidos por el mapa. Los recolectores lo buscan y lo llevan a tus agujas. Los nodos vuelven a crecer poco a poco.</p>
+<p>Una partida dura <strong>1500 turnos</strong>. Los puntos se suman durante toda la partida y gana el equipo con el total más alto. Si un equipo destruye todos los bots del otro, gana en ese mismo momento.</p>
+<h2>Con qué empiezas</h2>
+<ul><li><strong>Un NanoAI</strong>, tu comandante, parado en tu punto de inyección. Es el único bot que puede construir otros. Si lo destruyen, ya no puedes construir nunca más.</li><li><strong>150 AZN en el banco</strong> (solo 80 en Starved Marrow). Construir un bot cuesta AZN del banco. Para volver a llenarlo, un bot que lleva AZN lo entrega parado sobre uno de tus <strong>puntos de inyección</strong>: donde empezaste, o uno que abre después un IP Creator.</li><li><strong>Un mapa que ves casi entero.</strong> Todo el tejido y la mayoría de los puntos y nodos están en el mapa desde el turno 1. Algunos mapas <strong>esconden</strong> unos cuantos puntos y nodos: solo sabes que existen cuando uno de tus bots se acerca a 5 casillas o menos.</li><li><strong>Ni idea de dónde está el enemigo.</strong> Los bots enemigos y los glóbulos blancos solo aparecen mientras uno de tus bots puede verlos.</li></ul>
+<h2>Cómo funciona un turno</h2>
+<p>Cada turno, el juego llama una vez a tu <code>what_to_do_next(map_info, my_bots)</code>.</p>
+<ul><li><code>map_info</code> es lo que sabes: el número de turno, tu banco, los puntos y nodos que conoces, los enemigos y glóbulos blancos que puedes ver.</li><li><code>my_bots</code> es una lista de tus bots vivos: su tipo, posición, salud y el AZN que llevan.</li></ul>
+<p>A cada bot le das <strong>una orden</strong>: <code>move_to</code> (moverse), <code>collect_from</code> (recolectar), <code>transfer_to</code> (entregar), <code>defend</code> (disparar), <code>build</code> (construir), <code>open_ip</code> (abrir un punto de inyección), <code>stop</code> (detenerse)… Después el juego mueve todo, resuelve las peleas, cuenta los puntos de las agujas y empieza el turno siguiente. El tejido grueso tarda varios turnos por paso; el hueso no se puede cruzar. La lista completa de órdenes está en la <a href="../strategy_api.html">Strategy API</a> (en inglés).</p>
+<h2>Los bots: para qué sirve cada uno</h2>
+<p>Cada bot cuesta AZN y cualquier bot puede ser destruido. La pregunta nunca es «¿cuál es el mejor bot?», sino <strong>«¿vale lo que cuesta en este mapa, ahora mismo?»</strong></p>
+<p>La <strong>vista</strong> es qué tan lejos ve un bot, en casillas. Lo que ve cualquiera de tus bots lo sabe todo tu equipo.</p>
+<h3>NanoAI: el comandante (gratis, empiezas con él)</h3>
+<p><em>20 de salud · vista 5 · no puede cargar ni disparar</em></p>
+<p>El corazón de tu equipo. Construye todos los demás bots, pero solo en una casilla justo al lado de él, así que tiene que caminar hasta donde quieras una aguja. Esa caminata es lo más peligroso que hace.</p>
+<p><strong>Úsalo bien:</strong> mantenlo cerca de casa y de tus agujas. Mándalo a plantar una aguja y luego tráelo de vuelta. Si se acerca un atacante, huye, o levanta un muro.</p>
+<h3>NanoCollector: el trabajador y el soldado (20 AZN)</h3>
+<p><em>50 de salud · carga 20 AZN · toma o entrega 5 AZN por turno · vista 2 · dispara hasta 12 casillas, 1–5 de daño</em></p>
+<p>Tus ingresos. Un recolector camina hasta un nodo, recolecta hasta llenarse, camina hasta una aguja y le entrega el AZN. Cuando tus agujas están bien alimentadas, lleva el AZN a casa, al banco, para que tu NanoAI construya más. Más recolectores significa más AZN, y más AZN significa más puntos.</p>
+<p>Además, es <strong>el único bot que puede disparar</strong>. Dispara lejos (12 casillas) pero casi no ve (2 casillas): a un recolector le puede disparar un atacante que él no ve. Los recolectores pelean mejor en pareja, con un Explorer vigilando por ellos.</p>
+<p><strong>Vale la pena:</strong> siempre. Toda estrategia se construye sobre recolectores.</p>
+<h3>NanoNeedle: los puntos (40 AZN)</h3>
+<p><em>150 de salud · guarda 100 AZN · nunca se mueve</em></p>
+<p>Plantada en un Habitas Point, suma puntos cada turno. Una aguja vacía da 5; una alimentada da 20 + 2 por cada AZN que tiene adentro. Por eso <strong>un AZN más en una aguja que ya tienes vale más de lo que parece</strong>: 50 AZN de más en una aguja son 100 puntos más cada turno.</p>
+<p><strong>Vale la pena:</strong> en cada punto que puedas mantener alimentado y defender. Una aguja alimentada le gana a dos vacías.</p>
+<h3>NanoExplorer: los ojos (15 AZN)</h3>
+<p><em>20 de salud · vista 30 · el tejido grueso no lo frena · no puede cargar ni disparar</em></p>
+<p>El bot más barato y muchas veces el más importante. Hace dos trabajos distintos:</p>
+<ul><li><strong>Vigía.</strong> Estacionado cerca de tus agujas, deja que todo tu equipo vea 30 casillas a su alrededor, así tus recolectores pueden ver (y dispararle a) un atacante que les dispara desde 12 casillas. Un equipo sin vigía pelea a ciegas.</li><li><strong>Explorador.</strong> Recorriendo el mapa, encuentra puntos escondidos y nodos ricos escondidos. Lo escondido solo aparece cuando un bot llega a 5 casillas o menos, así que alguien tiene que ir a mirar. Es rápido y ve mucho más lejos de lo que nadie puede disparar, así que puede mantenerse fuera de alcance.</li></ul>
+<p><strong>Vale la pena:</strong> en casi todos los mapas como vigía, y en los mapas que esconden cosas (Bone Maze, Circulation, Lymph Node) como explorador.</p>
+<h3>NanoContainer: el tanque de carga (25 AZN)</h3>
+<p><em>60 de salud · carga 60 AZN · toma o entrega 5 AZN por turno · no puede disparar</em></p>
+<p>Un recolector con el triple de carga y sin arma. En un viaje corto casi no hace diferencia; en uno largo lo es todo, porque un solo viaje lleva lo que a un recolector le tomaría tres.</p>
+<p><strong>Vale la pena:</strong> cuando tus agujas están lejos del AZN, en una ruta de abastecimiento larga. Spinal Canal está pensado para esto.</p>
+<h3>NanoIPCreator: el puesto avanzado (30 AZN)</h3>
+<p><em>20 de salud · vista 30 · se agota después de 500 turnos</em></p>
+<p>Camina a algún lugar y <strong>abre un nuevo punto de inyección</strong> donde está parado. Es un banco nuevo: los que cargan AZN pueden entregarlo ahí en vez de caminar hasta casa. El bot se agota a los 500 turnos, pero el banco se queda por el resto de la partida.</p>
+<p><strong>Vale la pena:</strong> cuando el AZN está lejos de casa y lo necesitas en el banco para construir. No le sirve a un equipo que alimenta sus agujas directamente.</p>
+<h3>NanoBlocker: el bloqueo (20 AZN)</h3>
+<p><em>90 de salud · no puede disparar</em></p>
+<p>Los enemigos que pasan por su casilla pierden 6 turnos extra, y los glóbulos blancos también se frenan. En terreno abierto, los atacantes simplemente le dan la vuelta. En un pasillo angosto, nadie puede.</p>
+<p><strong>Vale la pena:</strong> en un pasillo angosto en el camino del enemigo hacia tus agujas, como las válvulas de Heart Chambers.</p>
+<h3>NanoWall: el escudo (25 AZN)</h3>
+<p><em>100 de salud · se desmorona a los 50 turnos</em></p>
+<p>Un muro impide que los enemigos pasen por su casilla y <strong>bloquea todos los disparos que pasarían a través de él</strong>. Construido entre un atacante y lo que está atacando, te da el tiempo que tus recolectores necesitan para responder el fuego.</p>
+<p><strong>Vale la pena:</strong> durante un ataque, justo cuando pasa. Un muro construido en tiempos de paz se desmorona antes de que algo lo golpee.</p>
+<h2>Los mapas: ocho cuerpos, ocho acertijos</h2>
+<p>Cada mapa es un espejo: los dos equipos reciben el mismo mapa, volteado. Cada uno tiene un <strong>guion</strong>, el desafío para el que fue diseñado, y el proyecto comprueba que los mapas de verdad se juegan así (mira <a href="../map_design.html">Map design</a>, en inglés). Puedes leer la historia de cada mapa en la pantalla New match.</p>
+<table><thead><tr><th>Mapa</th><th>El desafío</th><th>Lo que suele ganar</th></tr></thead><tbody><tr><td><strong>Bone Maze</strong></td><td><em>El laberinto esconde sus riquezas.</em> Cada lado tiene un punto escondido y un nodo rico escondido en los pasillos de afuera.</td><td>Explorar. Las paredes de hueso bloquean los disparos, así que a los atacantes les cuesta.</td></tr><tr><td><strong>Circulation</strong></td><td><em>El corazón escondido.</em> El punto del medio y cuatro nodos ricos están escondidos.</td><td>Piedra, papel o tijera: los exploradores les ganan a los constructores, un atacante les gana a los exploradores y una defensa atrincherada le gana al atacante.</td></tr><tr><td><strong>Heart Chambers</strong></td><td><em>Las cámaras laterales.</em> Cuatro cámaras unidas por válvulas angostas; dos no son de nadie.</td><td>Salir y tomar una cámara lateral. Esconderse en tu propia cámara pierde.</td></tr><tr><td><strong>Immune Storm</strong></td><td><em>La tormenta.</em> Los glóbulos blancos patrullan el centro, alrededor de los nodos más ricos.</td><td>Mantenerte firme cerca de casa con un vigía y muros.</td></tr><tr><td><strong>Lymph Node</strong></td><td><em>La carrera por expandirse.</em> Siete puntos, poco AZN en cada nodo, un bono por tenerlos todos y nodos ricos escondidos en los lóbulos.</td><td>Crecer rápido. Pelear es perder el tiempo.</td></tr><tr><td><strong>Marrow Junction</strong></td><td><em>Terreno abierto.</em> Nada escondido, mucho espacio abierto.</td><td>Aquí pelear paga. ¿Puedes defenderte?</td></tr><tr><td><strong>Spinal Canal</strong></td><td><em>El camino largo.</em> El AZN rico está en el medio; las bases y la mayoría de los puntos, en los extremos.</td><td>Paciencia y un vigía: los atacantes llegan demasiado tarde y cada carga es una caminata larga.</td></tr><tr><td><strong>Starved Marrow</strong></td><td><em>Hambre.</em> Poco AZN, crece despacio, empiezas con 80.</td><td>Encontrar hasta la última migaja. No sobra AZN para la guerra.</td></tr></tbody></table>
+<h2>Por dónde empezar a escribir código</h2>
+<ol><li><strong>Lee <a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/strategies/starter.py"><code>strategies/starter.py</code></a>.</strong> Juega una partida completa con todos los tipos de bot, y cada bot tiene su propia sección que explica lo que hace (los comentarios están en inglés). Le gana a todas las estrategias de ejemplo que vienen con el juego en la mayoría de las partidas.</li><li><strong>Cópialo</strong>, por ejemplo <code>cp strategies/starter.py strategies/mine.py</code> (Windows: <code>copy strategies\starter.py strategies\mine.py</code>), y cámbiale el nombre a la clase de adentro.</li><li><strong>Cambia una sola cosa.</strong> La <em>lista de compras</em> (<em>shopping list</em>) cerca del principio dice qué construye tu NanoAI y en qué orden. Las <em>perillas</em> (<em>knobs</em>) de abajo cambian cómo juega el equipo (qué tan atrevido es, si explora, cuándo dispara).</li><li><strong>Juégalo</strong> (<code>./run.sh</code>, en Windows <code>run</code>, y luego New match) y mira lo que pasa. Después <strong>pruébalo</strong> contra todos en todos los mapas: <code>python run_bench.py strategies/mine.py</code>.</li></ol>
+<p>¿Nunca has programado? El <a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/README.md">libro</a> y la <strong>Academy</strong> dentro del juego empiezan desde cero (por ahora, en inglés). ¿Ya programas? El <a href="../tutorial.html">tutorial</a> construye una estrategia competitiva paso a paso, y la <a href="../strategy_api.html">Strategy API</a> tiene todo en una sola página (los dos en inglés).</p>
+<hr>
+<p style="color:var(--muted);font-size:13px">
+  <a href="START_HERE.md">Ver el código markdown</a> &middot; esta página se genera a partir de él.
+</p>
+</div>
+<footer>
+  <div class="footer-logo">nano-bot</div>
+  <div class="footer-links">
+    <a href="start_here.html">Empieza aquí</a>
+    <a href="../lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="../learn_to_program.html">Aprende a programar</a>
+    <a href="../tutorial.html">Tutorial</a>
+    <a href="../participant_guide.html">Guía</a>
+    <a href="../strategy_api.html">API</a>
+    <a href="../map_design.html">Diseño de mapas</a>
+    <a href="../../es/index.html">Inicio</a>
+    <a href="../../es/index.html#features">Funciones</a>
+    <a href="../../es/index.html#bots">Tipos de bot</a>
+    <a href="../../es/index.html#contribute">Contribuye</a>
+    <a href="../../es/index.html#support">Apoya</a>
+  </div>
+  <div class="footer-right">
+    MIT License<br>
+    <span style="color:var(--muted)">Hecho con Python + pygame</span>
+  </div>
+</footer>
+</body>
+</html>

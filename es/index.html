@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- translated-from: index.html sha256:c4c6e70de1c6 -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="nano-bot: escribe el código en Python que guía a un enjambre de nanobots por tejido vivo, y mira a dos enjambres competir por los mismos receptores.">
+<meta property="og:title" content="nano-bot: competencia de estrategias con nanobots">
+<meta property="og:description" content="Escribe la mente de un enjambre de nanobots en un solo archivo de Python y mira cómo compite contra el enjambre de otro equipo dentro de un cuerpo vivo.">
+<meta property="og:image" content="https://habitas-games.github.io/nano-bot-python/assets/screens/match.jpg">
+<meta property="og:locale" content="es_419">
+<title>nano-bot: competencia de estrategias con nanobots</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/landing.css">
+<link rel="alternate" hreflang="en" href="../index.html">
+</head>
+<body>
+
+<!-- ── NAV ───────────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo"><a href="index.html">nano-bot</a></div>
+  <div class="nav-links">
+    <a href="../docs/es/start_here.html">Empieza aquí</a>
+    <a href="../docs/lore.html">Historia</a>
+    <a href="#book">Libro</a>
+    <a href="../docs/learn_to_program.html">Aprende a programar</a>
+    <a href="../docs/tutorial.html">Tutorial</a>
+    <a href="../docs/participant_guide.html">Guía</a>
+    <a href="../docs/strategy_api.html">API</a>
+    <a href="#start">Comienza</a>
+    <a href="#support" class="nav-support">Apoya</a>
+    <a href="../index.html" class="nav-lang" hreflang="en" lang="en">English</a>
+    <a href="https://github.com/Habitas-Games/nano-bot-python" class="nav-gh">GitHub &#8599;</a>
+  </div>
+</nav>
+
+<p class="lang-note">Estás leyendo la versión en español. Por ahora, esta página y
+  <a href="../docs/es/start_here.html">«Empieza aquí»</a> están traducidas; las demás páginas y el libro
+  se abren en inglés mientras los traducimos.</p>
+
+<!-- ── HERO ──────────────────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="section-label">Un reto de programación con un paciente en la camilla</div>
+  <h1>Son demasiado pequeños para manejarlos.<br>Así que tú escribes su <span class="accent">mente</span>.</h1>
+  <p style="font-size:17px; max-width:600px">
+    Un tratamiento está fallando en algún lugar bajo la piel. La medicina tiene que llevarse,
+    molécula por molécula, hasta receptores enterrados en lo profundo del tejido vivo, por un enjambre
+    más pequeño que un glóbulo rojo, en menos tiempo del que aguantas la respiración.
+    No puedes manejarlos. Escribes el código que llevan adentro, y después los sueltas.
+  </p>
+  <p style="font-size:15px; max-width:600px; color:var(--muted)">
+    El sistema inmunitario no sabe que estás ayudando. La sangre corre en un solo sentido.
+    Y el protocolo de otro equipo está en el mismo cuerpo, compitiendo contigo por los mismos receptores,
+    porque solo uno de los dos se va a usar en un paciente de verdad.
+  </p>
+  <div class="btn-row">
+    <a href="../docs/es/start_here.html" class="btn btn-primary">Empieza aquí: el juego en diez minutos</a>
+    <a href="#book" class="btn btn-secondary">📖 El libro gratis</a>
+    <a href="../docs/lore.html" class="btn btn-secondary">🧬 Lee la historia (en inglés)</a>
+    <a href="https://github.com/Habitas-Games/nano-bot-python" class="btn btn-secondary">Ver en GitHub</a>
+  </div>
+  <img src="../assets/cover.png" alt="Nanobots recorriendo tejido vivo" class="hero-img">
+</section>
+
+
+<!-- ── THE GAME IN ONE MINUTE ────────────────────────────────────────────── -->
+<section id="minute">
+  <div class="section-label">El juego en un minuto</div>
+  <h2>Planta agujas, mantenlas alimentadas y no pierdas a tu comandante</h2>
+  <p style="color:var(--muted); max-width:680px">
+    Dos enjambres comparten un cuerpo, y cada uno lo dirige un programa en Python. Tú escribes uno.
+    Cuando empieza la partida ya no puedes tocarlo: son 1500 turnos, y tu código decide cada uno.
+  </p>
+  <div class="minute-grid">
+    <div class="feature-card">
+      <div class="icon">🎯</div>
+      <h3>Cómo sumas puntos</h3>
+      <p>Planta una <strong>NanoNeedle</strong> (una aguja) en un <strong>Habitas Point</strong> y suma puntos cada turno.
+         Aliméntala con <strong>AZN</strong> (la medicina) y suma muchos más:</p>
+      <table class="score-table">
+        <tr><td>aguja vacía</td><td>5 por turno</td></tr>
+        <tr><td>aguja con AZN</td><td>20 + 2×AZN</td></tr>
+        <tr><td>aguja llena (100 AZN)</td><td>220 por turno</td></tr>
+      </table>
+      <p>Una aguja gasta 1 AZN cada 10 turnos, así que hay que seguir alimentándola. Gana el total más alto después de 1500 turnos.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🎒</div>
+      <h3>Con qué empiezas</h3>
+      <p>Un <strong>NanoAI</strong>, tu comandante: el único bot que puede construir. Si lo pierdes, ya no puedes construir nunca más.</p>
+      <p><strong>150 AZN</strong> en el banco para gastar en bots. Vuelves a llenarlo llevando AZN a casa.</p>
+      <p>El tejido del mapa, y la mayoría de los puntos y nodos. Algunos mapas <strong>esconden</strong> unos cuantos hasta que uno de tus bots se acerca.
+         El enemigo es invisible a menos que uno de tus bots pueda verlo.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🔁</div>
+      <h3>Qué hace tu código</h3>
+      <p>Cada turno el juego llama a <code>what_to_do_next(map_info, my_bots)</code>. Miras lo que sabes y le das a
+         cada bot una orden: caminar, recolectar, entregar, disparar, construir.</p>
+      <p>El ciclo que gana: <strong>recolecta</strong> AZN de los nodos → <strong>alimenta</strong> tus agujas →
+         <strong>guarda</strong> el resto en el banco → <strong>construye</strong> más recolectores y agujas.</p>
+    </div>
+  </div>
+  <div class="btn-row" style="margin-top:22px">
+    <a href="../docs/es/start_here.html" class="btn btn-secondary">Cada bot y cada mapa, explicados →</a>
+  </div>
+</section>
+
+<!-- ── BRIEFING ──────────────────────────────────────────────────────────── -->
+<section id="briefing">
+  <div class="section-label">La misión</div>
+  <h2>Cada regla es algo que el cuerpo hace de verdad</h2>
+  <p style="color:var(--muted); max-width:640px">
+    Aquí nada es una mecánica inventada. Cada regla es el paciente, o tu rival,
+    comportándose exactamente como debe.
+  </p>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="icon">💊</div>
+      <h3>Lleva la dosis</h3>
+      <p>El AZN se descompone antes de llegar al tejido profundo, así que hay que llevarlo molécula
+         por molécula hasta los receptores y sostenerlo ahí con un implante. Una aguja vacía casi no
+         trata nada; una alimentada hace el trabajo de verdad.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🛡️</div>
+      <h3>El cuerpo pelea contra ti</h3>
+      <p>Los glóbulos blancos no distinguen un nanobot de una bacteria. No es maldad: son las
+         defensas del propio paciente funcionando bien, con tu enjambre en el medio. Rodéalos,
+         ciérrales el paso con muros o elimínalos; no vuelven.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🩸</div>
+      <h3>Ríos de un solo sentido</h3>
+      <p>Los torrentes sanguíneos son los caminos más rápidos del cuerpo y corren en un solo
+         sentido. Montarte en uno cruza el mapa en una fracción del tiempo, y no puedes dar
+         la vuelta.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">👁️</div>
+      <h3>Casi no puedes ver</h3>
+      <p>Tus bots solo perciben lo que tienen cerca. El enjambre rival está en algún lugar y no
+         vas a saber dónde hasta que algo tuyo deje de reportarse, a menos que gastes en un
+         Explorer y te compres unos ojos.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">⏱️</div>
+      <h3>1500 turnos, 50 milisegundos</h3>
+      <p>Esa es la ventana del tratamiento antes de que el compuesto se degrade. Y tu código tiene
+         50 ms para decidir cada turno: lo que el enjambre puede esperar órdenes antes de que el
+         momento pase. Si tardas más, ese turno simplemente se pierde.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🏁</div>
+      <h3>Solo se usa un protocolo</h3>
+      <p>Dos enjambres candidatos corren en el mismo cuerpo simulado, sobre el mismo tejido
+         enfermo, contra el mismo reloj. El que mantenga estable más parte del paciente cuando
+         se cierre la ventana es el que llega a un paciente de verdad.</p>
+    </div>
+  </div>
+
+  <div class="guide-box" style="margin-top:32px">
+    <div class="guide-icon">🧬</div>
+    <div>
+      <h3>Lee la historia completa (en inglés)</h3>
+      <p>El paciente, el sistema inmunitario, la ventana, y lo que nadie te dice al principio:
+         debajo del tejido, este es uno de los problemas más útiles de la informática.
+         Agentes autónomos que hacen lo correcto cuando tú no estás ahí para decírselo.</p>
+      <a href="../docs/lore.html" class="btn btn-primary">Abrir la historia →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ──────────────────────────────────────────────────────────── -->
+<section id="features">
+  <div class="section-label">Funciones</div>
+  <h2>Todo lo que necesitas para competir</h2>
+  <p style="color:var(--muted)">Hecho en Python + pygame-ce: un solo script prepara el entorno y abre la aplicación.
+     El juego, por ahora, está en inglés.</p>
+
+  <figure class="showcase">
+    <img src="../assets/screens/match.jpg" alt="Una partida en curso: enjambres cian y ámbar en tejido vivo, el marcador arriba y el relato de la partida a la derecha">
+    <figcaption>Una partida en curso: la carrera de puntos arriba, el relato de la partida y el bot seleccionado a la derecha, y abajo la línea de tiempo con cada baja y cada cambio de líder</figcaption>
+  </figure>
+  <div class="showcase-row showcase">
+    <figure style="margin:0"><img src="../assets/screens/setup.jpg" alt="La tarjeta New match"><figcaption>Elige un mapa del cuerpo y dos estrategias, y luego Start match</figcaption></figure>
+    <figure style="margin:0"><img src="../assets/screens/result.jpg" alt="La tarjeta de resultado"><figcaption>Cada partida termina con una tarjeta de resultado: Rematch, Watch again o New match</figcaption></figure>
+  </div>
+  <div class="showcase-row showcase">
+    <figure style="margin:0"><img src="../assets/screens/tournament.jpg" alt="The Trials: el podio de un torneo sobre la tabla final"><figcaption>The Trials: los torneos todos contra todos terminan en un podio; haz clic en cualquier resultado para verlo</figcaption></figure>
+    <figure style="margin:0"><img src="../assets/screens/editor.jpg" alt="El editor de mapas"><figcaption>El editor de mapas: pinta tejido, coloca objetivos y luego ▶ Test play</figcaption></figure>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="icon">🗺️</div>
+      <h3>Editor visual de mapas</h3>
+      <p>Pinta tejido vivo, hueso y torrentes sanguíneos; coloca Habitas Points, nodos de AZN, zonas y patrullas de glóbulos blancos, dibujados tal como se ven en una partida. Una lista de revisión en vivo te dice cuándo el mapa se puede jugar, y ▶ Test play te lleva directo a una partida en él.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🧬</div>
+      <h3>Un cuerpo que se defiende</h3>
+      <p>Densidad del tejido, corrientes sanguíneas, barreras de hueso y glóbulos blancos que patrullan y atacan a los dos lados. Rodea al sistema inmunitario, ciérrale el paso o derríbalo.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🤖</div>
+      <h3>8 tipos de bot programables</h3>
+      <p>Exploradores que ven a través de la niebla de guerra, muros que bloquean disparos, recolectores que también son artillería: cada estadística importa, con un presupuesto inicial de 150 AZN.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">▶️</div>
+      <h3>Una partida que dan ganas de ver</h3>
+      <p>Enjambres brillantes en tejido vivo, disparos y explosiones, una carrera de puntos en vivo, un relato de la partida en el que puedes hacer clic y una línea de tiempo marcada con cada baja y cada cambio de líder. Juega de ¼× a 16×, sigue a cualquier bot y repite cualquier semilla exactamente igual.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">⚡</div>
+      <h3>Modo sin pantalla</h3>
+      <p>Corre partidas a cientos de turnos por segundo desde la línea de comandos. Prueba ideas rápido sin abrir la aplicación.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🧭</div>
+      <h3>La Academy</h3>
+      <p>Once misiones dentro del juego que enseñan Python una idea a la vez. Escribes el código justo al lado de la arena, con una caja de herramientas (Toolbox) con todo lo que puedes usar y un panel que muestra lo que hizo tu código en cada turno.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🧪</div>
+      <h3>El Lab</h3>
+      <p>Dibuja lo que piensa tu estrategia sobre la arena, mira los errores con la línea exacta, repite la partida cada vez que guardas con Live, y prueba contra todos los rivales en todos los mapas en segundos con el banco de pruebas.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🏆</div>
+      <h3>The Trials</h3>
+      <p>Elige a los competidores y las arenas y corre un torneo todos contra todos, desde los dos lados si quieres: tabla en vivo con la racha de cada uno, enfrentamientos directos, una lista de resultados en la que puedes hacer clic para ver la partida y un podio al final.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🎯</div>
+      <h3>Una API simple, en un solo archivo</h3>
+      <p>Toda tu estrategia vive en un solo archivo de Python. Dos métodos que escribir, y cada turno una foto limpia del mapa, de solo lectura.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── BOTS ───────────────────────────────────────────────────────────────── -->
+<section id="bots">
+  <div class="section-label">La flota</div>
+  <h2>8 tipos de bot: ¿cuál vale la pena?</h2>
+  <p style="color:var(--muted); max-width:680px">
+    Empiezas con un <span class="accent">NanoAI</span> y 150 AZN en el banco. Todo lo demás lo construyes,
+    y todo puede ser destruido. La pregunta nunca es «¿cuál es el mejor bot?», sino «¿vale lo que
+    cuesta en este mapa, ahora mismo?».
+  </p>
+
+  <div class="bot-grid deep">
+    <div class="bot-card">
+      <div class="sprite-bg"><img src="../assets/bots/bot_nanoai.png" alt="NanoAI"></div>
+      <h4>NanoAI</h4>
+      <div class="cost">Gratis: empiezas con él</div>
+      <div class="stats">20 de salud · vista 5</div>
+      <div class="story">Tu comandante y el único que construye: construye en una casilla junto a él, así que tiene que caminar hasta donde quieras una aguja.</div>
+      <div class="when"><strong>Vale la pena:</strong> Mantenlo cerca de casa. Mándalo a plantar, tráelo de vuelta, y huye (o levanta un muro) si llega un atacante.</div>
+    </div>
+    <div class="bot-card">
+      <div class="sprite-bg"><img src="../assets/bots/bot_nanocollector.png" alt="NanoCollector"></div>
+      <h4>NanoCollector</h4>
+      <div class="cost">20 AZN</div>
+      <div class="stats">50 de salud · carga 20 · vista 2 · dispara a 12 casillas</div>
+      <div class="story">El trabajador y el único soldado. Busca AZN, alimenta agujas y guarda el resto en el banco. Dispara lejos, pero casi no ve.</div>
+      <div class="when"><strong>Vale la pena:</strong> Siempre: los recolectores son tus ingresos. Pelea en pareja, con un Explorer vigilando.</div>
+    </div>
+    <div class="bot-card">
+      <div class="sprite-bg"><img src="../assets/bots/bot_nanoneedle.png" alt="NanoNeedle"></div>
+      <h4>NanoNeedle</h4>
+      <div class="cost">40 AZN</div>
+      <div class="stats">150 de salud · guarda 100 AZN · nunca se mueve</div>
+      <div class="story">Plantada en un Habitas Point, suma puntos cada turno. Cada AZN adentro suma 2 puntos por turno, así que alimentar una aguja que ya tienes puede ganarle a plantar otra.</div>
+      <div class="when"><strong>Vale la pena:</strong> En cada punto que puedas mantener alimentado y defender.</div>
+    </div>
+    <div class="bot-card">
+      <div class="sprite-bg"><img src="../assets/bots/bot_nanoexplorer.png" alt="NanoExplorer"></div>
+      <h4>NanoExplorer</h4>
+      <div class="cost">15 AZN</div>
+      <div class="stats">20 de salud · vista 30 · el tejido grueso no lo frena</div>
+      <div class="story">Tus ojos. Como vigía, deja que tus recolectores vean a los atacantes que disparan desde 12 casillas; como explorador, encuentra puntos y nodos escondidos.</div>
+      <div class="when"><strong>Vale la pena:</strong> Como vigía, en casi todos los mapas; como explorador, en los mapas que esconden cosas (Bone Maze, Circulation, Lymph Node).</div>
+    </div>
+    <div class="bot-card">
+      <div class="sprite-bg"><img src="../assets/bots/bot_nanocontainer.png" alt="NanoContainer"></div>
+      <h4>NanoContainer</h4>
+      <div class="cost">25 AZN</div>
+      <div class="stats">60 de salud · carga 60 · sin arma</div>
+      <div class="story">Un recolector con el triple de carga. En un viaje corto casi no importa; en uno largo, un viaje hace el trabajo de tres.</div>
+      <div class="when"><strong>Vale la pena:</strong> En rutas de abastecimiento largas: agujas lejos del AZN, como en Spinal Canal.</div>
+    </div>
+    <div class="bot-card">
+      <div class="sprite-bg"><img src="../assets/bots/bot_nanoipcreator.png" alt="NanoIPCreator"></div>
+      <h4>NanoIPCreator</h4>
+      <div class="cost">30 AZN</div>
+      <div class="stats">20 de salud · vista 30 · se agota a los 500 turnos</div>
+      <div class="story">Abre un nuevo punto de inyección (un banco) donde está parado. El bot se agota; el banco se queda.</div>
+      <div class="when"><strong>Vale la pena:</strong> Cuando el AZN está lejos de casa y lo necesitas en el banco para construir.</div>
+    </div>
+    <div class="bot-card">
+      <div class="sprite-bg"><img src="../assets/bots/bot_nanoblocker.png" alt="NanoBlocker"></div>
+      <h4>NanoBlocker</h4>
+      <div class="cost">20 AZN</div>
+      <div class="stats">90 de salud · sin arma</div>
+      <div class="story">Un bloqueo: los enemigos que pasan por su casilla pierden 6 turnos, y los glóbulos blancos también se frenan.</div>
+      <div class="when"><strong>Vale la pena:</strong> En un pasillo angosto entre el enemigo y tus agujas, como las válvulas de Heart Chambers.</div>
+    </div>
+    <div class="bot-card">
+      <div class="sprite-bg"><img src="../assets/bots/bot_nanowall.png" alt="NanoWall"></div>
+      <h4>NanoWall</h4>
+      <div class="cost">25 AZN</div>
+      <div class="stats">100 de salud · se desmorona a los 50 turnos</div>
+      <div class="story">Detiene el paso y bloquea todos los disparos que cruzan su casilla. Construido entre un atacante y su objetivo, te da tiempo para responder el fuego.</div>
+      <div class="when"><strong>Vale la pena:</strong> Durante un ataque, justo cuando pasa. En tiempos de paz se desmorona antes de que algo lo golpee.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAPS ───────────────────────────────────────────────────────────────── -->
+<section id="maps">
+  <div class="section-label">Los cuerpos</div>
+  <h2>Ocho mapas, ocho acertijos distintos</h2>
+  <p style="color:var(--muted); max-width:680px">
+    Cada mapa está construido alrededor de un desafío, y el proyecto comprueba que de verdad se juega así:
+    estrategias de referencia, cada una con un solo estilo, juegan cada mapa cientos de veces
+    (<a href="../docs/map_design.html">cómo se comprueban los mapas</a>, en inglés). Ningún plan gana en todos.
+  </p>
+  <div class="map-grid">
+    <div class="map-card">
+      <h4>Bone Maze</h4>
+      <div class="title">El laberinto esconde sus riquezas</div>
+      <p>Cada lado tiene un punto escondido y un nodo rico escondido en los pasillos de afuera.</p>
+      <p class="wins"><strong>Suele ganar:</strong> Explorar. Las paredes de hueso bloquean los disparos, así que a los atacantes les cuesta.</p>
+    </div>
+    <div class="map-card">
+      <h4>Circulation</h4>
+      <div class="title">El corazón escondido</div>
+      <p>El punto del medio y sus cuatro nodos ricos están escondidos hasta que alguien entra.</p>
+      <p class="wins"><strong>Suele ganar:</strong> Piedra, papel o tijera: los exploradores les ganan a los constructores, los atacantes a los exploradores y una defensa atrincherada a los atacantes.</p>
+    </div>
+    <div class="map-card">
+      <h4>Heart Chambers</h4>
+      <div class="title">Las cámaras laterales</div>
+      <p>Cuatro cámaras unidas por válvulas angostas. Dos no son de nadie.</p>
+      <p class="wins"><strong>Suele ganar:</strong> Salir y tomar una cámara lateral. Esconderse en casa pierde.</p>
+    </div>
+    <div class="map-card">
+      <h4>Immune Storm</h4>
+      <div class="title">La tormenta</div>
+      <p>Los glóbulos blancos patrullan el centro, alrededor de los nodos más ricos.</p>
+      <p class="wins"><strong>Suele ganar:</strong> Mantenerte firme cerca de casa con un vigía y muros.</p>
+    </div>
+    <div class="map-card">
+      <h4>Lymph Node</h4>
+      <div class="title">La carrera por expandirse</div>
+      <p>Siete puntos, un bono por tenerlos todos y nodos ricos escondidos en los lóbulos.</p>
+      <p class="wins"><strong>Suele ganar:</strong> Crecer rápido. Pelear es perder el tiempo.</p>
+    </div>
+    <div class="map-card">
+      <h4>Marrow Junction</h4>
+      <div class="title">Terreno abierto</div>
+      <p>Nada escondido, mucho espacio abierto entre las bases.</p>
+      <p class="wins"><strong>Suele ganar:</strong> Pelear paga. ¿Puedes defenderte?</p>
+    </div>
+    <div class="map-card">
+      <h4>Spinal Canal</h4>
+      <div class="title">El camino largo</div>
+      <p>El AZN rico está en el medio; las bases y la mayoría de los puntos, en los extremos.</p>
+      <p class="wins"><strong>Suele ganar:</strong> Paciencia y un vigía: los atacantes llegan demasiado tarde.</p>
+    </div>
+    <div class="map-card">
+      <h4>Starved Marrow</h4>
+      <div class="title">Hambre</div>
+      <p>Poco AZN, crece despacio, y solo 80 para empezar.</p>
+      <p class="wins"><strong>Suele ganar:</strong> Encontrar hasta la última migaja. No sobra AZN para la guerra.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── THE BOOK ──────────────────────────────────────────────────────────── -->
+<section id="book">
+  <div class="section-label">El libro · gratis</div>
+  <h2>Program the Swarm: aprende Python jugando</h2>
+  <p style="color:var(--muted); max-width:680px">
+    Un libro completo que convierte nano-bot en un curso de Python. Cada capítulo enseña una idea y la pone
+    a trabajar de inmediato: un comando abre el ejemplo en su propio mapa pequeño, presionas <strong>Run</strong>
+    y el juego te dice si tu bot hizo el trabajo. Después hay un error que cazar y un reto que superar.
+    Si el enjambre hace lo que quisiste decir, lo aprendiste.
+  </p>
+  <p style="color:var(--muted); max-width:680px">
+    <strong>El libro está en inglés por ahora.</strong> La versión en español está en camino, con los mismos
+    ejemplos y los comentarios del código en español.
+  </p>
+  <img src="../nano-bot-book/images/app-tour.png" alt="Un ejemplo del libro abierto en el juego: tu código a la izquierda, el mapa y sus objetivos en el centro, la caja de herramientas a la derecha" style="width:100%; border-radius:10px; border:1px solid var(--border); margin-top:24px;">
+  <div class="map-grid">
+    <div class="map-card">
+      <h4>¿Nunca has escrito código?</h4>
+      <div class="title">Empieza desde cero</div>
+      <p>De una primera orden a una estrategia completa, un paso pequeño a la vez. Escrito para lectores desde
+         unos 10 años, y para adultos que creen que «no son buenos para la tecnología».</p>
+      <p class="wins"><a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/chapters/00-before-you-start.md">Capítulo 0: Before you start →</a></p>
+    </div>
+    <div class="map-card">
+      <h4>¿Ya programas?</h4>
+      <div class="title">Salta a la parte difícil</div>
+      <p>Las partes 1 a 3 van rápido. La parte 4 es el verdadero acertijo: un enjambre rival, niebla de guerra,
+         AZN que se acaba, un límite de 50&nbsp;ms por turno y un banco de pruebas para demostrar tus ideas.
+         Después, gánale a la estrategia inicial en todos los mapas.</p>
+      <p class="wins"><a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/chapters/14-the-other-team.md">Capítulo 14: The other team →</a></p>
+    </div>
+    <div class="map-card">
+      <h4>¿Das clases?</h4>
+      <div class="title">Una clase lista para usar</div>
+      <p>Planes de sesión, los tropiezos más comunes, programación en parejas y cómo organizar un torneo en clase.</p>
+      <p class="wins"><a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/appendices/e-teachers-and-parents.md">Apéndice E: For teachers and parents →</a></p>
+    </div>
+  </div>
+  <p style="color:var(--muted); max-width:680px; margin-top:20px">
+    20 capítulos en cuatro partes · 80 archivos de ejemplo, todos probados por los tests del proyecto · un error
+    que cazar y un reto en cada capítulo, con respuestas · un resumen de Python, un glosario y una guía de VS Code.
+  </p>
+  <div class="btn-row">
+    <a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/README.md" class="btn btn-primary">📖 Leer el libro (en inglés)</a>
+  </div>
+</section>
+
+<!-- ── PYTHON ────────────────────────────────────────────────────────────── -->
+<section id="python">
+  <div class="section-label">Tecnología</div>
+  <h2>Hecho con Python + pygame-ce</h2>
+  <p style="color:var(--muted); max-width:620px">
+    nano-bot funciona con <strong>Python 3.10 o más nuevo</strong> y <strong>pygame-ce</strong> (la edición comunitaria de pygame) para el
+    editor de mapas y el visor de partidas. El motor de la simulación no depende de pygame para nada:
+    funciona igual sin pantalla, en la interfaz gráfica o dentro de un test. Tu estrategia también es Python
+    normal, así que no hay otro lenguaje ni otro motor que aprender.
+  </p>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:14px; margin-top:32px;">
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px;">
+      <div style="font-size:32px; margin-bottom:10px;">⬇️</div>
+      <h3 style="font-size:14px; margin-bottom:6px; color:var(--heading);">Instala Python 3.10+</h3>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 12px;">
+        Muchos sistemas ya lo tienen. Revísalo con <code>python3 --version</code> (Windows: <code>py --version</code>).
+      </p>
+      <a href="https://www.python.org/downloads/" style="color:var(--accent); font-size:12px; font-weight:600;">Descargar Python →</a>
+    </div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px;">
+      <div style="font-size:32px; margin-bottom:10px;">📚</div>
+      <h3 style="font-size:14px; margin-bottom:6px; color:var(--heading);">¿Sabes Python básico?</h3>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 12px;">
+        Es todo lo que necesitas: la API de estrategias son dos métodos en una clase normal.
+      </p>
+      <a href="../docs/participant_guide.html#api" style="color:var(--accent); font-size:12px; font-weight:600;">Referencia de la API (en inglés) →</a>
+    </div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px;">
+      <div style="font-size:32px; margin-bottom:10px;">🎮</div>
+      <h3 style="font-size:14px; margin-bottom:6px; color:var(--heading);">Abre la aplicación</h3>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 12px;">
+        Descarga el proyecto y ejecuta <code>./run.sh</code> (Windows: <code>run</code>): la primera vez crea un entorno
+        virtual e instala lo necesario por sí solo.
+      </p>
+      <a href="#start" style="color:var(--accent); font-size:12px; font-weight:600;">Ver la instalación →</a>
+    </div>
+  </div>
+
+  <div style="margin-top:32px; padding:18px; background:var(--surface2); border-radius:10px; border-left:3px solid var(--accent);">
+    <h3 style="font-size:14px; margin-bottom:6px; color:var(--accent);">¿Por qué Python?</h3>
+    <p style="font-size:13px; color:var(--muted); margin:0;">
+      Esto empezó como un proyecto en Godot/GDScript. Las reglas de la simulación, los puntos y los formatos JSON
+      son los mismos, pero en GDScript la forma de resolver los nombres de clase archivo por archivo y las funciones
+      duplicadas que se ignoraban sin avisar causaban problemas constantes. Python no tiene ninguno de esos dos
+      problemas, no hay motor que instalar, y es un lenguaje que la mayoría de los participantes ya conoce.
+    </p>
+  </div>
+</section>
+
+<!-- ── GETTING STARTED ───────────────────────────────────────────────────── -->
+<section id="start">
+  <div class="section-label">Primeros pasos</div>
+  <h2>A competir en 3 pasos</h2>
+
+  <div class="steps">
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Descarga el repositorio y ejecútalo</h3>
+        <p><code>run.sh</code> (Linux, macOS) y <code>run.bat</code> (Windows) crean un entorno virtual e instalan
+          lo necesario la primera vez que los ejecutas.
+          En Linux, <code>./install-desktop.sh</code> además agrega nano-bot al menú de aplicaciones.
+          ¿No usas git? En GitHub, el botón verde <strong>Code</strong> → <strong>Download ZIP</strong> también sirve.</p>
+        <pre>git clone https://github.com/Habitas-Games/nano-bot-python.git
+cd nano-bot-python
+./run.sh        # Windows: run</pre>
+        <p style="font-size:12px; color:var(--muted); margin-top:12px;">
+          <a href="https://github.com/Habitas-Games/nano-bot-python#readme" style="color:var(--accent);">📖 README: instalación completa y herramientas de línea de comandos (en inglés)</a>
+        </p>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Crea tu archivo de estrategia</h3>
+        <p>Copia la estrategia inicial: juega una partida completa con todos los tipos de bot, y cada bot tiene su
+          propia sección que explica lo que hace. Cambia una cosa, juega, mira, repite. Por dentro, una estrategia
+          son solo dos métodos:</p>
+        <pre>cp strategies/starter.py strategies/my_strategy.py        # Windows: copy strategies\starter.py strategies\my_strategy.py</pre>
+        <pre>from nanobot.api.nano_strategy import NanoStrategy
+
+class MyStrategy(NanoStrategy):
+    def choose_injection_point(self, map_info):
+        return (0, 0)   # elige una casilla de tu zona
+
+    def what_to_do_next(self, map_info, my_bots):
+        pass   # aquí das las órdenes a tus bots</pre>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Juega una partida y mira la repetición</h3>
+        <p>Presiona <strong>Play</strong> en el menú principal. En la tarjeta <strong>New match</strong>,
+          elige un mapa del cuerpo y tu estrategia para el enjambre cian o el ámbar, y presiona
+          <strong>Start match</strong>. Una partida completa de 1500 turnos se calcula en segundos y empieza a
+          verse de inmediato; cuando termina, <strong>Rematch</strong> (R) la vuelve a jugar con otra semilla.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-box">
+    <div class="guide-icon">🧭</div>
+    <div>
+      <h3>La Academy: aprende a programar dentro del juego</h3>
+      <p>Once misiones, una idea de Python cada una: llamar a un método, listas, if/else, ciclos,
+         recordar cosas, muchos bots, explorar, defenderse, y al final una partida de verdad.
+         El juego revisa tus objetivos, te da pistas cuando te atoras y te explica los errores con palabras
+         sencillas. Escribes el código dentro del juego: la caja de herramientas (Toolbox) muestra lo que puedes
+         usar, Run lo juega, y un panel te muestra en cada turno lo que tu código le ordenó a cada bot, y si algo
+         falla, la línea y los valores de tus variables. Ábrela desde el menú principal (por ahora, en inglés).</p>
+    </div>
+  </div>
+
+  <div class="guide-box">
+    <div class="guide-icon">🌱</div>
+    <div>
+      <h3>¿Nunca has programado? Empieza aquí.</h3>
+      <p>Aprende a programar desde cero (variables, decisiones, ciclos, funciones), con cada idea presentada
+         porque tu enjambre la necesita. Ocho lecciones que terminan en una estrategia de verdad que gana en
+         todos los mapas (en inglés).</p>
+      <a href="#book" class="btn btn-primary">📖 El libro: Program the Swarm</a>
+      <a href="../docs/learn_to_program.html" class="btn btn-secondary">Aprende a programar →</a>
+    </div>
+  </div>
+
+  <div class="guide-box">
+    <div class="guide-icon">🎓</div>
+    <div>
+      <h3>Tutorial: construye una estrategia competitiva en 4 etapas</h3>
+      <p>Código que funciona en cada paso, desde «planta una aguja» hasta una estrategia que le gana a una
+         agresiva, con el resultado medido cada vez (de la etapa&nbsp;1 a la&nbsp;2 los puntos se multiplican
+         por 43; la etapa&nbsp;3 pasa de 0/24 a 20/24 contra <code>example_combat</code>). En inglés.</p>
+      <a href="../docs/tutorial.html" class="btn btn-primary">Empezar el tutorial →</a>
+    </div>
+  </div>
+
+  <div class="guide-box">
+    <div class="guide-icon">📖</div>
+    <div>
+      <h3>Guía completa para participantes</h3>
+      <p>Referencia completa de la API, fórmulas de puntos, mecánicas de los mapas, estadísticas de los bots,
+         consejos de estrategia y un recorrido línea por línea por la estrategia de ejemplo. En inglés.</p>
+      <a href="../docs/participant_guide.html" class="btn btn-primary">Abrir la guía →</a>
+    </div>
+  </div>
+
+  <div class="guide-box">
+    <div class="guide-icon">🤖</div>
+    <div>
+      <h3>¿Escribes tu estrategia con un asistente de IA?</h3>
+      <p>Pega <code>docs/STRATEGY_API.md</code> en el chat: la API completa en una página de texto simple,
+         con un ejemplo comprobado que funciona, escrita para que un asistente no se invente otra.
+         Pega el contenido, no un enlace. Puedes pedirle al asistente que te responda en español.</p>
+      <a href="../docs/strategy_api.html" class="btn btn-secondary">Abrir la especificación de la API →</a>
+    </div>
+  </div>
+
+  <div class="guide-box">
+    <div class="guide-icon">⌨️</div>
+    <div>
+      <h3>¿Lo escribes en VS Code?</h3>
+      <p>Abre la carpeta y el kit ya está ahí: escribe <code>bot.</code> y verás la lista de lo que un bot
+         puede hacer, pasa el mouse sobre cualquier nombre para ver su documentación, los errores de escritura
+         se subrayan antes de correr, hay fragmentos listos para las partes comunes, y <strong>F5</strong> abre
+         el juego con tu archivo, con puntos de interrupción que detienen la partida en la línea.</p>
+      <a href="../docs/vscode.html" class="btn btn-secondary">Configurar VS Code (en inglés) →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTRIBUTE ────────────────────────────────────────────────────────── -->
+<section id="contribute">
+  <div class="section-label">Código abierto</div>
+  <h2>Contribuye</h2>
+  <p style="color:var(--muted)">
+    nano-bot está en GitHub en
+    <a href="https://github.com/Habitas-Games/nano-bot-python" style="color:var(--accent);">Habitas-Games/nano-bot-python</a>.
+    Todo tipo de aportes son bienvenidos, y puedes escribir en español.
+  </p>
+
+  <div class="contrib-grid">
+    <div class="contrib-card">
+      <div class="icon">🐛</div>
+      <h3>Reporta un error</h3>
+      <p>¿Encontraste algo roto en la simulación o en el visor? Abre un issue.</p>
+      <a href="https://github.com/Habitas-Games/nano-bot-python/issues">→ Lista de issues</a>
+    </div>
+    <div class="contrib-card">
+      <div class="icon">💡</div>
+      <h3>Sugiere una función</h3>
+      <p>¿Un nuevo tipo de bot, una mecánica de mapa o una mejora al visor? Las ideas son bienvenidas.</p>
+      <a href="https://github.com/Habitas-Games/nano-bot-python/issues/new">→ Abrir un issue</a>
+    </div>
+    <div class="contrib-card">
+      <div class="icon">🔀</div>
+      <h3>Envía un pull request</h3>
+      <p>Haz un fork del repositorio, haz tus cambios y abre un PR. Los cambios pequeños y enfocados se aceptan más rápido.</p>
+      <a href="https://github.com/Habitas-Games/nano-bot-python/pulls">→ Pull requests</a>
+    </div>
+    <div class="contrib-card">
+      <div class="icon">📝</div>
+      <h3>Escribe una estrategia</h3>
+      <p>Comparte tu estrategia como ejemplo. Una biblioteca variada de enfoques ayuda a todos a aprender más rápido.</p>
+      <a href="https://github.com/Habitas-Games/nano-bot-python/tree/master/strategies">→ Ver strategies/</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── SUPPORT ───────────────────────────────────────────────────────────── -->
+<section id="support">
+  <div class="section-label">Apoya el proyecto</div>
+  <h2>Mantén vivo a nano-bot</h2>
+  <p style="color:var(--muted); max-width:560px">
+    nano-bot se construye y se mantiene como un proyecto personal: sin empresa, sin inversionistas, sin equipo.
+    Si te ha servido, cualquier aporte ayuda a cubrir el tiempo que toma mantenerlo.
+  </p>
+
+  <div class="support-grid">
+    <div class="support-card">
+      <div class="icon">💖</div>
+      <h3>GitHub Sponsors</h3>
+      <p>Mensual o una sola vez. Se procesa de forma segura a través de GitHub.</p>
+      <a href="https://github.com/sponsors/mnavas" class="btn btn-primary">Patrocinar en GitHub</a>
+    </div>
+    <div class="support-card">
+      <div class="icon">💳</div>
+      <h3>PayPal</h3>
+      <p>Un aporte único por PayPal. Cualquier monto se agradece.</p>
+      <a href="https://paypal.me/warionv" class="btn btn-secondary">Enviar por PayPal</a>
+    </div>
+    <div class="support-card">
+      <div class="icon">🏦</div>
+      <h3>De Una</h3>
+      <p>Banco Pichincha (Ecuador). Escanea el QR con tu app bancaria.</p>
+      <button onclick="openDeUnaModal()" class="btn btn-secondary">Ver el código QR</button>
+    </div>
+  </div>
+
+  <div class="support-free">
+    <h3>¿No puedes donar? Esto ayuda igual.</h3>
+    <p>Casi todo lo que mantiene vivo un proyecto así no es dinero: es gente que lo usa y lo cuenta.</p>
+    <ul>
+      <li><span>⭐</span><div><strong>Dale una estrella al repositorio.</strong> Es la forma principal en que alguien encuentra
+        <a href="https://github.com/Habitas-Games/nano-bot-python">el proyecto</a>.</div></li>
+      <li><span>🗣️</span><div><strong>Cuéntaselo a alguien a quien le guste</strong>: un estudiante que aprende a programar,
+        un profesor que busca un proyecto para su clase, un amigo al que le gustan los juegos de estrategia.</div></li>
+      <li><span>🐛</span><div><strong>Reporta lo que se rompe.</strong> Un buen reporte de error vale más que
+        una donación: mira <a href="#contribute">Contribuye</a>.</div></li>
+      <li><span>🧠</span><div><strong>Comparte una estrategia o un mapa que hayas hecho.</strong> Más competidores
+        hacen mejor el torneo para todos.</div></li>
+      <li><span>✍️</span><div><strong>Mejora la documentación.</strong> Si algo te confundió, también va a confundir
+        a la siguiente persona: avísanos, o arréglalo.</div></li>
+    </ul>
+  </div>
+
+  <div class="support-note">
+    Todos los aportes van directo al tiempo de desarrollo. ¡Gracias! 🙏
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">nano-bot</div>
+  <div class="footer-links">
+    <a href="../docs/es/start_here.html">Empieza aquí</a>
+    <a href="../docs/lore.html">Historia</a>
+    <a href="#book">Libro</a>
+    <a href="../docs/learn_to_program.html">Aprende a programar</a>
+    <a href="../docs/tutorial.html">Tutorial</a>
+    <a href="../docs/participant_guide.html">Guía</a>
+    <a href="../docs/strategy_api.html">API</a>
+    <a href="../docs/map_design.html">Diseño de mapas</a>
+    <a href="index.html">Inicio</a>
+    <a href="#features">Funciones</a>
+    <a href="#bots">Tipos de bot</a>
+    <a href="#contribute">Contribuye</a>
+    <a href="#support">Apoya</a>
+  </div>
+  <div class="footer-right">
+    MIT License<br>
+    <span style="color:var(--muted)">Hecho con Python + pygame</span>
+  </div>
+</footer>
+
+<!-- ── DE UNA MODAL ────────────────────────────────────────────────────────────── -->
+<div id="deUnaModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">Pago con De Una</div>
+    <div class="modal-qr">
+      <img src="../assets/deuna_qr.png" alt="Código QR de De Una">
+    </div>
+    <div class="modal-text">
+      <strong>Escanea el QR con tu app bancaria para enviar tu aporte. ¡Muchas gracias!</strong>
+    </div>
+    <button class="modal-close" onclick="closeDeUnaModal()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+function openDeUnaModal() {
+  document.getElementById('deUnaModal').classList.add('active');
+}
+function closeDeUnaModal() {
+  document.getElementById('deUnaModal').classList.remove('active');
+}
+// Cierra la ventana al hacer clic afuera
+document.getElementById('deUnaModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeDeUnaModal();
+  }
+});
+</script>
+
+</body>
+</html>
