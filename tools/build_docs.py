@@ -116,9 +116,9 @@ NAV_ITEMS_ES = [
     ("docs/es/start_here.html",     "Empieza aquí"),
     ("docs/es/lore.html",           "Historia"),
     ("es/index.html#book",          "Libro"),
-    ("docs/learn_to_program.html",  "Aprende a programar"),
+    ("docs/es/learn_to_program.html",  "Aprende a programar"),
     ("docs/es/tutorial.html",       "Tutorial"),
-    ("docs/participant_guide.html", "Guía"),
+    ("docs/es/participant_guide.html", "Guía"),
     ("docs/es/strategy_api.html",   "API"),
     ("es/index.html#start",         "Comienza"),
     ("es/index.html#support",       "Apoya"),
@@ -143,6 +143,8 @@ TWINS = {
     "docs/strategy_api.html": "docs/es/strategy_api.html",
     "docs/vscode.html": "docs/es/vscode.html",
     "docs/map_design.html": "docs/es/map_design.html",
+    "docs/learn_to_program.html": "docs/es/learn_to_program.html",
+    "docs/participant_guide.html": "docs/es/participant_guide.html",
 }
 TWINS.update({es: en for en, es in list(TWINS.items())})
 
@@ -203,11 +205,9 @@ def footer_for(page: str) -> str:
             "</footer>")
 
 
-# Shown at the top of every Spanish page until the whole site is translated.
-ES_BANNER = ('<p class="lang-note">Estás leyendo la versión en español. Ya está '
-             'traducida casi toda la documentación y el libro completo; la guía para '
-             'participantes y «Aprende a programar» se abren en inglés mientras los '
-             'traducimos.</p>')
+# Shown at the top of every generated Spanish page.
+ES_BANNER = ('<p class="lang-note">Estás leyendo la versión en español. El juego, por ahora, '
+             'está en inglés; cuando citamos algo de la pantalla, te decimos qué significa.</p>')
 
 
 def _inline(text: str) -> str:
@@ -379,7 +379,8 @@ def render_page(md_name: str) -> tuple[str, str]:
 # Hand-written pages: only their <nav> and <footer> are managed here, so the
 # menu can't drift between the landing page and the documentation. Everything
 # else in these files is edited by hand as usual.
-SHELL_PAGES = ["index.html", "es/index.html", "docs/participant_guide.html", "docs/learn_to_program.html"]
+SHELL_PAGES = ["index.html", "es/index.html", "docs/participant_guide.html", "docs/learn_to_program.html",
+               "docs/es/participant_guide.html", "docs/es/learn_to_program.html"]
 
 
 def apply_shell(page: str, text: str) -> str:

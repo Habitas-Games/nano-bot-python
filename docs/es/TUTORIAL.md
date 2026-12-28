@@ -9,7 +9,7 @@
 
 **¿Recién empiezas a programar?** Lee primero el
 [libro](https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/es/README.md)
-o [`learn_to_program.html`](../learn_to_program.html): enseñan Python desde
+o [`learn_to_program.html`](learn_to_program.html): enseñan Python desde
 cero usando el enjambre. Esta página da por hecho que sabes leer un ciclo
 `for`.
 
@@ -290,8 +290,8 @@ No hay un plan que sea el mejor: elige uno y cubre su debilidad.
 ## Adónde seguir
 
 - [`STRATEGY_API.md`](STRATEGY_API.md): la referencia completa de la API.
-- `participant_guide.html`: las mecánicas a fondo (niebla, peligros, línea
-  de visión, puntaje, cómo hacer mapas), en inglés.
+- [La guía para participantes](participant_guide.html): las mecánicas a fondo
+  (niebla, peligros, línea de visión, puntaje, cómo hacer mapas).
 - `strategies/`: una demostración enfocada por cada mecánica; mira la lista
   en la guía.
 - Depurar: si tus bots se congelan, mira el panel **play-by-play** de la

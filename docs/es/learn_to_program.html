@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- translated-from: docs/learn_to_program.html sha256:4f81bee2ef91 -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprende a programar — nano-bot</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="alternate" hreflang="en" href="../learn_to_program.html">
+<style>
+  .toc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-bottom: 8px; }
+  .toc h3 { margin-top: 0; }
+  .toc ol { margin-bottom: 0; }
+  .lesson-tag { display:inline-block; background:var(--accent); color:#06210f; font-size:11px;
+    font-weight:700; border-radius:4px; padding:2px 8px; margin-right:8px; vertical-align:middle;
+    text-transform:uppercase; letter-spacing:.05em; }
+  .try { border:1px dashed var(--accent2); border-radius:8px; padding:12px 16px; margin:18px 0;
+    background:rgba(64,127,255,.06); }
+  .try-title { color:var(--accent2); font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.08em; margin-bottom:4px; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><a href="../../es/index.html">nano-bot</a></div>
+  <div class="nav-links">
+    <a href="start_here.html">Empieza aquí</a>
+    <a href="lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="learn_to_program.html" class="here">Aprende a programar</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="participant_guide.html">Guía</a>
+    <a href="strategy_api.html">API</a>
+    <a href="../../es/index.html#start">Comienza</a>
+    <a href="../../es/index.html#support" class="nav-support">Apoya</a>
+    <a href="../learn_to_program.html" class="nav-lang" hreflang="en" lang="en">English</a>
+    <a href="https://github.com/Habitas-Games/nano-bot-python" class="nav-gh">GitHub &#8599;</a>
+  </div>
+</nav>
+<div class="doc">
+<div class="doc-head">
+  <h1>Aprende a programar</h1>
+  <div class="tagline">nano-bot &mdash; Habitas Games</div>
+  <span class="pill">Sin experiencia previa</span><span class="pill">Python</span><span class="pill">8 lecciones</span>
+</div>
+
+<p style="font-size:17px">
+  La mayoría de la gente aprende a programar imprimiendo palabras en una pantalla negra. Tú vas
+  a aprender escribiendo la mente de un enjambre microscópico que tiene que salvar a un paciente
+  sin ti.
+</p>
+
+<div class="callout info">
+  <div class="callout-title">Para quién es</div>
+  Para quien nunca ha escrito una línea de Python, o ha escrito un poco y quiere que de verdad
+  <em>haga</em> algo. Cada idea aparece porque los bots la necesitan, y puedes ver cómo funciona
+  cada una. ¿Prefieres ir más despacio, con ejemplos para cada capítulo? El
+  <a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/es/README.md">libro
+  <em>Program the Swarm</em></a>, en español, enseña lo mismo en 20 capítulos. Si ya sabes Python,
+  pasa directo al <a href="tutorial.html">tutorial de estrategias</a>.
+</div>
+
+<p>
+  El código usa los nombres del juego, que están en inglés (<code>move_to</code>,
+  <code>position</code>…); los comentarios van en español.
+</p>
+
+<div class="toc">
+  <h3>Las lecciones</h3>
+  <ol>
+    <li><a href="#setup">Ponlo en marcha</a></li>
+    <li><a href="#l1">Dar una orden</a>: funciones y argumentos</li>
+    <li><a href="#l2">Ponerles nombre a las cosas</a>: variables y coordenadas</li>
+    <li><a href="#l3">Elegir</a>: <code>if</code> y <code>else</code></li>
+    <li><a href="#l4">Hacérselo a todos</a>: ciclos <code>for</code></li>
+    <li><a href="#l5">Colecciones</a>: listas, objetos y diccionarios</li>
+    <li><a href="#l6">Tus propias instrucciones</a>: escribir funciones</li>
+    <li><a href="#l7">Recordar</a>: un estado que sobrevive al turno</li>
+    <li><a href="#l8">Tu primer enjambre de verdad</a>: juntarlo todo</li>
+  </ol>
+</div>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1 id="setup"><span class="lesson-tag">Preparación</span> Ponlo en marcha</h1>
+
+<p>Necesitas Python 3.10 o más nuevo. Después, en una terminal, desde la carpeta del proyecto:</p>
+
+<pre><code>./run.sh      <span class="cmt"># Linux y macOS</span>
+run           <span class="cmt"># Windows (en PowerShell: .\run)</span></code></pre>
+
+<p>La primera vez se prepara solo (uno o dos minutos); después, el juego se abre de inmediato.</p>
+
+<div class="callout info">
+  <div class="callout-title">¿Prefieres aprender dentro del juego?</div>
+  Aprieta <strong>Academy</strong> en el menú principal: once misiones cortas, cada una enseña
+  una idea en un mapa pequeño, con metas que el juego revisa por ti, pistas cuando te trabas, tu
+  código escrito justo al lado de la arena, una Toolbox con todo lo que puedes usar y un panel que
+  muestra lo que hizo tu código en cada turno (todo en inglés). Estas lecciones y la Academy
+  enseñan las mismas ideas: usa la que más te acomode, o las dos.
+</div>
+
+<p>
+  Hazte un archivo donde trabajar: aprieta <strong>Play</strong>, y después
+  <strong>+ New strategy</strong> (nueva estrategia). Eso crea
+  <code>strategies/my_strategy.py</code>, lo abre en tu editor y lo pone como Cyan. Todo lo que
+  escribas en estas lecciones va en ese único archivo.
+</p>
+
+<p>
+  Aprieta <strong>Start match</strong> (empezar la partida) para verlo jugar. Con
+  <strong>Live</strong> activado (lo está, después de New strategy), cada vez que guardas el
+  archivo la partida se vuelve a jugar sola.
+</p>
+
+<div class="callout warn">
+  <div class="callout-title">El hábito más útil de todos</div>
+  Cuando tus bots no hacen nada y no sabes por qué, mira el panel <strong>play-by-play</strong>
+  de la ventana de la partida. Si tu código tiene un error, lo dice ahí, con el mensaje de error
+  de verdad, en vez de fallar en silencio.
+</div>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1 id="l1"><span class="lesson-tag">Lección 1</span> Dar una orden</h1>
+
+<p>
+  Un programa es una lista de instrucciones. En Python das una instrucción escribiendo su nombre
+  seguido de paréntesis. Eso se llama <strong>llamar a una función</strong>:
+</p>
+
+<pre><code>bot.<span class="fn">stop</span>()</code></pre>
+
+<p>
+  <code>stop</code> (detente) es la instrucción. Los paréntesis vacíos <code>()</code> significan
+  «hazlo ahora». Algunas instrucciones necesitan información extra para tener sentido: «muévete»
+  no significa nada sin decir <em>adónde</em>. La información que le pasas a una función se llama
+  <strong>argumento</strong>, y va dentro de los paréntesis:
+</p>
+
+<pre><code>bot.<span class="fn">move_to</span>((<span class="num">10</span>, <span class="num">4</span>))     <span class="cmt"># ve a la columna 10, fila 4</span></code></pre>
+
+<p>Este es el programa completo más pequeño que hace algo. Escríbelo en tu archivo:</p>
+
+<pre><code><span class="kw">from</span> nanobot.api.nano_strategy <span class="kw">import</span> <span class="type">NanoStrategy</span>
+
+
+<span class="kw">class</span> <span class="type">MyStrategy</span>(<span class="type">NanoStrategy</span>):
+    <span class="kw">def</span> <span class="fn">choose_injection_point</span>(<span class="kw">self</span>, map_info):
+        <span class="kw">return</span> (<span class="num">0</span>, <span class="num">0</span>)
+
+    <span class="kw">def</span> <span class="fn">what_to_do_next</span>(<span class="kw">self</span>, map_info, my_bots):
+        <span class="kw">for</span> bot <span class="kw">in</span> my_bots:
+            bot.<span class="fn">move_to</span>((<span class="num">10</span>, <span class="num">10</span>))</code></pre>
+
+<p>
+  No te preocupes todavía por cada palabra. Lo importante: <code>what_to_do_next</code> («qué
+  hacer ahora») es <em>tu</em> lista de instrucciones, y el juego la ejecuta <strong>una vez en
+  cada turno</strong>, 1500 veces. No estás describiendo un momento: estás describiendo qué hacer
+  en <em>cualquier</em> momento.
+</p>
+
+<div class="try">
+  <div class="try-title">Pruébalo</div>
+  Ejecútalo y mira. Tu bot camina hasta la casilla (10, 10) y se detiene. Ahora cambia los
+  números y vuelve a ejecutarlo. Las coordenadas empiezan en <code>(0, 0)</code>, en la esquina
+  de arriba a la izquierda.
+</div>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1 id="l2"><span class="lesson-tag">Lección 2</span> Ponerles nombre a las cosas</h1>
+
+<p>
+  Escribir <code>(10, 10)</code> por todas partes es frágil: si cambias de idea, tienes que
+  encontrar cada copia. En vez de eso, ponle un nombre al valor. Eso es una
+  <strong>variable</strong>:
+</p>
+
+<pre><code>destination = (<span class="num">10</span>, <span class="num">10</span>)
+bot.<span class="fn">move_to</span>(destination)</code></pre>
+
+<p>
+  El <code>=</code> significa «guarda esto con este nombre» (<em>no</em> es el «igual» de las
+  matemáticas). Ahora el valor vive en un solo lugar. El nombre lo eliges tú: podría ser
+  <code>destino</code>, sin tilde, porque los nombres de Python se escriben sin tildes ni eñes
+  por costumbre.
+</p>
+
+<p>
+  Ese <code>(10, 10)</code> con paréntesis y una coma es una <strong>tupla</strong>: un par
+  ordenado. Cada posición del juego es una: <code>(x, y)</code>, primero la columna y después la
+  fila. Sacas las partes por su lugar, contando desde cero:
+</p>
+
+<pre><code>spot = (<span class="num">10</span>, <span class="num">4</span>)
+x = spot[<span class="num">0</span>]      <span class="cmt"># 10</span>
+y = spot[<span class="num">1</span>]      <span class="cmt"># 4</span></code></pre>
+
+<p>Tus bots llevan información que puedes leer de la misma forma, con un punto:</p>
+
+<pre><code>bot.position     <span class="cmt"># dónde está, por ejemplo (3, 7)</span>
+bot.hp           <span class="cmt"># cuánta vida le queda</span>
+bot.azn          <span class="cmt"># cuánta medicina lleva</span>
+bot.type         <span class="cmt"># qué tipo de bot es, por ejemplo "NanoCollector"</span></code></pre>
+
+<div class="try">
+  <div class="try-title">Pruébalo</div>
+  Haz que tu bot camine a un lugar cuatro casillas a la derecha de donde empezó:
+  <code>x, y = bot.position</code> y después <code>bot.move_to((x + 4, y))</code>.
+</div>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1 id="l3"><span class="lesson-tag">Lección 3</span> Elegir</h1>
+
+<p>
+  Los programas de verdad toman decisiones. En Python eso es <code>if</code> («si»): haz esto
+  <em>solo</em> cuando algo es cierto.
+</p>
+
+<pre><code><span class="kw">if</span> map_info.azn_bank &gt;= <span class="num">20</span>:
+    <span class="cmt"># nos alcanza para un recolector (cuestan 20)</span>
+    ai.<span class="fn">build</span>(<span class="str">"NanoCollector"</span>, (<span class="num">1</span>, <span class="num">2</span>))</code></pre>
+
+<p>
+  Aquí importan dos cosas. Los <strong>dos puntos</strong> al final de la línea, y la
+  <strong>sangría</strong> debajo. En Python, las líneas con sangría son las que pertenecen al
+  <code>if</code>. La sangría no es un adorno: es como Python sabe qué va con qué. Cuatro espacios
+  por nivel, siempre igual.
+</p>
+
+<p>Puedes agregar alternativas con <code>elif</code> («si no, si…») y <code>else</code> («si no»):</p>
+
+<pre><code><span class="kw">if</span> bot.azn &gt;= <span class="num">10</span>:
+    bot.<span class="fn">move_to</span>(needle.position)      <span class="cmt"># lleva suficiente: a entregarlo</span>
+<span class="kw">elif</span> bot.hp &lt; <span class="num">20</span>:
+    bot.<span class="fn">stop</span>()                        <span class="cmt"># herido: quédate quieto</span>
+<span class="kw">else</span>:
+    bot.<span class="fn">move_to</span>(node.position)        <span class="cmt"># si no, ve a recolectar</span></code></pre>
+
+<p>Comparaciones que vas a usar todo el tiempo:</p>
+
+<table>
+  <thead><tr><th>Se escribe</th><th>Significa</th></tr></thead>
+  <tbody>
+    <tr><td><code>==</code></td><td>es igual a (dos signos igual: uno solo significa «guardar»)</td></tr>
+    <tr><td><code>!=</code></td><td>no es igual a</td></tr>
+    <tr><td><code>&gt;=</code> <code>&lt;=</code></td><td>al menos / como máximo</td></tr>
+    <tr><td><code>and</code> <code>or</code></td><td>las dos tienen que ser ciertas / basta con una</td></tr>
+    <tr><td><code>is None</code></td><td>aquí no hay nada</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <div class="callout-title">El error clásico de principiante</div>
+  <code>=</code> guarda un valor. <code>==</code> compara dos. Escribir <code>if x = 5</code>
+  es un error; lo que quieres es <code>if x == 5</code>.
+</div>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1 id="l4"><span class="lesson-tag">Lección 4</span> Hacérselo a todos</h1>
+
+<p>
+  No tienes un bot, tienes un enjambre, y crece. No puedes escribir una línea por bot. Un
+  <strong>ciclo</strong> repite las mismas instrucciones para cada elemento de un grupo:
+</p>
+
+<pre><code><span class="kw">for</span> bot <span class="kw">in</span> my_bots:
+    bot.<span class="fn">stop</span>()</code></pre>
+
+<p>
+  Léelo como una frase: «para cada bot en mis bots, detenlo». El nombre <code>bot</code> lo
+  eliges tú: solo guarda un elemento a la vez mientras se ejecutan las líneas con sangría.
+</p>
+
+<p>Los ciclos se combinan con <code>if</code> para actuar solo sobre <em>algunos</em>:</p>
+
+<pre><code><span class="kw">for</span> bot <span class="kw">in</span> my_bots:
+    <span class="kw">if</span> bot.type == <span class="str">"NanoCollector"</span>:
+        bot.<span class="fn">move_to</span>((<span class="num">20</span>, <span class="num">20</span>))    <span class="cmt"># solo se mueven los recolectores</span></code></pre>
+
+<div class="callout">
+  <div class="callout-title">Una orden por bot por turno</div>
+  Cada bot obedece exactamente una instrucción en cada turno, y si le das dos, gana la
+  <em>última</em>. Llamar a <code>move_to</code> y después a <code>stop</code> en el mismo bot en
+  el mismo turno significa que solo se detiene. Esto sorprende a todo el mundo una vez.
+</div>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1 id="l5"><span class="lesson-tag">Lección 5</span> Colecciones</h1>
+
+<p>
+  <code>my_bots</code> es una <strong>lista</strong>: varias cosas en orden. El mapa te entrega
+  más:
+</p>
+
+<pre><code>map_info.habitas_points   <span class="cmt"># los sitios de tratamiento</span>
+map_info.azn_nodes        <span class="cmt"># donde está la medicina</span>
+map_info.visible_enemies   <span class="cmt"># los bots rivales que ves ahora</span></code></pre>
+
+<p>Puedes ver cuántos hay, o tomar uno:</p>
+
+<pre><code><span class="fn">len</span>(map_info.azn_nodes)     <span class="cmt"># cuántos nodos hay</span>
+map_info.azn_nodes[<span class="num">0</span>]        <span class="cmt"># el primero (se cuenta desde 0)</span></code></pre>
+
+<p>
+  Los elementos de adentro son <strong>objetos</strong>: paquetes de datos relacionados que lees
+  con un punto, igual que los bots:
+</p>
+
+<pre><code>node = map_info.azn_nodes[<span class="num">0</span>]
+node.position     <span class="cmt"># (x, y)</span>
+node.quantity     <span class="cmt"># cuánta medicina le queda</span>
+
+point = map_info.habitas_points[<span class="num">0</span>]
+point.position
+point.owner_id    <span class="cmt"># -1 significa que nadie lo ha tomado todavía</span></code></pre>
+
+<p>
+  Una excepción que vale la pena aprenderse, porque confunde a la gente: los enemigos visibles y
+  los peligros son <strong>diccionarios</strong>, no objetos. Un diccionario busca las cosas por
+  su nombre, entre corchetes y con comillas:
+</p>
+
+<pre><code>enemy = map_info.visible_enemies[<span class="num">0</span>]
+enemy[<span class="str">"position"</span>]      <span class="cmt"># corchetes + comillas, NO enemy.position</span>
+enemy[<span class="str">"hp"</span>]</code></pre>
+
+<p>Por último, puedes armar una lista más chica a partir de una más grande, filtrándola:</p>
+
+<pre><code>free = [p <span class="kw">for</span> p <span class="kw">in</span> map_info.habitas_points <span class="kw">if</span> p.owner_id == -<span class="num">1</span>]</code></pre>
+
+<p>Eso se lee: «cada punto <code>p</code> de la lista, pero solo donde no es de nadie».</p>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1 id="l6"><span class="lesson-tag">Lección 6</span> Tus propias instrucciones</h1>
+
+<p>
+  Cuando te pilles escribiendo las mismas líneas dos veces, dales un nombre propio. Eso es
+  <code>def</code>: definir una función:
+</p>
+
+<pre><code>    <span class="kw">def</span> <span class="fn">distance</span>(<span class="kw">self</span>, a, b):
+        <span class="kw">return</span> <span class="fn">abs</span>(a[<span class="num">0</span>] - b[<span class="num">0</span>]) + <span class="fn">abs</span>(a[<span class="num">1</span>] - b[<span class="num">1</span>])</code></pre>
+
+<p>
+  <code>return</code> le devuelve una respuesta a quien preguntó. Ahora la puedes usar en
+  cualquier parte: <code>self.distance(bot.position, node.position)</code>. (Dentro de una clase,
+  cada función recibe primero <code>self</code>, y llamas a las tuyas con <code>self.</code>
+  adelante; por ahora, solo sigue el patrón.)
+</p>
+
+<p>Esta es útil de verdad: encontrar lo más cercano de una lista:</p>
+
+<pre><code>    <span class="kw">def</span> <span class="fn">nearest_node</span>(<span class="kw">self</span>, map_info, from_pos):
+        best = <span class="kw">None</span>
+        <span class="kw">for</span> node <span class="kw">in</span> map_info.azn_nodes:
+            <span class="kw">if</span> node.quantity == <span class="num">0</span>:
+                <span class="kw">continue</span>                  <span class="cmt"># vacío: pasa al siguiente</span>
+            <span class="kw">if</span> best <span class="kw">is</span> <span class="kw">None</span> <span class="kw">or</span> <span class="kw">self</span>.<span class="fn">distance</span>(from_pos, node.position) &lt; <span class="kw">self</span>.<span class="fn">distance</span>(from_pos, best.position):
+                best = node
+        <span class="kw">return</span> best</code></pre>
+
+<p>
+  Sigue la idea: recuerda el mejor visto hasta ahora, mira cada uno por turno, y cambia de
+  campeón cada vez que encuentres uno más cercano. Ese patrón de «el mejor hasta ahora» está en
+  todas partes en la programación.
+</p>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1 id="l7"><span class="lesson-tag">Lección 7</span> Recordar</h1>
+
+<p>
+  <code>what_to_do_next</code> se ejecuta desde cero en cada turno. Las variables normales de
+  adentro desaparecen cuando termina; entonces, ¿cómo recuerdas algo entre un turno y otro?
+</p>
+
+<p>
+  Lo guardas en <code>self</code>, que es tu objeto estrategia y dura toda la partida. Prepara lo
+  que quieres recordar en <code>__init__</code>:
+</p>
+
+<pre><code>    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>):
+        <span class="kw">self</span>.home = <span class="kw">None</span>
+
+    <span class="kw">def</span> <span class="fn">what_to_do_next</span>(<span class="kw">self</span>, map_info, my_bots):
+        ai = my_bots[<span class="num">0</span>]
+        <span class="kw">if</span> <span class="kw">self</span>.home <span class="kw">is</span> <span class="kw">None</span>:
+            <span class="kw">self</span>.home = ai.position     <span class="cmt"># solo el primer turno: recuerda dónde empezamos</span></code></pre>
+
+<p>
+  Esto importa más de lo que parece. Decidir algo una vez y mantenerlo muchas veces es la
+  diferencia entre un enjambre que funciona y uno que titubea: si vuelves a elegir el nodo «más
+  cercano» en cada turno, dos nodos casi a la misma distancia van a cambiar de lugar a medida que
+  tu bot se mueve, y va a caminar de un lado a otro entre los dos para siempre sin llegar nunca.
+  Las estrategias de verdad caen en este error todo el tiempo. Recordar tu elección lo arregla.
+</p>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1 id="l8"><span class="lesson-tag">Lección 8</span> Tu primer enjambre de verdad</h1>
+
+<p>
+  Todo lo anterior, en una estrategia que funciona. Construye un recolector, toma un sitio de
+  tratamiento, y le lleva medicina, que es todo el ciclo central del juego.
+</p>
+
+<pre><code><span class="kw">from</span> nanobot.api.nano_strategy <span class="kw">import</span> <span class="type">NanoStrategy</span>
+
+
+<span class="kw">class</span> <span class="type">MyStrategy</span>(<span class="type">NanoStrategy</span>):
+    <span class="kw">def</span> <span class="fn">choose_injection_point</span>(<span class="kw">self</span>, map_info):
+        <span class="kw">return</span> (<span class="num">0</span>, <span class="num">0</span>)
+
+    <span class="kw">def</span> <span class="fn">distance</span>(<span class="kw">self</span>, a, b):
+        <span class="kw">return</span> <span class="fn">abs</span>(a[<span class="num">0</span>] - b[<span class="num">0</span>]) + <span class="fn">abs</span>(a[<span class="num">1</span>] - b[<span class="num">1</span>])
+
+    <span class="kw">def</span> <span class="fn">find</span>(<span class="kw">self</span>, my_bots, kind):
+        <span class="kw">for</span> bot <span class="kw">in</span> my_bots:
+            <span class="kw">if</span> bot.type == kind <span class="kw">and</span> bot.is_alive:
+                <span class="kw">return</span> bot
+        <span class="kw">return</span> <span class="kw">None</span>
+
+    <span class="kw">def</span> <span class="fn">what_to_do_next</span>(<span class="kw">self</span>, map_info, my_bots):
+        ai      = <span class="kw">self</span>.<span class="fn">find</span>(my_bots, <span class="str">"NanoAI"</span>)
+        worker  = <span class="kw">self</span>.<span class="fn">find</span>(my_bots, <span class="str">"NanoCollector"</span>)
+        implant = <span class="kw">self</span>.<span class="fn">find</span>(my_bots, <span class="str">"NanoNeedle"</span>)
+        <span class="kw">if</span> ai <span class="kw">is</span> <span class="kw">None</span>:
+            <span class="kw">return</span>
+
+        <span class="cmt"># 1. ¿Todavía no hay trabajador? Construye uno al lado del comandante.</span>
+        <span class="kw">if</span> worker <span class="kw">is</span> <span class="kw">None</span> <span class="kw">and</span> map_info.azn_bank &gt;= <span class="num">20</span>:
+            x, y = ai.position
+            <span class="kw">for</span> spot <span class="kw">in</span> ((x + <span class="num">1</span>, y), (x - <span class="num">1</span>, y), (x, y + <span class="num">1</span>), (x, y - <span class="num">1</span>)):
+                cell = map_info.<span class="fn">get_cell</span>(spot[<span class="num">0</span>], spot[<span class="num">1</span>])
+                <span class="kw">if</span> cell <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and</span> <span class="kw">not</span> cell.is_bone:
+                    ai.<span class="fn">build</span>(<span class="str">"NanoCollector"</span>, spot)
+                    <span class="kw">break</span>
+
+        <span class="cmt"># 2. ¿Todavía no hay implante? Camina a un sitio libre y planta uno SOBRE él.</span>
+        <span class="kw">elif</span> implant <span class="kw">is</span> <span class="kw">None</span>:
+            free = [p <span class="kw">for</span> p <span class="kw">in</span> map_info.habitas_points <span class="kw">if</span> p.owner_id == -<span class="num">1</span>]
+            <span class="kw">if</span> free:
+                site = free[<span class="num">0</span>].position
+                <span class="kw">for</span> p <span class="kw">in</span> free:
+                    <span class="kw">if</span> <span class="kw">self</span>.<span class="fn">distance</span>(ai.position, p.position) &lt; <span class="kw">self</span>.<span class="fn">distance</span>(ai.position, site):
+                        site = p.position
+                <span class="kw">if</span> <span class="kw">self</span>.<span class="fn">distance</span>(ai.position, site) == <span class="num">1</span>:
+                    <span class="kw">if</span> map_info.azn_bank &gt;= <span class="num">40</span>:
+                        ai.<span class="fn">build</span>(<span class="str">"NanoNeedle"</span>, site)
+                <span class="kw">else</span>:
+                    ai.<span class="fn">move_to</span>(site)
+
+        <span class="cmt"># 3. El trabajador: llevar la medicina, o ir a buscar más.</span>
+        <span class="kw">if</span> worker <span class="kw">is not</span> <span class="kw">None</span>:
+            node = <span class="kw">None</span>
+            <span class="kw">for</span> n <span class="kw">in</span> map_info.azn_nodes:
+                <span class="kw">if</span> n.quantity &gt; <span class="num">0</span>:
+                    <span class="kw">if</span> node <span class="kw">is</span> <span class="kw">None</span> <span class="kw">or</span> <span class="kw">self</span>.<span class="fn">distance</span>(worker.position, n.position) &lt; <span class="kw">self</span>.<span class="fn">distance</span>(worker.position, node.position):
+                        node = n
+
+            <span class="kw">if</span> implant <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and</span> worker.azn &gt;= <span class="num">5</span>:
+                <span class="kw">if</span> worker.position == implant.position:
+                    worker.<span class="fn">transfer_to</span>(implant.position)
+                <span class="kw">else</span>:
+                    worker.<span class="fn">move_to</span>(implant.position)
+            <span class="kw">elif</span> node <span class="kw">is not</span> <span class="kw">None</span>:
+                <span class="kw">if</span> worker.position == node.position:
+                    worker.<span class="fn">collect_from</span>(node.position)
+                <span class="kw">else</span>:
+                    worker.<span class="fn">move_to</span>(node.position)</code></pre>
+
+<div class="callout">
+  <div class="callout-title">Esto está comprobado</div>
+  Ese mismo código se sacó de esta página y se jugó en los ocho mapas que trae el juego contra la
+  estrategia de ejemplo: toma un sitio y mantiene alimentado su implante (hasta
+  <strong>220 puntos por turno</strong> en Marrow Junction), y <strong>le gana a la estrategia de
+  ejemplo en 3 de los 8 mapas</strong>. No es un juguete: es una estrategia de verdad que
+  funciona, y el tutorial muestra cómo hacerla más fuerte.
+</div>
+
+<div class="callout warn">
+  <div class="callout-title">La regla que atrapa a todos</div>
+  <code>collect_from()</code> y <code>transfer_to()</code> solo funcionan mientras tu bot está
+  <em>parado sobre</em> esa misma casilla. No se pueden recoger cosas a distancia: primero
+  <code>move_to</code> hasta ahí, y después actúa.
+</div>
+
+<!-- ────────────────────────────────────────────────────────────── -->
+<h1>Lo que de verdad acabas de aprender</h1>
+
+<p>No es «la sintaxis de nano-bot». Son las ideas que sostienen todos los lenguajes de programación:</p>
+
+<table>
+  <thead><tr><th>Usaste</th><th>Se llama</th><th>Te lo vas a encontrar en</th></tr></thead>
+  <tbody>
+    <tr><td><code>bot.move_to((10, 4))</code></td><td>llamar a una función con argumentos</td><td>todo, para siempre</td></tr>
+    <tr><td><code>x = spot[0]</code></td><td>variables e índices</td><td>todos los lenguajes</td></tr>
+    <tr><td><code>if / elif / else</code></td><td>condicionales</td><td>todos los lenguajes</td></tr>
+    <tr><td><code>for bot in my_bots:</code></td><td>iteración</td><td>todos los lenguajes</td></tr>
+    <tr><td><code>[p for p in … if …]</code></td><td>filtrar una colección</td><td>SQL, planillas de cálculo, ciencia de datos</td></tr>
+    <tr><td><code>def nearest_node(…)</code></td><td>definir funciones, «el mejor hasta ahora»</td><td>cada algoritmo que escribas</td></tr>
+    <tr><td><code>self.home</code></td><td>el estado de un objeto</td><td>todo el código orientado a objetos</td></tr>
+  </tbody>
+</table>
+
+<p>
+  Y una lección que a la mayoría de los principiantes le toma años encontrar: <strong>tu programa
+  tiene que seguir funcionando cuando no lo estás mirando</strong>. Tu enjambre juega 1500 turnos
+  sin ti. Va a enfrentar situaciones que nunca imaginaste, y tiene que hacer algo sensato de todos
+  modos. Ese es el trabajo real de un programador, y ya lo hiciste.
+</p>
+
+<h2>Adónde seguir</h2>
+<ul>
+  <li><a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/es/README.md">El
+      libro</a>: las mismas ideas y muchas más, en 20 capítulos con ejemplos, desafíos y respuestas.</li>
+  <li><a href="tutorial.html">El tutorial de estrategias</a>: cuatro etapas, de «planta un implante»
+      a un enjambre que sobrevive a un atacante. El mismo código, tácticas de verdad.</li>
+  <li><a href="participant_guide.html">La guía para participantes</a>: cada mecánica a fondo:
+      niebla de guerra, el sistema inmunitario, línea de visión, puntaje.</li>
+  <li><a href="strategy_api.html">La referencia de la API</a>: cada orden que entienden tus bots,
+      en una página.</li>
+  <li><a href="lore.html">La historia</a>: el paciente, la ventana, y por qué importa todo esto.</li>
+  <li><code>strategies/</code>: lee los ejemplos que trae el juego. Están comentados (en inglés),
+      y cada uno muestra bien una idea.</li>
+</ul>
+
+</div>
+<footer>
+  <div class="footer-logo">nano-bot</div>
+  <div class="footer-links">
+    <a href="start_here.html">Empieza aquí</a>
+    <a href="lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="learn_to_program.html">Aprende a programar</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="participant_guide.html">Guía</a>
+    <a href="strategy_api.html">API</a>
+    <a href="map_design.html">Diseño de mapas</a>
+    <a href="../../es/index.html">Inicio</a>
+    <a href="../../es/index.html#features">Funciones</a>
+    <a href="../../es/index.html#bots">Tipos de bot</a>
+    <a href="../../es/index.html#contribute">Contribuye</a>
+    <a href="../../es/index.html#support">Apoya</a>
+  </div>
+  <div class="footer-right">
+    MIT License<br>
+    <span style="color:var(--muted)">Hecho con Python + pygame</span>
+  </div>
+</footer>
+</body>
+</html>

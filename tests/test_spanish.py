@@ -13,7 +13,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import build_docs      # noqa: E402
 import translations    # noqa: E402
 
-ES_PAGES = ["es/index.html", "docs/es/start_here.html"]
+ES_PAGES = ["es/index.html", "docs/es/start_here.html", "docs/es/lore.html", "docs/es/tutorial.html",
+            "docs/es/strategy_api.html", "docs/es/participant_guide.html",
+            "docs/es/learn_to_program.html", "docs/es/vscode.html", "docs/es/map_design.html"]
 EN_PAGES = ["index.html", "docs/start_here.html", "docs/lore.html", "docs/tutorial.html",
             "docs/strategy_api.html", "docs/participant_guide.html",
             "docs/learn_to_program.html", "docs/vscode.html", "docs/map_design.html"]

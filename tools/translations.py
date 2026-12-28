@@ -46,7 +46,9 @@ def _manifest_for(path: str):
     return "/".join(parts[:i + 1] + [MANIFEST]), "/".join(parts[i + 1:])
 
 # Where translations live. Add new folders here as the book is translated.
-TRANSLATED = ["es/*.html", "docs/es/*.md", "nano-bot-book/es/**/*.md", "nano-bot-book/es/**/*.py"]
+TRANSLATED = ["es/*.html", "docs/es/*.md",
+              # hand-written pages; the other docs/es/*.html are generated from the .md files
+              "docs/es/learn_to_program.html", "docs/es/participant_guide.html", "nano-bot-book/es/**/*.md", "nano-bot-book/es/**/*.py"]
 
 
 def fingerprint(path: str) -> str:

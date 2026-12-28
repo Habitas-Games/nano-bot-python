@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- translated-from: docs/participant_guide.html sha256:666645bb244e -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nano-bot — Guía para participantes</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="alternate" hreflang="en" href="../participant_guide.html">
+<style>
+  .toc { background: var(--surface); border:1px solid var(--border); border-radius:8px; padding:20px 24px; }
+  .toc h3 { margin-top:0; }
+  .formula { background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:18px 22px; margin:18px 0; font-size:17px; text-align:center; }
+  .formula sub { font-size:11px; color:var(--muted); }
+  .bot-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; margin:24px 0; }
+  .bot-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; }
+  .bot-card h4 { color:var(--accent); font-size:13px; margin-bottom:6px; }
+  .bot-card .stat { font-size:12px; color:var(--muted); margin-bottom:2px; }
+  .bot-card .stat strong { color:var(--text); }
+  .sprite-wrap { background:var(--surface2,#1a1e2e); border-radius:8px; padding:10px; margin-bottom:10px;
+    display:flex; align-items:center; justify-content:center; }
+  .sprite-wrap img { width:64px; height:64px; border-radius:6px; }
+  .roster { width:100%; border-radius:8px; border:1px solid var(--border); }
+  figure { margin:20px 0; } figcaption { color:var(--muted); font-size:12px; text-align:center; margin-top:8px; }
+  .marker-thumb, .tile-thumb { vertical-align:middle; margin-right:8px; width:40px; height:40px; border-radius:6px; }
+  .shot { width:100%; border-radius:8px; border:1px solid var(--border); }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><a href="../../es/index.html">nano-bot</a></div>
+  <div class="nav-links">
+    <a href="start_here.html">Empieza aquí</a>
+    <a href="lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="learn_to_program.html">Aprende a programar</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="participant_guide.html" class="here">Guía</a>
+    <a href="strategy_api.html">API</a>
+    <a href="../../es/index.html#start">Comienza</a>
+    <a href="../../es/index.html#support" class="nav-support">Apoya</a>
+    <a href="../participant_guide.html" class="nav-lang" hreflang="en" lang="en">English</a>
+    <a href="https://github.com/Habitas-Games/nano-bot-python" class="nav-gh">GitHub &#8599;</a>
+  </div>
+</nav>
+<div class="doc">
+<div class="doc-head">
+  <h1>Guía para participantes</h1>
+  <div class="tagline">nano-bot &mdash; Habitas Games</div>
+  <span class="pill">Python 3.10+</span><span class="pill">1500 turnos</span><span class="pill">2 jugadores</span>
+</div>
+
+
+<img src="../../assets/cover.png" alt="Los nanobots de nano-bot en el tejido" class="hero">
+
+<p>
+  El juego está en inglés: aquí cada botón y cada tecla aparecen con su nombre en inglés y lo que
+  significan. Las capturas de pantalla también están en inglés.
+</p>
+
+<!-- ── ÍNDICE ────────────────────────────────────────────────────────────── -->
+<div class="toc">
+  <h3>Contenido</h3>
+  <ol>
+    <li><a href="#overview">Panorama general</a></li>
+    <li><a href="#quickstart">Empieza en 3 pasos</a></li>
+    <li><a href="#turn">Cómo funciona un turno</a></li>
+    <li><a href="#map">El mapa</a></li>
+    <li><a href="#bots">Tipos de bot y sus datos</a></li>
+    <li><a href="#scoring">Puntaje</a></li>
+    <li><a href="#api">Referencia completa de la API</a></li>
+    <li><a href="#example">Recorrido: example_strategy_v2</a></li>
+    <li><a href="#tips">Consejos de estrategia</a></li>
+    <li><a href="#mapmaking">Crea tus propios mapas</a></li>
+  </ol>
+</div>
+
+<!-- ── 1. PANORAMA ────────────────────────────────────────────────────────── -->
+<h1 id="overview">1 — Panorama general</h1>
+
+<div class="callout">
+  <div class="callout-title">¿Nunca has programado?</div>
+  El <a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/es/README.md">libro
+  <em>Program the Swarm</em></a>, en español, enseña Python desde cero en 20 capítulos. También
+  puedes abrir la <strong>Academy</strong> desde el menú principal: once misiones dentro del juego,
+  cada una enseña una idea de Python con metas que el juego revisa y pistas cuando te trabas.
+  Escribes el código dentro del juego, con una Toolbox de la API y un panel que muestra lo que hizo
+  tu código en cada turno. O lee <a href="learn_to_program.html">Aprende a programar con
+  nano-bot</a>: ocho lecciones que enseñan variables, condicionales, ciclos y funciones desde cero.
+  Vuelve aquí cuando quieras las mecánicas a fondo.
+</div>
+
+<div class="callout info">
+  <div class="callout-title">La misión, en un párrafo</div>
+  En algún lugar bajo la piel, un tratamiento está fallando. El compuesto que lo arreglaría no
+  sobrevive si se inyecta a lo loco: hay que llevarlo, molécula por molécula, hasta sitios
+  receptores escondidos en tejido vivo, y mantenerlo ahí con un implante mientras hace efecto. Lo
+  único lo bastante chico mide una milésima del ancho de un pelo, y toda la operación termina en
+  lo que dura aguantar la respiración. No puedes pilotearlos. Escribes la mente que llevan
+  consigo. Mientras tanto, el sistema inmunitario no distingue tu enjambre de una infección, el
+  torrente sanguíneo solo corre en un sentido, y el protocolo de un equipo rival está en el mismo
+  cuerpo compitiendo contigo por los mismos sitios, porque solo uno de los dos se usa en un
+  paciente de verdad. <strong>La historia completa: <a href="lore.html">Las Pruebas</a>.</strong>
+</div>
+
+<p>
+  En cuanto a la mecánica: <strong>nano-bot</strong> es una competencia de programación cara a cara
+  ambientada dentro de un cuerpo humano simulado. Escribes una clase de Python que controla una
+  pequeña flota de nanobots que recorren una cuadrícula de tejido vivo. El objetivo es ocupar
+  <em>Habitas Points</em> (lugares que dan puntos, repartidos por el mapa) y entregarles
+  <em>AZN</em> (la molécula de energía). Los puntos se suman en cada turno, y gana quien tenga
+  más puntos después de 1500 turnos.
+</p>
+<p>
+  La simulación es totalmente determinista y corre sin ventana a cientos de turnos por segundo. Tu
+  archivo de estrategia es un solo archivo de Python: nada de pygame, nada de código de interfaz,
+  ninguna dependencia aparte de la API que se te da.
+</p>
+
+<!-- ── 2. EMPIEZA ─────────────────────────────────────────────────────── -->
+<h1 id="quickstart">2 — Empieza en 3 pasos</h1>
+
+<div class="step-row">
+  <span class="step">1</span>
+  <p>
+    <strong>Copia el archivo de partida.</strong><br>
+    Duplica <code>strategies/example_strategy.py</code> y ponle un nombre único, por ejemplo
+    <code>strategies/mi_estrategia.py</code>. (Para un punto de partida más completo, usa
+    <code>strategies/starter.py</code>: el
+    <a href="https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/es/appendices/h-la-estrategia-inicial.md">apéndice H del libro</a>
+    lo explica.)
+  </p>
+</div>
+<div class="step-row">
+  <span class="step">2</span>
+  <p>
+    <strong>Abre la aplicación</strong> (<code>./run.sh</code>; en Windows <code>run</code>) y aprieta
+    <em>Play</em> en el menú principal. Se abre la tarjeta <strong>New match</strong> (nueva
+    partida): haz clic en la tarjeta <strong>Body map</strong> (el mapa del cuerpo),
+    <strong>Cyan</strong> o <strong>Amber</strong> para buscar un mapa y dos estrategias (sirve
+    cualquier carpeta: el explorador recuerda dónde miraste la última vez, el botón
+    <em>Folder…</em> abre el selector de carpetas de tu sistema, puedes hacer clic en la línea de la
+    ruta para escribir una directamente, y tus elecciones vuelven la próxima vez que abras la
+    aplicación). Elige <code>mi_estrategia</code> para un lado, y aprieta
+    <strong>Start match</strong>. Cuando termine, <strong>Rematch</strong> (R, la revancha) la
+    vuelve a jugar con una semilla nueva y <strong>New match</strong> (N) cambia el cruce: no hace
+    falta volver al menú.
+  </p>
+</div>
+<div class="step-row">
+  <span class="step">3</span>
+  <p>
+    <strong>Repite y mejora.</strong> La partida se abre ajustada a la ventana y ya jugando.
+    Arrastra la línea de tiempo de abajo, o usa el teclado: <em>Espacio</em> reproducir/pausar,
+    <em>←/→</em> avanzar de a un turno (mantén apretado para seguir avanzando),
+    <em>Inicio/Fin</em> saltar a cualquiera de los extremos, <em>F</em> volver a ajustar todo el
+    mapa, <em>C</em> seguir al bot seleccionado. La rueda del mouse hace zoom hacia el cursor
+    (hay hasta 16× de velocidad de reproducción para recorrer una partida completa); muévete con
+    <em>arrastre izquierdo</em> o con el botón del medio, y haz <em>clic</em> en un bot (sin
+    arrastrar) para ver sus datos. Si tu estrategia <strong>se cae o se pasa del límite de 50
+    ms</strong>, el panel <em>play-by-play</em> de la derecha lo dice, con el tipo de excepción, y
+    en cada fila del play-by-play puedes hacer clic para saltar directo a ese turno. Cada Rematch
+    sortea una semilla nueva: <em>fija la semilla</em> (el botón «Seed») para volver a jugar
+    exactamente la misma partida mientras depuras. Las repeticiones recuerdan su semilla, así que
+    <em>Replays…</em> (todas las partidas guardadas, con barra de desplazamiento y un [x] por fila
+    para limpiar) puede reabrir cualquier partida guardada, incluidas las de los torneos, y
+    volver a jugarla exactamente igual.
+  </p>
+</div>
+
+<figure>
+  <img src="../../assets/screens/setup.jpg" alt="La tarjeta New match: elige un mapa y dos estrategias" class="shot">
+  <figcaption>La tarjeta <strong>New match</strong>: haz clic en una tarjeta para elegir el mapa o una estrategia, y después Start match</figcaption>
+</figure>
+<figure>
+  <img src="../../assets/screens/match.jpg" alt="Una partida en curso: marcador, arena, play-by-play y datos del bot" class="shot">
+  <figcaption>Una partida en curso: el marcador y la barra del tira y afloja arriba, el play-by-play y el bot seleccionado a la derecha, la línea de tiempo abajo</figcaption>
+</figure>
+
+<p>
+  <strong>Tournament</strong> (en el menú principal) organiza <em>Las Pruebas</em>: un todos contra
+  todos entre cada par de competidores en cada arena que elijas. Agrega estrategias como tarjetas
+  (<em>+ Add competitors</em> o <em>Add all examples</em>), activa o desactiva las arenas, y deja
+  <em>Play both sides</em> activado para jugar cada cruce dos veces con los lados cambiados (el
+  mismo mapa, la misma semilla), así ninguna estrategia se ve favorecida por su esquina de inicio.
+  El resumen muestra cuántas partidas son y más o menos cuánto van a demorar;
+  <strong>Enter</strong> lo empieza.
+</p>
+<p>
+  Mientras corre ves la partida que se está jugando, y después tres pestañas (<strong>Tab</strong>
+  cambia entre ellas): <em>Standings</em> (posiciones: victorias, empates, derrotas, puntos y los
+  últimos cinco resultados), <em>Head-to-head</em> (cara a cara: las victorias, empates y
+  derrotas de cada cruce) y <em>Matches</em> (partidas). <strong>Haz clic en cualquier resultado
+  para ver su repetición</strong>: el botón Menu de la pantalla de la partida te trae de vuelta.
+  Puedes salir con ‹ Menu mientras corre; <em>Stop</em> lo termina antes. Termina en un podio, y la
+  tabla se guarda en <code>replays/tournament_results.json</code>.
+</p>
+
+<figure>
+  <img src="../../assets/screens/tournament.jpg" alt="Las Pruebas: el podio, las posiciones finales y los resultados" class="shot">
+  <figcaption><em>Las Pruebas</em>: el podio y las posiciones finales; haz clic en un resultado de la derecha para verlo</figcaption>
+</figure>
+
+<div class="callout">
+  <div class="callout-title">Formato del archivo</div>
+  Tu estrategia tiene que heredar de <code>NanoStrategy</code> (de
+  <code>nanobot.api.nano_strategy</code>) y estar en cualquier lugar dentro de
+  <code>strategies/</code> como un archivo <code>.py</code>. Si un archivo define más de una
+  subclase de <code>NanoStrategy</code>, la carga falla haciendo ruido en vez de adivinar cuál
+  quisiste decir: deja una sola clase de estrategia por archivo.
+</div>
+
+<pre><code><span class="cmt"># strategies/mi_estrategia.py</span>
+<span class="kw">from</span> nanobot.api.nano_strategy <span class="kw">import</span> <span class="type">NanoStrategy</span>
+
+<span class="kw">class</span> <span class="type">MyStrategy</span>(<span class="type">NanoStrategy</span>):
+    <span class="kw">def</span> <span class="fn">choose_injection_point</span>(<span class="kw">self</span>, map_info):
+        <span class="cmt"># Devuelve la casilla de la cuadrícula donde aparece tu NanoAI.</span>
+        <span class="cmt"># Tiene que estar dentro de tu zona de inyección.</span>
+        <span class="kw">return</span> (<span class="num">0</span>, <span class="num">0</span>)   <span class="cmt"># por si acaso: la esquina de arriba a la izquierda de la zona</span>
+
+    <span class="kw">def</span> <span class="fn">what_to_do_next</span>(<span class="kw">self</span>, map_info, my_bots):
+        <span class="cmt"># Se llama una vez por turno. Dales órdenes a tus bots.</span>
+        <span class="kw">for</span> bot <span class="kw">in</span> my_bots:
+            <span class="kw">if</span> bot.type == <span class="str">"NanoAI"</span>:
+                bot.<span class="fn">stop</span>()
+</code></pre>
+
+<!-- ── 3. TURNO ─────────────────────────────────────────────────────────────── -->
+<h1 id="turn">3 — Cómo funciona un turno</h1>
+
+<p>Cada uno de los 1500 turnos ejecuta estas fases, en orden:</p>
+
+<table>
+  <thead><tr><th>#</th><th>Fase</th><th>Qué pasa</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">1</td><td><strong>Relojes</strong></td><td>Bajan las esperas de movimiento y las cuentas regresivas de autodestrucción.</td></tr>
+    <tr><td class="mono">2</td><td><strong>Movimiento</strong></td><td>Los bots con una ruta en curso avanzan una casilla (si su espera llegó a 0).</td></tr>
+    <tr><td class="mono">3</td><td><strong>Células blancas</strong></td><td>Los peligros del sistema inmunitario patrullan un paso y muerden al bot más cercano que tengan a su alcance, tuyo o enemigo.</td></tr>
+    <tr><td class="mono">4</td><td><strong>Estrategia</strong></td><td>Se llama a <code>what_to_do_next()</code> de cada jugador. Tienes <strong>50 ms</strong> de tiempo real; si te pasas, pierdes el turno.</td></tr>
+    <tr><td class="mono">5</td><td><strong>Acciones</strong></td><td>Se ejecutan las órdenes de la fase 4: construcciones, recolecciones, entregas, detenciones. <em>Las construcciones aparecen antes del combate</em>: un muro puesto este turno bloquea los disparos de este turno.</td></tr>
+    <tr><td class="mono">6</td><td><strong>Combate</strong></td><td>Se disparan las acciones <code>defend()</code>: los atacantes con línea de visión les hacen daño a sus blancos.</td></tr>
+    <tr><td class="mono">7</td><td><strong>Autodestrucción</strong></td><td>Se quitan los bots cuya cuenta regresiva llegó a 0.</td></tr>
+    <tr><td class="mono">8</td><td><strong>Puntos</strong></td><td>Los puntos se vuelven a calcular con el estado actual de los Habitas Points.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <div class="callout-title">El orden de las órdenes</div>
+  Si llamas a varios métodos de acción en el mismo bot en un turno, <strong>solo vale la última
+  llamada</strong>. Un <code>move_to()</code> seguido de <code>stop()</code> termina en que se
+  detiene.
+</div>
+
+<div class="callout info">
+  <div class="callout-title">El movimiento continúa solo</div>
+  <code>move_to(target)</code> es «disparar y olvidarse». El bot sigue caminando hacia
+  <em>target</em> en los turnos siguientes sin que vuelvas a dar la orden. Llama a
+  <code>stop()</code> para cancelar una ruta.
+</div>
+
+<!-- ── 4. EL MAPA ──────────────────────────────────────────────────────────────── -->
+<h1 id="map">4 — El mapa</h1>
+
+<h2>La cuadrícula</h2>
+<p>
+  Los mapas son cuadrículas rectangulares: cada archivo JSON de mapa declara su propio ancho y
+  alto. Cada casilla tiene una <strong>densidad</strong> que cambia cuántos turnos toma cruzarla:
+</p>
+
+<table>
+  <thead><tr><th>Densidad</th><th>Turnos para cruzar</th><th>Cómo se ve</th></tr></thead>
+  <tbody>
+    <tr><td><img src="../../assets/tiles/tile_low.png" alt="Casilla baja" class="tile-thumb"> <strong>Baja</strong> (Low)</td><td class="center">2</td><td>Tejido vivo rojo: la mayor parte del mapa</td></tr>
+    <tr><td><img src="../../assets/tiles/tile_medium.png" alt="Casilla media" class="tile-thumb"> <strong>Media</strong> (Medium)</td><td class="center">3</td><td>Tejido morado, más denso</td></tr>
+    <tr><td><img src="../../assets/tiles/tile_high.png" alt="Casilla alta" class="tile-thumb"> <strong>Alta</strong> (High)</td><td class="center">4</td><td>Violeta oscuro, con vetas de fibras</td></tr>
+    <tr><td><img src="../../assets/tiles/tile_bone.png" alt="Casilla de hueso" class="tile-thumb"> <strong>Hueso</strong> (Bone)</td><td class="center">∞</td><td>Crema pálido, no se puede cruzar</td></tr>
+  </tbody>
+</table>
+
+<h2>Torrentes sanguíneos</h2>
+<p>
+  <img src="../../assets/tiles/tile_stream.png" alt="Torrente sanguíneo" class="marker-thumb"> Los
+  glóbulos rojos que flotan por un canal muestran un torrente y su sentido. Algunas casillas
+  llevan una corriente con dirección. Moverse <em>a favor</em> del torrente cuesta
+  <strong>2 turnos menos</strong>; moverse <em>en contra</em> cuesta <strong>2 turnos más</strong>.
+  El costo mínimo siempre es 1.
+</p>
+
+<h2>Habitas Points</h2>
+<p>
+  <img src="../../assets/markers/habitas_neutral.png" alt="Habitas Point" class="marker-thumb"> Los
+  rombos dorados que giran despacio en el mapa; cuando alguien toma uno, toma el color de su dueño
+  (cyan o amber) y late. Poner una <strong>NanoNeedle</strong> en una de estas casillas la toma
+  para tu equipo y da puntos en cada turno (ver §6).
+</p>
+
+<h2>Nodos de AZN</h2>
+<p>
+  <img src="../../assets/markers/azn_node.png" alt="Nodo de AZN" class="marker-thumb"> Las esferas
+  verdes brillantes repartidas por el mapa (un nodo vacío se apaga hasta quedar como un anillo
+  tenue). Cada una tiene una cantidad de AZN. Se vacían cuando se recolectan y vuelven a crecer
+  despacio hasta su cantidad inicial (ver §6), así que conviene coordinar a tus recolectores antes
+  de que el enemigo los vacíe primero.
+</p>
+
+<h2>Zonas de inyección</h2>
+<p>
+  <img src="../../assets/markers/injection_zone.png" alt="Zona de inyección" class="marker-thumb"> Cada
+  jugador tiene una zona rectangular en una esquina del mapa, que se ve como un cuadrado teñido y
+  tenue. Ahí aparece tu NanoAI (en una casilla transitable al azar de la zona si la casilla que
+  elegiste resulta ser hueso), y para entregar AZN a tu banco hay que estar dentro de una de tus
+  zonas de inyección.
+</p>
+
+<h2>Células blancas (peligros)</h2>
+<p>
+  El cuerpo se defiende. Algunos mapas declaran <strong>células blancas</strong> que patrullan:
+  manchas pálidas que laten, dan vueltas por rutas fijas y muerden en cada turno al bot más
+  cercano (tuyo <em>o</em> enemigo) que tengan a su alcance. Tienen vida y los NanoCollectors las
+  pueden derribar; los NanoWalls bloquean su movimiento y los NanoBlockers las frenan.
+  <em>Bone Maze</em> tiene dos en sus pasillos, <em>Heart Chambers</em> tiene una que recorre su
+  circuito de torrente sanguíneo y otra que gira alrededor de la cámara central, y
+  <em>Immune Storm</em> tiene cinco: rodéalas, ciérrales el paso con muros, o elimínalas.
+</p>
+
+<h2>Los mapas que trae el juego</h2>
+<p>
+  En <code>maps/</code> vienen ocho mapas. Cada uno es un espejo (Cyan y Amber reciben el mismo
+  mapa, dado vuelta), y cada uno tiene un <strong>guion</strong>: el desafío para el que se
+  diseñó. Estrategias de referencia con estilos distintos juegan cada mapa cientos de veces, y
+  <code>tools/check_maps.py</code> revisa que el mapa de verdad se juegue como dice su guion
+  (<a href="map_design.html">cómo se revisan los mapas</a>). La pantalla New match muestra la
+  historia de cada mapa.
+</p>
+<figure>
+  <img src="../../assets/screens/maps.jpg" alt="Los ocho mapas que trae el juego" class="shot">
+  <figcaption>Arriba: Bone Maze, Heart Chambers, Marrow Junction, Spinal Canal. Abajo: Lymph Node, Immune Storm, Circulation, Starved Marrow. Los anillos punteados son puntos y nodos escondidos.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Mapa</th><th>Tamaño</th><th>El desafío</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">Bone Maze</td><td>50×50</td><td><strong>El laberinto esconde sus riquezas.</strong> Cada lado tiene un punto escondido y un nodo rico escondido en los pasillos de afuera. Los muros de hueso bloquean los disparos. <em>Explorar gana.</em></td></tr>
+    <tr><td class="mono">Heart Chambers</td><td>60×60</td><td><strong>Las cámaras laterales.</strong> Cuatro cámaras unidas por válvulas estrechas; las dos cámaras laterales no son de nadie y tienen un punto y un nodo rico cada una. +50 por turno por tener todos los puntos. <em>Salir gana; esconderse en casa pierde.</em></td></tr>
+    <tr><td class="mono">Marrow Junction</td><td>50×50</td><td><strong>Terreno abierto.</strong> Nada escondido, terreno abierto entre las bases, mucho AZN. <em>El mapa donde pelear rinde.</em></td></tr>
+    <tr><td class="mono">Spinal Canal</td><td>63×31</td><td><strong>El largo acarreo.</strong> Tres carriles largos; el AZN rico está en el medio, las bases y la mayoría de los puntos en los extremos. <em>Los atacantes llegan tarde; cada carga es una caminata larga.</em></td></tr>
+    <tr><td class="mono">Lymph Node</td><td>57×57</td><td><strong>La carrera de la expansión.</strong> Siete puntos, nodos chicos por todas partes, nodos ricos escondidos en los cuatro lóbulos, +60 por turno por tener todos los puntos. <em>Crecer rápido gana; pelear es perder el tiempo.</em></td></tr>
+    <tr><td class="mono">Immune Storm</td><td>51×51</td><td><strong>La tormenta.</strong> Cinco células blancas patrullan el medio alrededor de los nodos más ricos. <em>Defender tu terreno cerca de casa con un vigía y muros gana.</em></td></tr>
+    <tr><td class="mono">Circulation</td><td>61×61</td><td><strong>El corazón escondido.</strong> Un anillo de torrente sanguíneo alrededor de un núcleo amurallado; el punto del núcleo y cuatro nodos ricos están escondidos. +40 por turno por tener todos los puntos. <em>Piedra, papel o tijera: los exploradores les ganan a los constructores, los atacantes a los exploradores, y una defensa atrincherada a los atacantes.</em></td></tr>
+    <tr><td class="mono">Starved Marrow</td><td>41×41</td><td><strong>Hambre.</strong> Solo 80 de AZN para empezar, poco AZN que vuelve a crecer despacio, tres puntos. <em>Encontrar cada migaja gana; no hay AZN para una guerra.</em></td></tr>
+  </tbody>
+</table>
+
+<h2>Niebla de guerra</h2>
+<p>
+  El terreno siempre se ve. También los Habitas Points y los nodos de AZN, <strong>salvo los que un
+  mapa esconde</strong>: un punto o nodo escondido no está en tu <code>map_info</code> hasta que uno
+  de tus bots llega a <strong>5 casillas</strong> o menos de él, y desde ahí tu equipo lo conoce por
+  el resto de la partida (el otro equipo igual tiene que encontrarlo por su cuenta). Verlo desde
+  lejos no basta: alguien tiene que ir a mirar.
+</p>
+<p>
+  Los bots enemigos y las células blancas nunca aparecen gratis en el mapa: solo están en
+  <code>map_info.visible_enemies</code> / <code>map_info.hazards</code> mientras estén dentro del
+  <strong>radio de visión</strong> de al menos uno de tus bots vivos (cada bot ve al menos 2
+  casillas; el NanoAI ve 5; el NanoExplorer y el NanoIPCreator ven 30). Un NanoCollector puede
+  disparar a 12 casillas pero casi no ve más allá de sí mismo: acompaña a tus luchadores con un
+  Explorer que vigile, y deja uno cerca de tu aguja como torre de vigía, o la primera señal de un
+  ataque va a ser tu aguja perdiendo vida por algo invisible.
+</p>
+
+<!-- ── 5. BOTS ─────────────────────────────────────────────────────────────── -->
+<h1 id="bots">5 — Tipos de bot y sus datos</h1>
+
+<p>
+  Cada jugador empieza con un <strong>NanoAI</strong>. Todos los demás bots los construye el NanoAI
+  con el AZN de tu banco. Empiezas cada partida con <strong>150 de AZN</strong> (o lo que diga el
+  campo <code>starting_azn</code> del mapa, si lo tiene).
+</p>
+
+<figure>
+  <img src="../../assets/roster.png" alt="Los ocho tipos de bot, en cyan y amber" class="roster">
+  <figcaption>Los ocho tipos de bot tal como se ven en una partida, con el color de cada equipo</figcaption>
+</figure>
+<div class="bot-grid">
+
+  <div class="bot-card">
+    <div class="sprite-wrap"><img src="../../assets/bots/bot_nanoai.png" alt="Imagen del NanoAI"></div>
+    <h4>NanoAI</h4>
+    <div class="stat">Costo: <strong>aparece gratis</strong></div>
+    <div class="stat">Vida: <strong>20</strong></div>
+    <div class="stat">Visión: <strong>5</strong></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">
+      Tu unidad de mando. El único bot que puede usar <code>build()</code> para construir otros
+      bots. Si muere, no se pueden construir bots nuevos.
+    </p>
+  </div>
+
+  <div class="bot-card">
+    <div class="sprite-wrap"><img src="../../assets/bots/bot_nanocollector.png" alt="Imagen del NanoCollector"></div>
+    <h4>NanoCollector</h4>
+    <div class="stat">Costo: <strong>20 de AZN</strong></div>
+    <div class="stat">Vida: <strong>50</strong></div>
+    <div class="stat">Capacidad: <strong>20</strong></div>
+    <div class="stat">Entrega: <strong>5 por turno</strong></div>
+    <div class="stat">Daño: <strong>1–5</strong> (alcance 12)</div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">
+      Recolecta AZN de los nodos y lo entrega a las agujas, los contenedores o tu banco. El único
+      bot que puede disparar, pero ve tan poco que necesita a alguien que vigile para encontrar
+      blancos.
+    </p>
+  </div>
+
+  <div class="bot-card">
+    <div class="sprite-wrap"><img src="../../assets/bots/bot_nanocontainer.png" alt="Imagen del NanoContainer"></div>
+    <h4>NanoContainer</h4>
+    <div class="stat">Costo: <strong>25 de AZN</strong></div>
+    <div class="stat">Vida: <strong>60</strong></div>
+    <div class="stat">Capacidad: <strong>60</strong></div>
+    <div class="stat">Entrega: <strong>5 por turno</strong></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">
+      Almacén de gran capacidad. Sirve para juntar AZN antes de construir agujas.
+    </p>
+  </div>
+
+  <div class="bot-card">
+    <div class="sprite-wrap"><img src="../../assets/bots/bot_nanoneedle.png" alt="Imagen de la NanoNeedle"></div>
+    <h4>NanoNeedle</h4>
+    <div class="stat">Costo: <strong>40 de AZN</strong></div>
+    <div class="stat">Vida: <strong>150</strong></div>
+    <div class="stat">Capacidad: <strong>100</strong></div>
+    <div class="stat">Inmóvil: <strong>sí</strong></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">
+      Se pone sobre un Habitas Point para tomarlo. No se puede mover después de construida. Más
+      AZN adentro = más puntos por turno.
+    </p>
+  </div>
+
+  <div class="bot-card">
+    <div class="sprite-wrap"><img src="../../assets/bots/bot_nanoexplorer.png" alt="Imagen del NanoExplorer"></div>
+    <h4>NanoExplorer</h4>
+    <div class="stat">Costo: <strong>15 de AZN</strong></div>
+    <div class="stat">Vida: <strong>20</strong></div>
+    <div class="stat">Visión: <strong>30</strong></div>
+    <div class="stat">Inmune a la densidad: <strong>sí</strong></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">
+      Se mueve a la misma velocidad sin importar el terreno, y su visión de 30 es la vista de tu
+      equipo en la niebla: vigía para los luchadores, torre de vigía para las agujas.
+    </p>
+  </div>
+
+  <div class="bot-card">
+    <div class="sprite-wrap"><img src="../../assets/bots/bot_nanoblocker.png" alt="Imagen del NanoBlocker"></div>
+    <h4>NanoBlocker</h4>
+    <div class="stat">Costo: <strong>20 de AZN</strong></div>
+    <div class="stat">Vida: <strong>90</strong></div>
+    <div class="stat">Castigo al cruzarlo: <strong>+6 turnos</strong></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">
+      Parado en una casilla, le suma 6 turnos a cualquier enemigo que trate de pasar. Una buena
+      barricada en los pasos estrechos.
+    </p>
+  </div>
+
+  <div class="bot-card">
+    <div class="sprite-wrap"><img src="../../assets/bots/bot_nanowall.png" alt="Imagen del NanoWall"></div>
+    <h4>NanoWall</h4>
+    <div class="stat">Costo: <strong>25 de AZN</strong></div>
+    <div class="stat">Vida: <strong>100</strong></div>
+    <div class="stat">Se autodestruye: <strong>a los 50 turnos</strong></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">
+      Bloquea por completo el movimiento enemigo <em>y los disparos enemigos</em> que pasan por su
+      casilla (regla de la línea de visión). Es temporal: se autodestruye después de 50 turnos,
+      así que conviene ponerlo para reaccionar y no como algo permanente.
+    </p>
+  </div>
+
+  <div class="bot-card">
+    <div class="sprite-wrap"><img src="../../assets/bots/bot_nanoipcreator.png" alt="Imagen del NanoIPCreator"></div>
+    <h4>NanoIPCreator</h4>
+    <div class="stat">Costo: <strong>30 de AZN</strong></div>
+    <div class="stat">Vida: <strong>20</strong></div>
+    <div class="stat">Visión: <strong>30</strong></div>
+    <div class="stat">Se autodestruye: <strong>a los 500 turnos</strong></div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">
+      Usa <code>open_ip()</code> para crear un nuevo punto de inyección donde está: útil para
+      depósitos de abastecimiento a mitad del mapa.
+    </p>
+  </div>
+
+</div>
+
+<h2 id="bot-programming">Programar cada bot</h2>
+
+<p>
+  Todo lo de abajo se maneja desde <code>what_to_do_next(map_info, my_bots)</code>, que se llama
+  una vez por turno. Cada bot acepta <strong>una acción por turno: gana la última llamada</strong>
+  (llamar a <code>move_to()</code> y después a <code>defend()</code> en el mismo bot en el mismo
+  turno deja solo el <code>defend()</code>). Es seguro (y lo normal) repetir la misma orden en cada
+  turno: <code>move_to()</code> guarda la ruta que calculó, y un
+  <code>collect_from()</code>/<code>transfer_to()</code> simplemente sigue a 5 de AZN por turno.
+</p>
+
+<div class="callout info">
+  <div class="callout-title">La regla de oro de la logística</div>
+  <code>collect_from()</code> y <code>transfer_to()</code> solo funcionan cuando el bot está
+  <strong>parado sobre la casilla</strong>: sobre el nodo de AZN, sobre la casilla de la aguja,
+  sobre la casilla del contenedor. No se puede recolectar ni alimentar a distancia: primero camina
+  hasta ahí (<code>move_to</code>), y después da la orden en cada turno hasta terminar.
+</div>
+
+<h3>NanoAI: el constructor</h3>
+<p>
+  Aparece gratis en la casilla que devuelve tu <code>choose_injection_point()</code>. Es el
+  <em>único</em> bot cuyo <code>build(bot_type, at_position)</code> funciona, y la casilla donde se
+  construye tiene que estar <strong>exactamente a 1 casilla</strong> (distancia Manhattan 1) y ser
+  transitable. El costo se paga de tu banco en el momento en que la construcción funciona, y el bot
+  nuevo existe <em>ese mismo turno</em>: las construcciones se resuelven antes del combate, y eso
+  es lo que hace posibles los muros de reacción (ver NanoWall). Si el NanoAI muere nunca más puedes
+  construir, y con una visión de solo 5 casi no ve: mantenlo lejos de las peleas.
+</p>
+<pre><code><span class="cmt"># Construye un recolector en cualquier casilla libre al lado del AI.</span>
+ai = <span class="kw">next</span>(b <span class="kw">for</span> b <span class="kw">in</span> my_bots <span class="kw">if</span> b.type == <span class="str">"NanoAI"</span>)
+<span class="kw">if</span> map_info.azn_bank &gt;= <span class="num">20</span>:
+    x, y = ai.position
+    <span class="kw">for</span> nx, ny <span class="kw">in</span> ((x+<span class="num">1</span>,y), (x-<span class="num">1</span>,y), (x,y+<span class="num">1</span>), (x,y-<span class="num">1</span>)):
+        cell = map_info.<span class="fn">get_cell</span>(nx, ny)
+        <span class="kw">if</span> cell <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and not</span> cell.is_bone:
+            ai.<span class="fn">build</span>(<span class="str">"NanoCollector"</span>, (nx, ny))
+            <span class="kw">break</span>
+</code></pre>
+
+<h3>NanoExplorer: los ojos</h3>
+<p>
+  Dos habilidades, las dos pasivas. <strong>Inmunidad a la densidad</strong>: paga el costo mínimo
+  de movimiento por tejido bajo, medio y alto por igual (el hueso lo sigue deteniendo, y los
+  torrentes sanguíneos lo siguen empujando), así que cruza el mapa mucho más rápido que cualquier
+  otro bot. <strong>Visión de 30</strong>: con niebla de guerra, <code>map_info.visible_enemies</code>
+  y <code>map_info.hazards</code> solo tienen lo que está dentro del radio de visión de algún bot
+  tuyo, y con visión de 30 el Explorer <em>es</em> ese radio. Todos los demás ven entre 2 y 5. Dos
+  patrones que funcionan: el <em>explorador que barre</em> (va y viene entre la esquina enemiga y
+  el centro del mapa, pasándoles blancos a tus recolectores) y la <em>torre de vigía</em>
+  (estacionado en tu aguja, para ver a los atacantes a 30 casillas antes de que puedan disparar a
+  12).
+</p>
+<pre><code><span class="cmt"># Torre de vigía: estaciónate en la aguja; barre solo mientras no haya nada que cuidar.</span>
+<span class="kw">if</span> needle <span class="kw">is not</span> <span class="kw">None</span>:
+    explorer.<span class="fn">move_to</span>(needle.position)      <span class="cmt"># hace guardia, ilumina 30 casillas</span>
+<span class="kw">else</span>:
+    explorer.<span class="fn">move_to</span>(sweep_target)          <span class="cmt"># explora hasta que exista la aguja</span>
+</code></pre>
+
+<h3>NanoCollector: el trabajador (y la única arma)</h3>
+<p>
+  La economía y el ejército en un solo cuerpo de 20 de AZN. <strong>Recolectar</strong>: párate
+  sobre un nodo de AZN y usa <code>collect_from(node.position)</code>: 5 de AZN por turno a su
+  bodega de 20. <strong>Entregar</strong>: párate en la casilla del bot que recibe y usa
+  <code>transfer_to(that_cell)</code>: 5 de AZN por turno a cualquier bot amigo con espacio
+  (aguja, contenedor, incluso otro recolector); o párate dentro de cualquiera de tus zonas de
+  inyección y usa <code>transfer_to(bot.position)</code> para depositar en tu <em>banco</em> (que
+  es lo que paga las construcciones). <strong>Pelear</strong>:
+  <code>defend(enemy_position)</code> dispara a esa casilla exacta: alcance 12 (distancia en línea
+  recta), entre 1 y 5 de daño al azar, lo bloquean el hueso y cualquier NanoWall vivo en la línea
+  de fuego. También mata células blancas. Recuerda que casi no ve: solo puede dispararle a lo que
+  ve un compañero (un Explorer).
+</p>
+<pre><code><span class="cmt"># Prioridad: disparar a lo visible &gt; entregar una carga llena &gt; seguir recolectando.</span>
+<span class="kw">if</span> map_info.visible_enemies:
+    target = map_info.visible_enemies[<span class="num">0</span>]   <span class="cmt"># diccionario: {"id", "type", "position", "hp"}</span>
+    <span class="kw">if</span> <span class="fn">dist</span>(collector.position, target[<span class="str">"position"</span>]) &lt;= <span class="num">12</span>:
+        collector.<span class="fn">defend</span>(target[<span class="str">"position"</span>])
+<span class="kw">elif</span> collector.azn &gt;= <span class="num">15</span> <span class="kw">and</span> needle <span class="kw">is not</span> <span class="kw">None</span>:
+    <span class="kw">if</span> collector.position == needle.position:
+        collector.<span class="fn">transfer_to</span>(needle.position)   <span class="cmt"># alimenta 5 por turno</span>
+    <span class="kw">else</span>:
+        collector.<span class="fn">move_to</span>(needle.position)
+<span class="kw">elif</span> nearest_node <span class="kw">is not</span> <span class="kw">None</span>:
+    <span class="kw">if</span> collector.position == nearest_node.position:
+        collector.<span class="fn">collect_from</span>(nearest_node.position)
+    <span class="kw">else</span>:
+        collector.<span class="fn">move_to</span>(nearest_node.position)
+</code></pre>
+
+<h3>NanoContainer: el camión cisterna</h3>
+<p>
+  Tres veces la bodega de un recolector (60 de AZN) por 25 de AZN, pero sin arma. Entrega al mismo
+  ritmo (5 por turno) y hasta puede recolectar de los nodos, despacio. Su trabajo de verdad es la
+  <strong>posta</strong>: en mapas donde el AZN está lejos de tu aguja, los recolectores llenan un
+  contenedor estacionado a mitad de camino (párate en su casilla y usa <code>transfer_to</code>), y
+  el contenedor lleva 60 de una vez a la aguja: menos viajes largos de ida y vuelta, más tiempo
+  recolectando. Mira <code>strategies/example_container.py</code> para el patrón completo en dos
+  etapas.
+</p>
+
+<h3>NanoNeedle: el puntaje</h3>
+<p>
+  El único bot que gana puntos. Constrúyela <em>directamente sobre</em> un Habitas Point (lleva al
+  AI al lado del punto y usa <code>build("NanoNeedle", point)</code>): nunca más se puede mover. En
+  cada turno que está ahí ganas <strong>5 puntos</strong> si está vacía, o
+  <strong>20 + 2 × el AZN que tiene</strong> cuando tiene algo, así que alimentarla es todo el
+  juego: 40 de AZN adentro = 100 puntos <em>por turno</em>. La aguja gasta 1 de AZN cada 10 turnos,
+  así que hay que seguir alimentándola. Si la aguja muere, esos puntos se cortan el mismo turno y
+  el punto queda libre para cualquiera de los dos. Una aguja por punto: construir sobre un punto
+  ocupado falla (<code>habitas_occupied</code>: vale el primero que lo toma). Con 150 de vida
+  aguanta unos 50 turnos de fuego concentrado, y ese es tu tiempo para reaccionar.
+</p>
+
+<h3>NanoIPCreator: la tubería</h3>
+<p>
+  Llévalo a cualquier parte y llama a <code>open_ip()</code>: aparece un nuevo punto de inyección
+  <strong>permanente</strong> de 1×1 donde está. Los puntos de inyección son donde los recolectores
+  depositan en el banco (el presupuesto para construir), así que un depósito al lado de un grupo de
+  nodos ricos convierte un viaje de 20 turnos a casa en un salto de 2. El depósito dura más que su
+  creador (el bot se autodestruye después de 500 turnos; el punto queda). Su visión de 30 lo hace
+  un explorador aceptable mientras camina. Llamar a <code>open_ip()</code> dos veces desde la misma
+  casilla no hace daño: un depósito por lugar.
+</p>
+<pre><code><span class="cmt"># Un depósito en el grupo de AZN lejano, y después depositar ahí en vez de caminar a casa.</span>
+<span class="kw">if</span> ip_creator.position == depot_spot:
+    ip_creator.<span class="fn">open_ip</span>()
+<span class="kw">else</span>:
+    ip_creator.<span class="fn">move_to</span>(depot_spot)
+</code></pre>
+
+<h3>NanoBlocker: la barricada</h3>
+<p>
+  Nada más que 90 de vida y una regla: cualquier bot <em>enemigo</em> que se mueva por su casilla
+  paga <strong>6 turnos más</strong>; las células blancas que tratan de pisarla también se frenan.
+  Al tráfico amigo no le afecta. Estaciónalo en la entrada de un pasillo, en la válvula de un
+  torrente o en el único hueco de un muro de hueso, y usa <code>stop()</code>. Es barato (20 de
+  AZN), permanente, y se combina de maravilla con el terreno por donde el enemigo tiene que pasar
+  sí o sí: seis turnos más bajo las armas de tus recolectores suelen ser fatales.
+</p>
+
+<h3>NanoWall: el escudo</h3>
+<p>
+  Una barrera de 100 de vida que <strong>bloquea el movimiento enemigo</strong> por su casilla,
+  <strong>bloquea todos los disparos</strong> cuya línea de fuego la cruza (también los tuyos: ojo
+  con tus propios recolectores), y frena a las células blancas. Se desmorona después de
+  <strong>50 turnos</strong>, y por eso las fortificaciones fijas son un pozo sin fondo (unos 0,5 de
+  AZN por turno de mantención por muro, contra una economía típica de unos 0,25 por turno). El
+  patrón que gana es el de <em>reacción</em>: deja un Explorer de torre de vigía en la aguja, y en
+  el turno en que se ve a un atacante, haz que el NanoAI ponga un muro justo en la línea de fuego:
+  las construcciones se resuelven <em>antes</em> que los ataques, así que el muro le gana al
+  disparo ese mismo turno. <code>strategies/example_defense.py</code> muestra el patrón completo
+  (alargó un asedio perdido del turno 630 a más allá del 1050).
+</p>
+<pre><code><span class="cmt"># Muro de reacción: la casilla entre la aguja y el atacante que se vio.</span>
+threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.position)  <span class="cmt"># diccionario de visible_enemies</span>
+<span class="kw">if</span> threat <span class="kw">is not</span> <span class="kw">None</span> <span class="kw">and</span> map_info.azn_bank &gt;= <span class="num">25</span>:
+    tx, ty = threat[<span class="str">"position"</span>]
+    wx = needle.position[<span class="num">0</span>] + <span class="fn">sign</span>(tx - needle.position[<span class="num">0</span>])
+    wy = needle.position[<span class="num">1</span>] + <span class="fn">sign</span>(ty - needle.position[<span class="num">1</span>])
+    ai.<span class="fn">build</span>(<span class="str">"NanoWall"</span>, (wx, wy))   <span class="cmt"># aparece antes de que se resuelva el disparo enemigo</span>
+</code></pre>
+
+<h2>Reglas para construir</h2>
+<ul>
+  <li>Solo el <strong>NanoAI</strong> puede construir.</li>
+  <li>La casilla donde se construye tiene que estar <strong>exactamente a 1 casilla</strong> (distancia Manhattan = 1) del NanoAI.</li>
+  <li>La casilla tiene que ser transitable (no hueso, ni ocupada por un NanoWall enemigo).</li>
+  <li>El AZN se descuenta de tu banco de inmediato; el bot nuevo aparece el mismo turno.</li>
+</ul>
+
+<!-- ── 6. PUNTAJE ─────────────────────────────────────────────────────────── -->
+<h1 id="scoring">6 — Puntaje</h1>
+
+<p>
+  En cada turno cada lado gana puntos con sus agujas vivas, y los puntos <strong>se suman durante
+  toda la partida</strong>. La partida termina después del turno 1500 (o cuando a un lado no le
+  quedan bots), y gana el total más alto. Si un lado queda eliminado, gana el lado que sigue en
+  pie, tenga los puntos que tenga.
+</p>
+
+<div class="formula">
+  Puntos por punto =
+  <span style="color:var(--accent)">20 + 2 × AZN guardado</span>
+  &nbsp;(cuando el AZN es &gt; 0)<br>
+  <span style="font-size:14px;color:var(--muted)">o 5 si la aguja está plantada pero no tiene AZN</span>
+</div>
+
+<p>
+  Algunos mapas también declaran un <strong>bono por tenerlos todos</strong>
+  (<code>map_info.bonus_hold_all</code>, que se muestra en el marcador de la ventana de la
+  partida): puntos extra <em>en cada turno</em> mientras un solo jugador tenga <em>todos</em> los
+  Habitas Points del mapa. Como todo el puntaje, no tiene memoria: pierdes un punto y el bono se
+  corta el mismo turno. Heart Chambers viene con +50 por turno: ahí controlar todo el mapa vale el
+  doble que cinco agujas repartidas a secas, pero tienes que mantener vivas las cinco a la vez para
+  cobrarlo.
+</p>
+
+<table>
+  <thead><tr><th>Situación</th><th>Puntos por turno</th></tr></thead>
+  <tbody>
+    <tr><td>NanoNeedle sobre un Habitas Point, 0 de AZN</td><td class="center">5</td></tr>
+    <tr><td>NanoNeedle sobre un Habitas Point, 10 de AZN</td><td class="center">40</td></tr>
+    <tr><td>NanoNeedle sobre un Habitas Point, 50 de AZN</td><td class="center">120</td></tr>
+    <tr><td>NanoNeedle sobre un Habitas Point, 100 de AZN (llena)</td><td class="center">220</td></tr>
+    <tr><td>Sin aguja (punto libre)</td><td class="center">0</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <div class="callout-title">El cuerpo está vivo</div>
+  Una aguja con AZN <strong>gasta 1 de AZN cada 10 turnos</strong>, así que una aguja sin alimentar
+  vuelve de a poco a 5 puntos por turno. Entrega cargas chicas seguido (5 de AZN a la vez le gana a
+  esperar a tener 20). Los nodos de AZN <strong>vuelven a crecer</strong> 1 cada 10 turnos hasta su
+  cantidad inicial, así que vale la pena volver a un nodo vaciado. Una aguja destruida deja de
+  sumar ese mismo turno: apúrate a volver a plantar. Los mapas pueden cambiar los dos ritmos
+  (<code>map_info.dose_every</code>, <code>map_info.regrow_every</code>; Starved Marrow se recupera
+  cada 25 turnos).
+</div>
+
+<div class="callout info">
+  <div class="callout-title">Vale el primero que lo toma</div>
+  Construir una NanoNeedle sobre un punto que ya tiene una aguja viva falla con un evento
+  <code>habitas_occupied</code>: no puedes poner una segunda aguja sobre un punto ocupado. Para
+  quitarle un punto al enemigo, primero destruye su aguja; el punto queda libre en el momento en
+  que muere.
+</div>
+
+<div class="callout info">
+  <div class="callout-title">Empates en el puntaje final</div>
+  Si los dos jugadores tienen el mismo total en el turno 1500, primero decide quién tiene más bots
+  vivos, y después quién tiene más AZN en el banco. Si después de eso sigue todo empatado, gana el
+  jugador 1 por convención; en la práctica, eso solo pasa en una partida totalmente simétrica.
+</div>
+
+<!-- ── 7. API ──────────────────────────────────────────────────────────────── -->
+<h1 id="api">7 — Referencia completa de la API</h1>
+
+<div class="callout info">
+  <div class="callout-title">¿Escribes tu estrategia con un asistente de IA?</div>
+  Pásale <code>docs/STRATEGY_API.md</code> (o la versión en español,
+  <code>docs/es/STRATEGY_API.md</code>): un solo archivo de texto simple con la API completa y un
+  ejemplo comprobado que funciona, escrito para que un LLM no pueda inventarse otra. Pega el
+  contenido del archivo en el chat en vez de un enlace (esta guía con estilos es para ojos humanos;
+  los LLM leen la especificación en markdown de forma mucho más confiable). La misma referencia,
+  como página, está en <a href="strategy_api.html">la API de estrategias</a>.
+</div>
+
+<h2>NanoStrategy: tu clase</h2>
+
+<p>Hereda de <code>nanobot.api.nano_strategy.NanoStrategy</code>.</p>
+
+<table>
+  <thead><tr><th>Método</th><th>Se llama</th><th>Devuelve</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>choose_injection_point(map_info)</code></td>
+      <td>Una vez, antes del turno 1</td>
+      <td>una tupla <code>(x, y)</code>: la casilla donde apareces, dentro de tu zona</td>
+    </tr>
+    <tr>
+      <td><code>what_to_do_next(map_info, my_bots)</code></td>
+      <td>En cada turno</td>
+      <td><code>None</code>: las órdenes se dan con los métodos de <code>BotProxy</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>BotProxy: leer tus bots, darles órdenes</h2>
+
+<p>Cada elemento de <code>my_bots: list[BotProxy]</code> es un <code>BotProxy</code>.</p>
+
+<h3>Propiedades (solo lectura)</h3>
+<table>
+  <thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>int</td><td>Identificador único del bot (el mismo en todos los turnos)</td></tr>
+    <tr><td><code>type</code></td><td>str</td><td><code>"NanoAI"</code>, <code>"NanoCollector"</code>, etc.</td></tr>
+    <tr><td><code>position</code></td><td>tuple[int, int]</td><td>La casilla actual (x, y)</td></tr>
+    <tr><td><code>hp</code></td><td>int</td><td>La vida actual</td></tr>
+    <tr><td><code>max_hp</code></td><td>int</td><td>La vida máxima</td></tr>
+    <tr><td><code>azn</code></td><td>int</td><td>El AZN que lleva ahora</td></tr>
+    <tr><td><code>is_alive</code></td><td>bool</td><td>False cuando la vida llega a 0</td></tr>
+    <tr><td><code>is_moving</code></td><td>bool</td><td>True si está a mitad de un paso (con la espera de movimiento activa)</td></tr>
+    <tr><td><code>has_path</code></td><td>bool</td><td>True si tiene un destino en curso</td></tr>
+  </tbody>
+</table>
+
+<h3>Métodos de acción</h3>
+<table>
+  <thead><tr><th>Método</th><th>Descripción</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>move_to(target: tuple[int, int])</code></td>
+      <td>Busca un camino hacia <em>target</em> y sigue moviéndose hasta llegar o hasta que se cancele.</td>
+    </tr>
+    <tr>
+      <td><code>stop()</code></td>
+      <td>Borra la ruta en curso. El bot se detiene en su casilla actual el turno siguiente.</td>
+    </tr>
+    <tr>
+      <td><code>collect_from(source_position: tuple[int, int])</code></td>
+      <td>Recolecta AZN del nodo en <em>source_position</em>. El bot tiene que estar en esa casilla.</td>
+    </tr>
+    <tr>
+      <td><code>transfer_to(target_position: tuple[int, int])</code></td>
+      <td>Entrega AZN a cualquier bot amigo con espacio en <em>target_position</em> (una NanoNeedle o un NanoContainer; el bot tiene que estar en la casilla), o lo devuelve a tu banco de AZN si el bot está dentro de una de tus zonas de inyección. Las cadenas de postas (recolector → contenedor → aguja) usan esta misma llamada en cada tramo.</td>
+    </tr>
+    <tr>
+      <td><code>build(bot_type: str, at_position: tuple[int, int])</code></td>
+      <td>Solo NanoAI. Construye un bot nuevo en <em>at_position</em> (a 1 casilla). Descuenta el costo del banco.</td>
+    </tr>
+    <tr>
+      <td><code>defend(enemy_position: tuple[int, int])</code></td>
+      <td>Ataca al bot enemigo (o a la célula blanca) en <em>enemy_position</em> si está a su alcance <em>y</em> en la línea de visión: el hueso y los NanoWalls vivos (de cualquiera, también los tuyos) bloquean el disparo. Un disparo por turno; repite la orden en cada turno para seguir disparando.</td>
+    </tr>
+    <tr>
+      <td><code>open_ip()</code></td>
+      <td>Solo NanoIPCreator. Registra la casilla actual como un nuevo punto de inyección.</td>
+    </tr>
+    <tr>
+      <td><code>self_destruct()</code></td>
+      <td>Quita al bot del juego de inmediato.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>MapInfo: la foto del mapa</h2>
+
+<table>
+  <thead><tr><th>Propiedad / método</th><th>Tipo</th><th>Descripción</th></tr></thead>
+  <tbody>
+    <tr><td><code>size</code></td><td>tuple[int, int]</td><td>El tamaño del mapa (ancho, alto)</td></tr>
+    <tr><td><code>turn</code></td><td>int</td><td>El número de turno actual (1–1500)</td></tr>
+    <tr><td><code>azn_bank</code></td><td>int</td><td>Tu presupuesto actual de AZN para construir</td></tr>
+    <tr><td><code>bonus_hold_all</code></td><td>int</td><td>Puntos extra por turno por tener todos los Habitas Points de este mapa (0 = sin bono); ver §6 Puntaje</td></tr>
+    <tr><td><code>dose_every</code></td><td>int</td><td>Una aguja alimentada gasta 1 de AZN cada esta cantidad de turnos (0 = nunca)</td></tr>
+    <tr><td><code>regrow_every</code></td><td>int</td><td>Cada nodo recupera 1 de AZN cada esta cantidad de turnos (0 = nunca)</td></tr>
+    <tr><td><code>habitas_points</code></td><td>list[HabitasPointInfo]</td><td>Los Habitas Points que conoces (todos, salvo los escondidos que tu equipo todavía no encuentra) y su estado</td></tr>
+    <tr><td><code>azn_nodes</code></td><td>list[AZNNodeInfo]</td><td>Los nodos de AZN que conoces (la misma regla) y cuánto les queda</td></tr>
+    <tr><td><code>visible_enemies</code></td><td>list[dict]</td><td>Los bots enemigos dentro del radio de visión de alguno de tus bots: <code>{id, type, position, hp}</code>; ver §4 Niebla de guerra</td></tr>
+    <tr><td><code>hazards</code></td><td>list[dict]</td><td>Las células blancas dentro de tus radios de visión: <code>{id, position, hp}</code></td></tr>
+    <tr><td><code>get_cell(x, y) -&gt; CellInfo | None</code></td><td>CellInfo</td><td>Los datos del terreno de una casilla, o <code>None</code> si está fuera del mapa</td></tr>
+  </tbody>
+</table>
+
+<h2>HabitasPointInfo</h2>
+<table>
+  <thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead>
+  <tbody>
+    <tr><td><code>position</code></td><td>tuple[int, int]</td><td>La casilla de este punto</td></tr>
+    <tr><td><code>owner_id</code></td><td>int</td><td>Tu número de jugador si es tuyo, −1 si está libre, el número del enemigo si es suyo</td></tr>
+    <tr><td><code>azn_stored</code></td><td>int</td><td>El AZN que tiene ahora la aguja (0 si está libre)</td></tr>
+  </tbody>
+</table>
+
+<h2>AZNNodeInfo</h2>
+<table>
+  <thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead>
+  <tbody>
+    <tr><td><code>position</code></td><td>tuple[int, int]</td><td>La casilla del nodo</td></tr>
+    <tr><td><code>quantity</code></td><td>int</td><td>El AZN que le queda (0 = vacío)</td></tr>
+    <tr><td><code>max_quantity</code></td><td>int</td><td>Hasta dónde vuelve a crecer</td></tr>
+  </tbody>
+</table>
+
+<h2>CellInfo</h2>
+<table>
+  <thead><tr><th>Propiedad</th><th>Tipo</th><th>Descripción</th></tr></thead>
+  <tbody>
+    <tr><td><code>position</code></td><td>tuple[int, int]</td><td>Las coordenadas de esta casilla</td></tr>
+    <tr><td><code>density</code></td><td>Density</td><td>LOW, MEDIUM, HIGH o BONE</td></tr>
+    <tr><td><code>stream_direction</code></td><td>StreamDir</td><td>NONE, NORTH, SOUTH, EAST o WEST</td></tr>
+    <tr><td><code>is_bone</code></td><td>bool</td><td>Atajo: true si no se puede pasar</td></tr>
+  </tbody>
+</table>
+
+<!-- ── 8. RECORRIDO DEL EJEMPLO ─────────────────────────────────────────────── -->
+<h1 id="example">8 — Recorrido: example_strategy_v2</h1>
+
+<p>
+  <code>strategies/example_strategy.py</code> es el punto de partida mínimo: lleva al NanoAI al
+  Habitas Point más cercano, planta una NanoNeedle, construye un recolector para alimentar esa
+  aguja y gasta el AZN que le sobra en agujas en otros puntos libres. Sin defensa, sin explorar: les
+  gana a algunas demostraciones en algunos mapas y pierde contra la mayoría.
+  <code>strategies/example_strategy_v2.py</code> le agrega defensa al ciclo económico en unas 130
+  líneas. Esto es lo que hace, turno por turno:
+</p>
+
+<table>
+  <thead><tr><th>Fase</th><th>Lo que hace la estrategia</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Turno 1</td>
+      <td>El NanoAI construye un NanoCollector en una casilla de al lado (cuesta 20 de AZN, el banco queda en 130).</td>
+    </tr>
+    <tr>
+      <td>Turnos 2–N</td>
+      <td>El NanoAI camina hacia el Habitas Point libre más cercano y se detiene a 1 casilla. Mientras tanto, el recolector va al nodo de AZN más cercano y empieza a llenarse.</td>
+    </tr>
+    <tr>
+      <td>Turno M</td>
+      <td>Cuando el NanoAI está a 1 casilla del destino y hay al menos 40 de AZN en el banco, construye una NanoNeedle directamente sobre el punto (cuesta 40 de AZN).</td>
+    </tr>
+    <tr>
+      <td>Turno M en adelante</td>
+      <td>El recolector lleva AZN de los nodos a la NanoNeedle. Cuando todos los nodos están vacíos, entrega lo que lleva y se detiene.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  El resultado: un Habitas Point tomado, que da entre 5 y 220 puntos por turno según cuánto AZN
+  junte la aguja antes de que se acaben los recursos.
+</p>
+
+<div class="callout">
+  <div class="callout-title">Un límite conocido de la estrategia de ejemplo</div>
+  Solo toma <em>un</em> Habitas Point. Una estrategia competitiva debería tomar varios puntos y,
+  quizás, disputar los puntos del enemigo.
+</div>
+
+<h2>Más allá del recorrido: una demostración por mecánica</h2>
+<div class="callout info">
+  <div class="callout-title">¿Prefieres armarla tú?</div>
+  El <a href="tutorial.html">tutorial</a> te lleva de «planta una aguja» a una estrategia que le
+  gana a un agresor, en cuatro etapas que puedes ejecutar, con el puntaje medido en cada paso (de la
+  etapa 1 a la 2 el puntaje se multiplica por 43; la etapa 3 te lleva de 0 de 24 a 20 de 24 contra
+  <code>example_combat</code>).
+</div>
+
+<p>
+  <code>strategies/</code> trae siete estrategias completas más, que se pueden ejecutar: cada una
+  es una demostración enfocada de una mecánica que el recorrido no toca. Léelas en este orden y
+  habrás visto cada tipo de bot y cada acción en uso real (están comentadas en inglés):
+</p>
+<ul>
+  <li><code>example_explorer.py</code>: la inmunidad a la densidad del NanoExplorer: cruza el mapa
+      al costo mínimo parejo mientras todo lo demás avanza a duras penas por el tejido.</li>
+  <li><code>example_container.py</code>: una posta de AZN en dos etapas: recolector → contenedor →
+      aguja, que corta a la mitad el viaje de ida y vuelta del recolector.</li>
+  <li><code>example_defense.py</code>: un Explorer de torre de vigía estacionado en la aguja, más
+      muros <em>de reacción</em>: en el momento en que se ve a un atacante, el NanoAI pone un
+      NanoWall en la línea de fuego (las construcciones se resuelven antes del combate, así que el
+      muro le gana al disparo).</li>
+  <li><code>example_combat.py</code>: artillería + observador adelantado: un recolector luchador
+      que sigue a un Explorer vigía, porque en la niebla un luchador puede disparar a 12 casillas
+      pero casi no ve más allá de 2.</li>
+  <li><code>example_ip_creator.py</code>: <code>open_ip()</code> abre un punto de inyección
+      adelantado para que un recolector del otro lado del mapa pueda depositar ahí mismo.</li>
+  <li><code>example_full_roster.py</code>: la <em>economía ambiciosa</em>: toma y alimenta
+      <strong>dos</strong> Habitas Points para ganarle a una sola aguja fortificada (el doble de la
+      base de 20 puntos). A propósito tiene poca defensa, así que un agresor puede castigarla por
+      estar repartida: ese costo es justamente lo que muestra.</li>
+</ul>
+
+<p>
+  Esas demostraciones también forman un <strong>piedra, papel o tijera</strong>, medido en 48
+  partidas por pareja (8 mapas × 3 semillas × los dos lados): no hay un plan que sea el mejor:
+</p>
+<div class="formula" style="font-size:15px">
+  la agresión (<span style="color:var(--red)">combat</span>) &nbsp;le gana a&nbsp;
+  la economía ambiciosa (<span style="color:var(--accent)">full_roster</span>) &nbsp;que le gana a&nbsp;
+  la defensa atrincherada (<span style="color:var(--accent2)">defense</span>) &nbsp;que le gana a&nbsp;
+  la agresión
+  <br><span style="font-size:13px;color:var(--muted)">45/48 · 39/48 · 39/48</span>
+</div>
+<p style="font-size:13px;color:var(--muted)">
+  Elige un estilo y cubre su debilidad. Una economía pura sin defensa le gana a
+  <code>example_combat</code> 2 veces de 24; agregarle el reflejo de defensa de reacción
+  (<code>nanobot/api/reactive_defense.py</code>) lo da vuelta a 20 de 24.
+</p>
+
+<!-- ── 9. CONSEJOS ─────────────────────────────────────────────────────────────── -->
+<h1 id="tips">9 — Consejos de estrategia</h1>
+
+<h2>Lo básico de la economía</h2>
+<ul>
+  <li>El banco inicial es de 150 de AZN. Un NanoCollector (20) + una NanoNeedle (40) cuestan 60, y quedan 90 de AZN para expandirse.</li>
+  <li>Usa varios recolectores en paralelo: uno va a buscar AZN mientras otro vuelve a entregar.</li>
+  <li>Un NanoContainer (capacidad de 60 de AZN, cuesta 25) reparte el costo de los viajes de entrega: sirve cuando el nodo de AZN más cercano está lejos de la aguja.</li>
+  <li>Devuelve AZN a tu banco si necesitas construir mientras tu recolector lo lleva encima: <code>transfer_to()</code> dentro de tu zona de inyección lo deposita.</li>
+</ul>
+
+<h2>Velocidad y rutas</h2>
+<ul>
+  <li>Las casillas de torrente sanguíneo que corren <em>hacia</em> tu destino bajan el costo de cruzarlas hasta 1 turno: planifica rutas por corrientes a tu favor.</li>
+  <li>Un NanoExplorer ignora por completo el castigo de la densidad. Úsalo para explorar el mapa desde el turno 1 y guarda cómo es el terreno.</li>
+  <li><code>move_to()</code> recalcula la ruta solo cuando cambia el destino. Repetir el mismo destino en cada turno es barato (se reutiliza la ruta guardada).</li>
+</ul>
+
+<h2>Tomar Habitas Points</h2>
+<ul>
+  <li>Trata de plantar una aguja <em>antes</em> de que se agoten los nodos de AZN: 5 puntos por turno igual es mejor que 0.</li>
+  <li>Más agujas suman más: cuatro puntos a 5 por turno (20 en total) le ganan a un punto a 5 por turno, y cada una sube mucho cuando la alimentas.</li>
+  <li>Una aguja enemiga se puede destruir haciéndole suficiente daño con <code>defend()</code> desde un NanoCollector (que tiene alcance 12 y un daño máximo de 5).</li>
+</ul>
+
+<h2>Defensa</h2>
+<ul>
+  <li>Un NanoWall bloquea los <em>disparos</em> además del movimiento. El patrón que se puede pagar es el de reacción: deja un Explorer de torre de vigía en tu aguja, y cuando vea a un atacante, construye un muro en la casilla de la línea de fuego que está del lado de la aguja: las construcciones se resuelven antes del combate, así que el muro se levanta antes de que llegue el disparo.</li>
+  <li>No trates de mantener vivo un anillo de muros permanente: a 25 de AZN por cada 50 turnos de vida por casilla, la mantención supera a cualquier economía de recolectores. Gasta en muros solo cuando haya algo que bloquear.</li>
+  <li>Un NanoBlocker (permanente, 20 de AZN) le suma 6 turnos a cada paso enemigo por su casilla, y también frena a las células blancas.</li>
+  <li><strong>Una estrategia de economía pura es una presa fácil</strong> para un rival que caza tus bots: medido, un ciclo de aguja y recolector sin defensa le gana a <code>example_combat</code> solo 2 de 24 partidas. Agrégale el reflejo de reacción y pasa a 20 de 24. Las tres piezas se potencian entre sí (ninguna funciona sola): un Explorer de torre de vigía en la aguja para tener visión, un NanoWall de reacción en la línea de fuego cuando se ve a un atacante, y el recolector respondiendo el fuego. El <code>ReactiveDefenseMixin</code> compartido (<code>nanobot/api/reactive_defense.py</code>) junta las tres: heredalo junto con <code>NanoStrategy</code> y llama a sus tres métodos; <code>example_strategy_v2.py</code> muestra cómo conectarlo.</li>
+  <li>Tu NanoNeedle tiene 150 de vida. Un solo NanoCollector que hace entre 1 y 5 de daño por turno necesita entre 30 y 150 turnos para destruirla, y cada disparo bloqueado lo alarga más.</li>
+</ul>
+
+<h2>Niebla, exploración y células blancas</h2>
+<ul>
+  <li>Los luchadores necesitan vigías: acompaña a cada recolector atacante con un Explorer, o va a andar a ciegas. Mira el panel <em>play-by-play</em> de la ventana de la partida para ver con qué se encontraron de verdad tus bots.</li>
+  <li>Las células blancas atacan al que esté más cerca, también a tu rival. Una ruta de patrulla entre el enemigo y tu aguja es defensa gratis; una patrulla sobre tu propia ruta de suministro es un peaje. Haz que tus recolectores la rodeen, o derríbala una vez (no vuelven a aparecer).</li>
+  <li>El punto de inyección adelantado de un IP creator sirve también como punto de <em>visión</em> adelantado solo mientras haya bots parados ahí: la visión viene de los bots, no de las zonas.</li>
+</ul>
+
+<h2>El límite de tiempo</h2>
+<ul>
+  <li>Tu <code>what_to_do_next()</code> tiene que terminar en menos de <strong>50 ms</strong>. Evita ciclos caros sobre todo el mapa en cada turno: guarda lo que puedas entre turnos en atributos de tu objeto estrategia.</li>
+  <li>La búsqueda de rutas la hace el motor (A*): llamar a <code>move_to()</code> no es algo que debas hacer para cada bot en cada turno si lo puedes evitar, sobre todo en un mapa grande.</li>
+  <li>Una excepción dentro de cualquiera de tus métodos te hace perder ese turno (o usa el punto de aparición por defecto en el caso de <code>choose_injection_point</code>) en vez de botar la partida, pero igual es un turno perdido, así que envuelve la lógica riesgosa en tu propio <code>try/except</code> si quieres recuperarte en el mismo turno.</li>
+  <li>Las dos clases de falla <strong>se ven en la ventana de la partida</strong>: el panel play-by-play muestra «strategy crashed: &lt;excepción&gt;» (la estrategia se cayó) o «strategy over 50 ms budget» (la estrategia se pasó de los 50 ms) en el turno en que pasa (haz clic en la fila para saltar ahí). Si tus bots alguna vez se congelan sin explicación, mira primero el play-by-play.</li>
+</ul>
+
+<div class="callout info">
+  <div class="callout-title">Consejo para depurar</div>
+  Cada partida, se juegue desde la ventana de la partida, desde <code>run_headless.py</code> o en un
+  torneo, guarda una repetición en JSON dentro de <code>replays/</code>. La forma más rápida de
+  depurar es la propia ventana de la partida: elige tu estrategia, Rematch, arrastra la línea de
+  tiempo y haz clic en cualquier bot para leer sus datos en vivo en el panel del bot. Las partidas
+  sin ventana son ideales para probar en lote (<code>--seed</code> las hace exactamente
+  repetibles).
+</div>
+
+<!-- ── 10. CREAR MAPAS ─────────────────────────────────────────────────── -->
+<h1 id="mapmaking">10 — Crea tus propios mapas</h1>
+
+<p>
+  El <strong>Map Editor</strong> (editor de mapas, en el menú principal) arma todo lo que puede
+  expresar un archivo de mapa: el terreno, los torrentes sanguíneos, los Habitas Points, los nodos
+  de AZN, las zonas de inyección de los dos jugadores, las patrullas de células blancas y el
+  presupuesto inicial de AZN. Los mapas se guardan como JSON en <code>maps/</code>, y cada mapa que
+  esté ahí se incluye solo en las partidas (elígelo en la ventana de la partida) y en los torneos.
+  Para el guion de un mapa y cómo se revisa, mira <a href="map_design.html">Diseño de mapas</a>.
+</p>
+
+<figure>
+  <img src="../../assets/screens/editor.jpg" alt="El editor de mapas: las herramientas a la izquierda, el mapa al medio, el panel y la lista Ready to play a la derecha" class="shot">
+  <figcaption>El editor de mapas: las herramientas a la izquierda, el panel y la lista <em>Ready to play?</em> (¿listo para jugar?) a la derecha</figcaption>
+</figure>
+
+<h2>Las herramientas</h2>
+<p>Elige una herramienta de la columna de la izquierda o aprieta su tecla. El panel de la derecha muestra sus opciones; las teclas <strong>1–4</strong> las eligen.</p>
+<table>
+  <thead><tr><th>Herramienta</th><th>Tecla</th><th>Lo que hace</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">Tissue brush</td><td class="mono">B</td><td>El pincel de tejido. Elige Low, Medium, High o Bone (bajo, medio, alto o hueso) y haz clic y arrastra para pintar. El clic derecho rellena un área conectada. El hueso no se puede cruzar: así se hacen muros, laberintos y pasos estrechos.</td></tr>
+    <tr><td class="mono">Bloodstream</td><td class="mono">S</td><td>El torrente sanguíneo. Elige una dirección y pinta casillas de torrente. Moverse a favor de la corriente cuesta 2 turnos menos, en contra 2 más: pon carriles de un solo sentido para crear rutas rápidas (y que te comprometen).</td></tr>
+    <tr><td class="mono">Habitas Point</td><td class="mono">H</td><td>Haz clic para poner un punto que da puntos. Cada uno tiene que poder alcanzarse desde las dos zonas de aparición: ahí van las agujas.</td></tr>
+    <tr><td class="mono">AZN node</td><td class="mono">A</td><td>Haz clic para poner un nodo de recursos. El panel elige cuánto AZN tienen los nodos nuevos (30 si no lo cambias).</td></tr>
+    <tr><td class="mono">Injection zone</td><td class="mono">Z</td><td>La zona de inyección. Arrastra un rectángulo. Elige primero <em>Cyan</em> o <em>Amber</em> en el panel: un mapa jugable necesita una por enjambre, normalmente en esquinas opuestas.</td></tr>
+    <tr><td class="mono">White cell</td><td class="mono">W</td><td>La célula blanca. Haz clic en casillas transitables para trazar una ruta de patrulla (se van numerando); <em>clic derecho, Enter</em> o <em>Finish patrol</em> la terminan: un solo punto hace un guardia quieto, más puntos hacen una vuelta. El panel (o las teclas 1/2/3) elige su velocidad. Haz clic derecho en un punto de una patrulla que ya existe para borrarla; Retroceso quita el último punto pendiente.</td></tr>
+    <tr><td class="mono">Select &amp; move</td><td class="mono">V</td><td>Seleccionar y mover. Haz clic en un Habitas Point, un nodo de AZN o una zona para seleccionarlo; arrástralo para moverlo, arrastra la esquina de una zona para cambiarle el tamaño. El panel edita lo seleccionado: la cantidad de un nodo de AZN, qué enjambre es dueño de una zona, o Delete (borrar).</td></tr>
+    <tr><td class="mono">Eraser</td><td class="mono">X</td><td>La goma. Haz clic y arrastra para quitar elementos y devolver el tejido a Low.</td></tr>
+    <tr><td class="mono">Hand</td><td class="mono">Espacio</td><td>La mano. Arrastra para moverte. Mantener apretado Espacio (o arrastrar con el botón del medio) mueve la vista desde cualquier herramienta. La rueda hace zoom hacia el cursor, <strong>F</strong> ajusta todo el mapa, <strong>G</strong> esconde la cuadrícula.</td></tr>
+  </tbody>
+</table>
+<p>Ctrl+Z deshace, Ctrl+Y (o Ctrl+Shift+Z) rehace, Ctrl+N empieza un mapa nuevo, Ctrl+O abre uno, Ctrl+S guarda. La barra de estado de abajo describe la casilla que está bajo el cursor.</p>
+
+<p>
+  <strong>Map settings</strong> (los ajustes del mapa, en el panel de la derecha):
+  <strong>Starting AZN</strong> es el presupuesto para construir con el que empiezan los dos
+  enjambres: los mapas del juego usan 150; bájalo para forzar una economía temprana, súbelo para
+  aperturas con muchas construcciones. <strong>Hold-all bonus</strong> (ver §6 Puntaje) son los
+  puntos extra por turno mientras un enjambre tenga todos los Habitas Points: viene en «off»
+  (apagado); Heart Chambers usa +50. Un bono grande premia jugar a dominar todo el mapa; en mapas
+  con muchos puntos es casi imposible de cobrar y queda más que nada de adorno.
+</p>
+
+<h2>Qué hace que un mapa sea justo y divertido</h2>
+<ul>
+  <li><strong>Pon las zonas de aparición en espejo.</strong> Zonas en esquinas opuestas, con el mismo acceso a los objetivos, mantienen justo el mapa le toque el lado que le toque a una estrategia.</li>
+  <li><strong>Cada objetivo alcanzable desde las dos zonas.</strong> La revisión al guardar detecta objetivos enterrados en hueso, pero que se pueda llegar a través de un laberinto depende de ti: recorre los pasillos antes de publicarlo.</li>
+  <li><strong>Los pasos estrechos crean decisiones.</strong> Los huecos del ancho de una válvula en el hueso son donde los Blockers y los Walls se ganan lo que cuestan; los campos abiertos hacen que mande el combate.</li>
+  <li><strong>Las patrullas son presión, no una masacre.</strong> Una célula blanca en la arteria principal le cobra peaje a la ruta rápida; una que gira alrededor de un premio rico hace que haya que ganárselo. Las patrullas de velocidad 1 en carriles estrechos son brutales: úsalas con cuidado.</li>
+  <li><strong>Los datos por defecto</strong> de las patrullas que creas son 45 de vida / 3 de daño / alcance de contacto 1,5; la herramienta elige la velocidad. Para ajustar más fino (un matón de 60 de vida, un alcance más largo), edita directamente las entradas <code>hazards</code> del JSON guardado: el formato es exactamente el que escribe la herramienta.</li>
+</ul>
+
+<h2>Guardar y jugar tu mapa</h2>
+<ul>
+  <li>La lista <strong>Ready to play?</strong> del panel de la derecha se actualiza mientras editas: las zonas de los dos enjambres, los Habitas Points, los nodos de AZN, y cualquier cosa puesta sobre terreno que no se puede cruzar. <strong>Save</strong> (Ctrl+S) muestra los mismos problemas antes de escribir; igual puedes guardar.</li>
+  <li>El nombre del archivo se convierte en el nombre del mapa (<code>marrow_gauntlet.json</code> → «Marrow Gauntlet»): con ese nombre las repeticiones vuelven a encontrar el mapa, así que evita guardar dos mapas con el mismo nombre.</li>
+  <li>El editor te avisa antes de que <em>New</em> u <em>Open</em> descarten cambios sin guardar, y la barra de arriba marca el mapa como <em>unsaved</em> (sin guardar) hasta que lo guardes.</li>
+  <li>Para jugarlo: aprieta <strong>▶ Test play</strong> (Ctrl+Enter, probar). Guarda el mapa si hace falta y abre la tarjeta New match con tu mapa ya elegido: elige dos estrategias y empieza. Para revisar el equilibrio rápido, juégalo sin ventana desde los dos lados: <code>python run_headless.py --map maps/tu_mapa.json --strategy_a ... --strategy_b ...</code> y después cambia a por b.</li>
+</ul>
+
+</div>
+<footer>
+  <div class="footer-logo">nano-bot</div>
+  <div class="footer-links">
+    <a href="start_here.html">Empieza aquí</a>
+    <a href="lore.html">Historia</a>
+    <a href="../../es/index.html#book">Libro</a>
+    <a href="learn_to_program.html">Aprende a programar</a>
+    <a href="tutorial.html">Tutorial</a>
+    <a href="participant_guide.html">Guía</a>
+    <a href="strategy_api.html">API</a>
+    <a href="map_design.html">Diseño de mapas</a>
+    <a href="../../es/index.html">Inicio</a>
+    <a href="../../es/index.html#features">Funciones</a>
+    <a href="../../es/index.html#bots">Tipos de bot</a>
+    <a href="../../es/index.html#contribute">Contribuye</a>
+    <a href="../../es/index.html#support">Apoya</a>
+  </div>
+  <div class="footer-right">
+    MIT License<br>
+    <span style="color:var(--muted)">Hecho con Python + pygame</span>
+  </div>
+</footer>
+</body>
+</html>

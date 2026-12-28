@@ -153,7 +153,7 @@ La ventana está abierta. Escribe algo bueno.
 *¿Nunca has escrito código? El
 [libro](https://github.com/Habitas-Games/nano-bot-python/blob/master/nano-bot-book/es/README.md)
 empieza desde cero, y también
-[`learn_to_program.html`](../learn_to_program.html). Si no,
+[`learn_to_program.html`](learn_to_program.html). Si no,
 [`TUTORIAL.md`](TUTORIAL.md) te lleva de una aguja a una estrategia que
 sobrevive a un atacante, en cuatro etapas que puedes ejecutar.
 [`STRATEGY_API.md`](STRATEGY_API.md) es la API completa en una página.*
