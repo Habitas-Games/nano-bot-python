@@ -28,13 +28,21 @@ replay viewer** lets you scrub through any match.
 
 ## Quick start
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+You need Python 3.10 or newer. From the project folder:
 
-python main.py                  # launch the app (main menu)
+```bash
+./run.sh            # Linux and macOS
+run                 # Windows (Command Prompt; in PowerShell: .\run)
 ```
+
+The first run creates a virtual environment in `.venv` and installs what
+the game needs; after that it starts straight away. Any option goes after
+it, for example `./run.sh --book nano-bot-book/code/ch01/first_order.py`
+(Windows: `run --book nano-bot-book/code/ch01/first_order.py`).
+
+The command-line tools use the same environment:
+`.venv/bin/python run_bench.py …` on Linux and macOS,
+`.venv\Scripts\python run_bench.py …` on Windows.
 
 ### Install as an app (Linux / GNOME)
 
@@ -162,7 +170,8 @@ pulled out as knobs at the top. It beats every example that ships with
 the game in most matches.
 
 ```bash
-cp strategies/starter.py strategies/my_strategy.py
+cp strategies/starter.py strategies/my_strategy.py        # Linux and macOS
+copy strategies\starter.py strategies\my_strategy.py      # Windows
 ```
 
 The shorter example below shows the bare shape of a strategy:

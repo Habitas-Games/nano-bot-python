@@ -198,12 +198,12 @@ match screen.
    a whole match with every kind of bot, and every bot has its own
    section explaining what it does. It beats every example strategy that
    ships with the game in most matches.
-2. **Copy it**, e.g. `cp strategies/starter.py strategies/mine.py`, and
+2. **Copy it**, e.g. `cp strategies/starter.py strategies/mine.py` (Windows: `copy strategies\starter.py strategies\mine.py`), and
    rename the class inside.
 3. **Change one thing.** The *shopping list* near the top says what your
    NanoAI builds and in what order. The *knobs* below it change how the
    team plays (how bold it is, whether it explores, when it shoots).
-4. **Play it** (`./run.sh`, then New match) and watch what happens. Then
+4. **Play it** (`./run.sh`, on Windows `run`, then New match) and watch what happens. Then
    **test it** against everything on every map:
    `python run_bench.py strategies/mine.py`.
 

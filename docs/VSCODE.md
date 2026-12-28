@@ -10,8 +10,8 @@ Nothing to install beyond VS Code and the project itself. The kit is the
 
 ## Set up (once)
 
-1. Install the project as in the README, so the `.venv` folder exists:
-   `python -m venv .venv && .venv/bin/pip install -r requirements.txt`
+1. Start the game once with `./run.sh` (on Windows: `run`), so the
+   `.venv` folder exists. It sets itself up the first time.
 2. In VS Code: **File → Open Folder…** and pick the `nano-bot-python`
    folder (the whole folder, not one file).
 3. VS Code offers the recommended extensions (Python, Pylance, Python
@@ -19,7 +19,8 @@ Nothing to install beyond VS Code and the project itself. The kit is the
    `@recommended`.
 4. Open any file in `strategies/`. Bottom right should show the Python from
    `.venv`. If it doesn't, press Ctrl+Shift+P → **Python: Select
-   Interpreter** → pick the one in `.venv`.
+   Interpreter** → pick the one in `.venv` (`.venv/bin/python` on Linux
+   and macOS, `.venv\Scripts\python.exe` on Windows).
 
 To check it works, hover `NanoStrategy` in an example file. You should see
 what it is and how to use it.
@@ -106,6 +107,9 @@ The same thing works from any terminal:
 .venv/bin/python main.py --play strategies/my_strategy.py \
     --vs strategies/example_combat.py --map maps/bone_maze.json --seed 7
 ```
+
+On Windows, start it with `run` instead of `.venv/bin/python main.py`
+(`run --play strategies/my_strategy.py …`).
 
 `--vs`, `--map` and `--seed` are optional. Without `--seed`, every rerun
 uses a new seed.

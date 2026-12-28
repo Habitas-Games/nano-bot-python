@@ -165,7 +165,7 @@ implemented and verified by example strategies that exercise them.
 |---|---|---|
 | NFR-01 | Headless 1500-turn match ≤5 s on typical hardware. | ✅ |
 | NFR-02 | Bot stats, maps, and (future) hazards are data files — no engine edits to tune them. | ✅ |
-| NFR-03 | Runs anywhere Python 3.10+ and pygame-ce run (Linux/Windows/macOS); `run.sh` bootstraps a venv. | ✅ |
+| NFR-03 | Runs anywhere Python 3.10+ and pygame-ce run (Linux/Windows/macOS); `run.sh` (Linux, macOS) and `run.bat` (Windows, v0.0.54) bootstrap a venv and pass options through, so the book and docs give one command per system. | ✅ |
 | NFR-04 | A strategy error can never crash a match or tournament; it costs that player the turn (or a DQ) and is logged. | ✅ |
 | NFR-05 | Same map + strategies + seed ⇒ identical match, including random spawn fallback and damage rolls. | ✅ |
 | NFR-06 | A participant with basic Python can go from `cp example_strategy.py` to watching their own match in under 30 minutes using only the guide. | ✅ |

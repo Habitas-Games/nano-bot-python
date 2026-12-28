@@ -34,7 +34,7 @@ the nano-bot folder:
 .venv/bin/python run_bench.py nano-bot-book/code/ch15/full_strategy.py --opponents "strategies/example_*.py"
 ```
 
-(On Windows: `python run_bench.py …`. Or start a normal match from the
+(On Windows: `.venv\Scripts\python run_bench.py …`. Or start a normal match from the
 main menu with your strategy, and press **B**.)
 That's 8 opponents × 8 maps × 2 sides: **128 matches**. It uses every
 core of your computer, so it takes minutes, not hours. At the end:
@@ -177,6 +177,8 @@ bench to check each step:
 ```bash
 .venv/bin/python run_bench.py my_version.py --opponents "strategies/example_combat.py"
 ```
+
+(On Windows, `.venv\Scripts\python` in place of `.venv/bin/python`.)
 
 (Appendix D has what we tried, and what the bench said.)
 

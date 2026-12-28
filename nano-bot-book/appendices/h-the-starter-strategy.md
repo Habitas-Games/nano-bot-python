@@ -17,6 +17,16 @@ cp strategies/starter.py strategies/my_strategy.py
 ./run.sh --play strategies/my_strategy.py --vs strategies/example_combat.py
 ```
 
+On Windows:
+
+```bat
+copy strategies\starter.py strategies\my_strategy.py
+run --play strategies/my_strategy.py --vs strategies/example_combat.py
+```
+
+(Or copy the file in VS Code or your file manager: right-click
+`starter.py` → *Copy*, *Paste*, and rename the copy `my_strategy.py`.)
+
 ---
 
 ## The problem it solves
@@ -158,7 +168,8 @@ Once a knob isn't enough, change a method. A good first one is
 > New match screen ("The maze hides its riches", "The long haul"…).
 > Pick one map and change the starter until it wins there more often
 > than before. Use the test bench to measure it
-> (`python run_bench.py strategies/my_strategy.py --maps "maps/bone*.json"`,
+> (`.venv/bin/python run_bench.py strategies/my_strategy.py --maps "maps/bone*.json"`;
+> on Windows `.venv\Scripts\python` in place of `.venv/bin/python`;
 > see Appendix G).
 
 ---

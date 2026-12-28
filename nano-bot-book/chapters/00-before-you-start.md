@@ -90,8 +90,9 @@ newer**. If you're not sure, ask a grown-up or a teacher to help with this
 part. You only do it once.
 
 **1. Get Python.** On macOS and Windows, download it from
-[python.org](https://www.python.org/downloads/). On Linux, it's almost
-always there already.
+[python.org](https://www.python.org/downloads/). On Windows, tick
+**Add python.exe to PATH** on the installer's first screen. On Linux,
+it's almost always there already.
 
 **2. Download nano-bot.** Go to
 [github.com/Habitas-Games/nano-bot-python](https://github.com/Habitas-Games/nano-bot-python),
@@ -115,27 +116,22 @@ On Linux or macOS type:
 ./run.sh
 ```
 
+On Windows type:
+
+```bat
+run
+```
+
 The first time, it spends a minute or two setting itself up. Then the game
-opens.
+opens. After that it starts straight away.
 
-On Windows type these, one at a time (only the first time):
-
-```bat
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-and then, every time:
-
-```bat
-python main.py
-```
-
-> **Heads up.** In this book, every command starts with `./run.sh`.
-> On Windows, type `python main.py` in its place. For example,
-> `./run.sh --book …` becomes `python main.py --book …`. If a new window
-> says `python` isn't found, run `.venv\Scripts\activate` first.
+> **Heads up.** In this book, every command to start the game begins with
+> `./run.sh`. On Windows, type `run` in its place. For example,
+> `./run.sh --book nano-bot-book/code/ch01/first_order.py` becomes
+> `run --book nano-bot-book/code/ch01/first_order.py`.
+>
+> (If your Windows terminal is *PowerShell*, the one VS Code opens, type
+> `.\run` instead of `run`.)
 
 When you see the main menu, you're ready.
 

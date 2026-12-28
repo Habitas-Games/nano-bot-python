@@ -27,7 +27,7 @@ What you get:
 
 1. **Install VS Code** from [code.visualstudio.com](https://code.visualstudio.com/).
 2. **Install nano-bot** as in Chapter 0, and start it once with `./run.sh`
-   so it finishes setting itself up.
+   (on Windows: `run`) so it finishes setting itself up.
 3. In VS Code: **File → Open Folder…** and choose the whole
    `nano-bot-python` folder (the folder, not a single file).
 4. VS Code asks whether to install the **recommended extensions**

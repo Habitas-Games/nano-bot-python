@@ -82,7 +82,7 @@ One match proves very little. Maybe you were lucky with the map. The
 .venv/bin/python run_bench.py strategies/my_strategy.py
 ```
 
-(On Windows: `python run_bench.py strategies/my_strategy.py`.) Or press
+(On Windows: `.venv\Scripts\python run_bench.py strategies/my_strategy.py`.) Or press
 **B** in a match.
 
 Change one thing in your code, run the bench again, and compare. If the
@@ -124,6 +124,8 @@ The results are saved in `replays/tournament_results.json`.
 .venv/bin/python run_tournament.py
 .venv/bin/python run_tournament.py --strategies "strategies/*.py" --maps "maps/*.json" --both-sides
 ```
+
+(On Windows, `.venv\Scripts\python` in place of `.venv/bin/python`.)
 
 - `--strategies` chooses which files compete (default: everything in `strategies/`).
 - `--maps` chooses the maps (default: all of them).

@@ -669,7 +669,7 @@
       <div style="font-size:32px; margin-bottom:10px;">🎮</div>
       <h3 style="font-size:14px; margin-bottom:6px; color:var(--heading);">Run the app</h3>
       <p style="font-size:12px; color:var(--muted); margin:0 0 12px;">
-        Clone the project and run <code>./run.sh</code> — it creates a virtualenv and installs
+        Clone the project and run <code>./run.sh</code> (Windows: <code>run</code>) — it creates a virtualenv and installs
         dependencies on first run automatically.
       </p>
       <a href="#start" style="color:var(--accent); font-size:12px; font-weight:600;">See setup →</a>
@@ -697,11 +697,12 @@
       <div class="step-num">1</div>
       <div class="step-body">
         <h3>Clone the repository and run it</h3>
-        <p><code>run.sh</code> creates a virtualenv and installs dependencies the first time you run it.
+        <p><code>run.sh</code> (Linux, macOS) and <code>run.bat</code> (Windows) create a virtualenv and install
+          dependencies the first time you run them.
           On Linux, <code>./install-desktop.sh</code> also adds nano-bot to your app menu.</p>
         <pre>git clone https://github.com/Habitas-Games/nano-bot-python.git
 cd nano-bot-python
-./run.sh</pre>
+./run.sh        # Windows: run</pre>
         <p style="font-size:12px; color:var(--muted); margin-top:12px;">
           <a href="https://github.com/Habitas-Games/nano-bot-python#readme" style="color:var(--accent);">📖 README — full setup &amp; CLI tools</a>
         </p>
@@ -714,7 +715,7 @@ cd nano-bot-python
         <p>Copy the starter strategy: it plays a whole match with every kind of bot, and every bot has its own
           section explaining what it does. Change one thing, play, watch, repeat. Underneath, a strategy is just
           two methods:</p>
-        <pre>cp strategies/starter.py strategies/my_strategy.py</pre>
+        <pre>cp strategies/starter.py strategies/my_strategy.py        # Windows: copy strategies\starter.py strategies\my_strategy.py</pre>
         <pre>from nanobot.api.nano_strategy import NanoStrategy
 
 class MyStrategy(NanoStrategy):
