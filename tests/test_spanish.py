@@ -69,7 +69,9 @@ def test_every_page_can_switch_language():
 
 def test_every_translation_names_its_english_source():
     rows = translations.status()
-    assert {r[0] for r in rows} >= {"es/index.html", "docs/es/START_HERE.md"}
+    assert {r[0] for r in rows} >= {"es/index.html", "docs/es/START_HERE.md",
+                                    "nano-bot-book/es/README.md",
+                                    "nano-bot-book/es/code/ch01/primera_orden.py"}
     broken = [r for r in rows if r[2] in ("no marker", "missing source")]
     assert not broken, broken
 
@@ -84,3 +86,28 @@ def test_spanish_landing_keeps_every_section_of_the_english_one():
     """Same sections, same order, so the menu anchors work in both."""
     ids = lambda page: re.findall(r'<section id="([^"]+)"', _read(page))
     assert ids("es/index.html") == ids("index.html")
+
+
+def test_spanish_examples_carry_no_marker_lines():
+    """Readers type and run these: their markers live in TRANSLATIONS.txt."""
+    import glob
+    for path in glob.glob(os.path.join(ROOT, "nano-bot-book", "es", "code", "**", "*.py"), recursive=True):
+        assert "translated-from" not in _read(os.path.relpath(path, ROOT)), path
+
+
+def test_spanish_book_pictures_exist():
+    import glob
+    for page in glob.glob(os.path.join(ROOT, "nano-bot-book", "es", "**", "*.md"), recursive=True):
+        base = os.path.dirname(page)
+        for ref in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", open(page, encoding="utf-8").read()):
+            assert os.path.exists(os.path.normpath(os.path.join(base, ref))), f"{page} -> {ref}"
+
+
+def test_spanish_book_links_resolve():
+    import glob
+    for page in glob.glob(os.path.join(ROOT, "nano-bot-book", "es", "**", "*.md"), recursive=True):
+        base = os.path.dirname(page)
+        for ref in re.findall(r"\]\(([^)]+)\)", open(page, encoding="utf-8").read()):
+            if ref.startswith(("http", "#")):
+                continue
+            assert os.path.exists(os.path.normpath(os.path.join(base, ref.split("#")[0]))), f"{page} -> {ref}"

@@ -31,6 +31,19 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARKER = re.compile(r"<!-- translated-from: (\S+) sha256:(\w+) -->")
+# Example files are what readers type and run, so they carry no marker: a
+# TRANSLATIONS.txt next to them lists "spanish  <-  english  sha256:…".
+MANIFEST = "TRANSLATIONS.txt"
+ROW = re.compile(r"^(\S+)  <-  (\S+)  sha256:(\w+)$", re.M)
+
+
+def _manifest_for(path: str):
+    """(manifest path, name of `path` inside it) for an example file, else None."""
+    parts = path.split("/")
+    if not path.endswith(".py") or "code" not in parts:
+        return None
+    i = parts.index("code")
+    return "/".join(parts[:i + 1] + [MANIFEST]), "/".join(parts[i + 1:])
 
 # Where translations live. Add new folders here as the book is translated.
 TRANSLATED = ["es/*.html", "docs/es/*.md", "nano-bot-book/es/**/*.md", "nano-bot-book/es/**/*.py"]
@@ -51,15 +64,35 @@ def translations() -> list[str]:
 
 
 def read_marker(path: str):
-    head = open(os.path.join(ROOT, path), encoding="utf-8").read(2000)
-    m = MARKER.search(head)
+    where = _manifest_for(path)
+    if where:
+        full = os.path.join(ROOT, where[0])
+        text = open(full, encoding="utf-8").read() if os.path.exists(full) else ""
+        for name, source, sha in ROW.findall(text):
+            if name == where[1]:
+                return source, sha
+        return None, None
+    m = MARKER.search(open(os.path.join(ROOT, path), encoding="utf-8").read())
     return (m.group(1), m.group(2)) if m else (None, None)
 
 
 def stamp(path: str) -> None:
+    where = _manifest_for(path)
+    if where:
+        full = os.path.join(ROOT, where[0])
+        text = open(full, encoding="utf-8").read()
+        rows = {name: (source, sha) for name, source, sha in ROW.findall(text)}
+        if where[1] not in rows:
+            raise SystemExit(f"{path}: add a line for it to {where[0]} first")
+        source = rows[where[1]][0]
+        text = re.sub(rf"^{re.escape(where[1])}  <-  \S+  sha256:\w+$",
+                      f"{where[1]}  <-  {source}  sha256:{fingerprint(source)}", text, flags=re.M)
+        open(full, "w", encoding="utf-8").write(text)
+        print(f"{path}: now matches {source} as it is today")
+        return
     full = os.path.join(ROOT, path)
     text = open(full, encoding="utf-8").read()
-    m = MARKER.search(text[:2000])
+    m = MARKER.search(text)
     if not m:
         raise SystemExit(f"{path}: no translated-from marker to stamp")
     source = m.group(1)

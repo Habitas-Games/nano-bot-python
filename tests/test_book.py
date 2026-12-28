@@ -17,7 +17,9 @@ from nanobot.core.simulation_core import SimulationCore
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 BOOK = os.path.join(ROOT, "nano-bot-book")
-EXAMPLES = sorted(glob.glob(os.path.join(BOOK, "code", "**", "*.py"), recursive=True))
+EXAMPLES = sorted(glob.glob(os.path.join(BOOK, "code", "**", "*.py"), recursive=True)
+                  # the Spanish translation's examples must earn the same stars
+                  + glob.glob(os.path.join(BOOK, "es", "code", "**", "*.py"), recursive=True))
 
 
 def stars_promised(path):
@@ -52,7 +54,7 @@ def test_example_earns_the_stars_it_promises(path):
     assert promised is not None, "add a 'Stars: N' line to the docstring"
     m, log, t = play(path)
     assert t.stars() == promised, [(g.text, t.is_met(i)) for i, g in enumerate(t.goals)]
-    if "bug_hunt" not in os.path.basename(path):
+    if os.path.basename(path) not in ("bug_hunt.py", "caza_de_errores.py"):
         assert not log.errors, log.errors     # only bug hunts may crash
 
 
@@ -70,7 +72,8 @@ def test_every_book_command_has_its_windows_line():
     import glob, re
     pages = [os.path.join(ROOT, "nano-bot-book", "README.md")] + sorted(
         glob.glob(os.path.join(ROOT, "nano-bot-book", "chapters", "*.md"))
-        + glob.glob(os.path.join(ROOT, "nano-bot-book", "appendices", "*.md")))
+        + glob.glob(os.path.join(ROOT, "nano-bot-book", "appendices", "*.md"))
+        + glob.glob(os.path.join(ROOT, "nano-bot-book", "es", "**", "*.md"), recursive=True))
     missing = []
     for page in pages:
         text = open(page, encoding="utf-8").read()

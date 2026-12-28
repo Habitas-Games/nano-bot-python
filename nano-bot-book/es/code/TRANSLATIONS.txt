@@ -1,0 +1,24 @@
+# Which English example each Spanish example translates, and the English
+# version it matches. Kept here rather than in the files so readers see only
+# the code. Update with: python tools/translations.py --stamp <spanish file>
+answers/ch01_reto.py  <-  nano-bot-book/code/answers/ch01_challenge.py  sha256:6b8bac679139
+answers/ch02_reto.py  <-  nano-bot-book/code/answers/ch02_challenge.py  sha256:73dd20a40f91
+answers/ch03_reto.py  <-  nano-bot-book/code/answers/ch03_challenge.py  sha256:3000181f07c1
+answers/ch04_reto.py  <-  nano-bot-book/code/answers/ch04_challenge.py  sha256:1b9e4cd26afe
+answers/ch05_reto.py  <-  nano-bot-book/code/answers/ch05_challenge.py  sha256:60f65222bc6b
+ch01/bot_que_habla.py  <-  nano-bot-book/code/ch01/talking_bot.py  sha256:de1fe53dd274
+ch01/caza_de_errores.py  <-  nano-bot-book/code/ch01/bug_hunt.py  sha256:c5d4a5cb057c
+ch01/primera_orden.py  <-  nano-bot-book/code/ch01/first_order.py  sha256:3dca477b7cf2
+ch02/caza_de_errores.py  <-  nano-bot-book/code/ch02/bug_hunt.py  sha256:6ae0f4c699f7
+ch02/hacer_cuentas.py  <-  nano-bot-book/code/ch02/doing_math.py  sha256:73178b3ae8b1
+ch02/nombres.py  <-  nano-bot-book/code/ch02/names.py  sha256:d38a39ced46b
+ch03/cada_turno.py  <-  nano-bot-book/code/ch03/every_turn.py  sha256:a252590e46f4
+ch03/caza_de_errores.py  <-  nano-bot-book/code/ch03/bug_hunt.py  sha256:053759c0cd55
+ch03/contador.py  <-  nano-bot-book/code/ch03/step_counter.py  sha256:4b436804039d
+ch04/caza_de_errores.py  <-  nano-bot-book/code/ch04/bug_hunt.py  sha256:cccffe486201
+ch04/espera.py  <-  nano-bot-book/code/ch04/wait_for_it.py  sha256:7532b12bea4d
+ch04/llegada.py  <-  nano-bot-book/code/ch04/arrived.py  sha256:af0642dded63
+ch04/tres_paradas.py  <-  nano-bot-book/code/ch04/three_stops.py  sha256:fbd1d6dcf224
+ch05/caza_de_errores.py  <-  nano-bot-book/code/ch05/bug_hunt.py  sha256:ffe3085ef9e3
+ch05/patrulla.py  <-  nano-bot-book/code/ch05/patrol.py  sha256:990bf9eb198d
+ch05/ruta.py  <-  nano-bot-book/code/ch05/route.py  sha256:2ce729ee4800

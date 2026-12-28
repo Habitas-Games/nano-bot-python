@@ -233,7 +233,7 @@ run --book nano-bot-book/code/ch01/bug_hunt.py        # Windows
         nano_ai.move_to(16, 3)
 ```
 
-Press Run. The bot doesn't move, line 17 of your code turns red, and the
+Press Run. The bot doesn't move, line 18 of your code turns red, and the
 panel under your code shows a **crash report**:
 
 ![The crash report under the code](../images/ch01-crash-report.png)
