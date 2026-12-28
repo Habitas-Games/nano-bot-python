@@ -4,8 +4,8 @@ counter to a bot-hunting opponent.
 Why this exists: a pure economy strategy (build a needle, feed it AZN)
 is a free kill for an aggressive opponent that hunts bots with
 NanoCollector fire. Measured on the shipped demos, a passive economy
-strategy loses to `example_combat` 0/24; adding this reflex flips it to
-17/24 — because the three pieces here are synergistic and none works
+strategy beats `example_combat` only 2/24; adding this reflex flips it to
+20/24 — because the three pieces here are synergistic and none works
 alone:
 
   1. **Vision** — a NanoExplorer (scan 30) parked on the needle as a

@@ -774,7 +774,7 @@ class MyStrategy(NanoStrategy):
         "Build collectors next to your AI while map_info.azn_bank >= 20 and you have fewer than five.",
         "For each collector: if map_info.visible_enemies: pick one and collector.defend(its position).",
         "Focus fire: if every collector attacks the same raider (the weakest), raiders die before they reach the needle.",
-        "Collectors can't see on their own (scan 0) — the AI and the needle's area are what reveal raiders. Keep the AI near the needle.",
+        "Collectors only see 2 cells around themselves — the AI and the needle's area are what reveal raiders. Keep the AI near the needle.",
     ],
     max_turns=400,
     starting_azn=140,

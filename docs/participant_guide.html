@@ -282,8 +282,8 @@
 
 <h2>AZN Nodes</h2>
 <p>
-  <img src="../assets/markers/azn_node.png" alt="AZN Node" class="marker-thumb"> Glowing green orbs scattered across the map (an empty node fades to a dim ring). Each holds a fixed quantity of AZN. Cells deplete
-  permanently — coordinate with your collectors before the enemy drains them first.
+  <img src="../assets/markers/azn_node.png" alt="AZN Node" class="marker-thumb"> Glowing green orbs scattered across the map (an empty node fades to a dim ring). Each holds a quantity of AZN. Collecting empties a node, and it grows back slowly to
+  its starting amount (see §6) — coordinate with your collectors before the enemy drains them first.
 </p>
 
 <h2>Injection zones</h2>
@@ -385,7 +385,7 @@
     <div class="stat">Damage: <strong>1–5</strong> (range 12)</div>
     <p style="font-size:12px;color:var(--muted);margin-top:8px">
       Collects AZN from nodes and delivers it to needles, containers, or
-      your bank. The only bot that can shoot — but with Scan 0 it needs a
+      your bank. The only bot that can shoot — but it sees only 2 cells, so it needs a
       spotter to find targets.
     </p>
   </div>
@@ -540,8 +540,8 @@ ai = <span class="kw">next</span>(b <span class="kw">for</span> b <span class="k
   <em>bank</em> (which is what pays for builds). <strong>Fighting</strong>:
   <code>defend(enemy_position)</code> fires at that exact cell — range 12
   (straight-line distance), 1–5 random damage, blocked by Bone and by any alive
-  NanoWall on the firing line. It also kills white cells. Remember its own Scan is 0:
-  it can only shoot what a teammate (Explorer) can see.
+  NanoWall on the firing line. It also kills white cells. Remember it sees only 2 cells:
+  past that it can only shoot what a teammate (Explorer) can see.
 </p>
 <pre><code><span class="cmt"># Priority: shoot what's visible &gt; deliver a full load &gt; keep harvesting.</span>
 <span class="kw">if</span> map_info.visible_enemies:
@@ -893,7 +893,7 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
   <div class="callout-title">Prefer to build it up yourself?</div>
   <code>docs/TUTORIAL.md</code> walks you from "plants one needle" to a strategy that
   beats an aggressor, in four runnable stages with the measured score at each step
-  (Stage 1 → 2 is a 43× scoring jump; Stage 3 takes you from 0/24 to 20/24 against
+  (Stage 1 → 2 scores almost 8× more; Stage 3 takes you from 2/24 to 20/24 against
   <code>example_combat</code>).
 </div>
 
@@ -960,7 +960,7 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
 <h2>Claiming Habitas Points</h2>
 <ul>
   <li>Aim to plant a needle <em>before</em> AZN nodes are exhausted — scoring 5 pts/turn is still better than 0.</li>
-  <li>Multiple needles are better than one full needle. Four points at 5 pts/turn (20 total) beats one point at 5 pts/turn.</li>
+  <li>More needles add up: four points at 5 pts/turn (20 total) beat one point at 5 pts/turn, and each one climbs fast once you feed it.</li>
   <li>An enemy's needle can be destroyed by dealing enough damage with <code>defend()</code> from a NanoCollector (which has an attack range of 12 and max damage of 5).</li>
 </ul>
 
@@ -969,7 +969,7 @@ threat = <span class="fn">nearest_visible_raider</span>(map_info, needle.positio
   <li>A NanoWall blocks <em>shots</em> as well as movement. The affordable pattern is reactive: keep an Explorer watchtower at your needle, and when it spots a raider, build a wall on the needle-side cell of the firing line — builds resolve before combat, so the wall goes up before the shot lands.</li>
   <li>Don't try to keep a permanent wall ring alive: at 25 AZN per 50-turn lifetime per cell, upkeep outruns any collector economy. Spend wall money only when there's something to block.</li>
   <li>A NanoBlocker (persistent, 20 AZN) adds 6 extra turns to every enemy step through its cell — and slows white cells too.</li>
-  <li><strong>A pure economy strategy is a free kill</strong> for an opponent that hunts your bots — measured, a needle-and-collector loop with no defense loses to <code>example_combat</code> 0 out of 24 games. Add the reactive reflex and it flips to 17/24. The three pieces are synergistic (none works alone): a watchtower Explorer on the needle for vision, a reactive NanoWall on the firing line when a raider is spotted, and the collector shooting back. The shared <code>ReactiveDefenseMixin</code> (<code>nanobot/api/reactive_defense.py</code>) packages all three — inherit it alongside <code>NanoStrategy</code> and call its three methods; <code>example_strategy_v2.py</code> shows the wiring.</li>
+  <li><strong>A pure economy strategy is a free kill</strong> for an opponent that hunts your bots — measured, a needle-and-collector loop with no defense beats <code>example_combat</code> only 2 games out of 24. Add the reactive reflex and it flips to 20/24. The three pieces are synergistic (none works alone): a watchtower Explorer on the needle for vision, a reactive NanoWall on the firing line when a raider is spotted, and the collector shooting back. The shared <code>ReactiveDefenseMixin</code> (<code>nanobot/api/reactive_defense.py</code>) packages all three — inherit it alongside <code>NanoStrategy</code> and call its three methods; <code>example_strategy_v2.py</code> shows the wiring.</li>
   <li>Your NanoNeedle has 150 HP. A single NanoCollector dealing 1–5 damage per turn needs 30–150 turns to destroy it — every blocked shot stretches that further.</li>
 </ul>
 
