@@ -75,3 +75,12 @@ def test_unknown_playground_is_a_clear_error(tmp_path):
     p.write_text('"""Playground: 99_nope"""\n')
     with pytest.raises(ValueError, match="Playground"):
         M.book_mission(str(p))
+
+
+def test_book_playgrounds_are_not_academy_missions():
+    ids = {m.id for m in M.MISSIONS}
+    for m in M.BOOK_PLAYGROUNDS:
+        assert m.id not in ids                      # never listed in the Academy
+        assert m.number == 0 and m.heading == "BOOK PLAYGROUND"
+        assert os.path.exists(M.map_path(m))        # a real map
+    assert M.MISSIONS[0].heading == "MISSION 1"

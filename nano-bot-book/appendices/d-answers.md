@@ -403,3 +403,147 @@ last row should be near the bottom edge.
             self.mark(place, f"stop {number}")
             number = number + 1
 ```
+
+## Chapter 14 · The other team
+
+**Bug hunt:** `e["type"] == "Collector"` matches nothing: enemy
+collectors are `"NanoCollector"`. The raider list is always empty.
+
+**Try it, measured** (four raiders destroyed by…):
+
+| Change | Result | Stars |
+|---|---|---|
+| `hold_the_line.py`: weakest first, lookout at (13, 3) | turn 138, needle untouched | ⭐⭐⭐ |
+| Closest raider instead of weakest | turn 138 | ⭐⭐⭐ |
+| Every collector a different raider | turn 138 | ⭐⭐⭐ |
+| Lookout at (11, 3) | turn 142 | ⭐⭐⭐ |
+| `on_the_needle.py`: lookout at (9, 3) | NanoAI lost on turn 143, needle on 191 | none |
+
+How you choose the target made **no difference** here: five collectors
+bring a raider down in a few turns whichever one they pick. Where the
+NanoAI stands made **all** the difference. Not what you expected? That's
+what measuring is for (Chapter 17).
+
+**Challenge:** a list of ids, and `not in` (`code/answers/ch14_challenge.py`):
+
+```python
+        for raider in raiders:
+            if raider["id"] not in self.seen:
+                self.seen.append(raider["id"])
+…
+        nano_ai.say(f"seen {len(self.seen)} raiders")
+```
+
+By turn 400 it says `seen 7 raiders`: all three waves, 2 + 2 + 3.
+
+## Chapter 15 · Your first full strategy
+
+**Bug hunt:** the call `self.run_builder(nano_ai, needles, map_info)`
+leaves out `collectors`. Make the call match the `def` line.
+
+**Try it, measured** (final exam, against 230,533):
+
+| Change | Your score | Stars |
+|---|---|---|
+| `full_strategy.py` | 381,795 | ⭐⭐⭐ |
+| `FULL = 5` | 295,266 | ⭐⭐⭐ |
+| `MAX_NEEDLES = 3` | 381,795 (no change: after two needles and three collectors only 10 AZN is left) | ⭐⭐⭐ |
+
+**Challenge:** two lines in `run_collectors`
+(`code/answers/ch15_challenge.py`):
+
+```python
+            self.line(collector.position, needle, "cyan")    # who feeds which needle
+            self.mark(node, "my node", "green")
+```
+
+## Chapter 16 · Bugs are clues
+
+**Bug hunt:** the NanoAI builds at `(x, y + 2)`, two cells away. *What
+your code did* says the cell must be next to the NanoAI. Use `y + 1`, or
+`free_cell_next_to`.
+
+**Challenge:** there's no single answer, because it's about **your**
+strategy. Things people often discover:
+
+- The NanoAI spends hundreds of turns standing still after its last
+  build. (Could it do something useful? Be a lookout?)
+- A needle sits at 0 AZN for a long time early on, because collectors
+  are built before it and walk off to a far node.
+- The bank is never spent: there's AZN for another collector that never
+  gets built, because of the order of the `if`s.
+
+Whatever you found, you found it by **looking**, not guessing.
+
+## Chapter 17 · Is it better? Prove it.
+
+**Bug hunt:** `FULL = 10` is set, but `do_job` still says
+`collector.azn == 20`. A knob only works if the code reads it.
+
+**Challenge:** our try is in `code/answers/ch17_challenge.py`. After the
+first needle and two collectors, the NanoAI builds a NanoExplorer (15
+AZN) that stands halfway between the first needle and the middle of the
+map, watching. The bench, against the eight examples:
+
+| Version | vs `example_combat` | vs `example_strategy` | Overall |
+|---|---|---|---|
+| Chapter 15 | 2 of 16 | 13 of 16 | 62% |
+| `defend.py` | 3 of 16 | 15 of 16 | 64% |
+| with a spotter | 4 of 16 | **16 of 16** | **65%** |
+
+Better, step by step, and the spotter wins **every** game against the
+example strategy. On the final exam it scores 386,580 against only
+71,690: the collectors can now see the rival's bots, and shoot them.
+But against `example_combat`, still only 4 wins in 16. A fighter that
+chases needs more than a spotter to stop it. That's your next experiment.
+
+## Chapter 18 · The living body
+
+**Bug hunt:** `map_info.regrowth_every` should be
+`map_info.regrow_every`. It only crashes on turn 1, the only turn that
+line runs.
+
+**Try it, measured** (Starved Marrow, against the example strategy):
+
+| Version | Your score | Rival | Collecting turns | Stars |
+|---|---|---|---|---|
+| `the_clock.py`: node nearest the needle | 35,605 | 26,239 | 18 | ⭐⭐⭐ |
+| `from_where_i_am.py`: node nearest the collector | 140,625 | 24,203 | 48 | ⭐⭐⭐ |
+| `fits_the_map.py`: carry 15, the smallest node | 144,695 | 25,755 | 46 | ⭐⭐⭐ |
+| The **average** node instead of the smallest | 140,625 | 24,203 | 48 | ⭐⭐⭐ |
+
+The average of 40, 40, 15 and 15 is 27, which is more than 20, so
+`self.full` stays at 20 and nothing changes. A sum would have told you
+that before running it.
+
+**Challenge:** the report (`code/answers/ch18_challenge.py`) prints, for
+example:
+
+```
+turn 500: needle at (10, 30) holds 56 AZN
+turn 600: needle at (10, 30) holds 46 AZN
+turn 700: needle at (10, 30) holds 36 AZN
+```
+
+The sum: a needle uses 1 AZN every 10 turns, so 40 AZN lasts 40 × 10 =
+**400 turns** with nobody feeding it. The report agrees: when the
+collectors are away, the needle loses 10 AZN every 100 turns.
+
+## Chapter 19 · Where next?
+
+**Bug hunt:** inside `act`, `node` should be `self.node`. The Hauler
+stored it in `self` in `__init__`, so that's where it lives.
+
+**Challenge:** two new lines in the class, and a longer bubble
+(`code/answers/ch19_challenge.py`):
+
+```python
+        self.waited = 0               # in __init__
+…
+                collector.collect_from(self.node)
+                self.waited = self.waited + 1
+…
+        collector.say(f"{self.job}, {self.trips} trips, {self.waited} waits")
+```
+
+The strategy didn't change at all. That's the point of a class.

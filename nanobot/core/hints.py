@@ -15,7 +15,7 @@ BOT_NAMES = ["move_to", "collect_from", "transfer_to", "defend", "build", "open_
              "stop", "self_destruct", "say", "id", "type", "position", "hp", "max_hp",
              "azn", "is_alive", "is_moving", "has_path"]
 MAP_NAMES = ["size", "turn", "habitas_points", "azn_nodes", "visible_enemies", "hazards",
-             "azn_bank", "bonus_hold_all", "get_cell"]
+             "azn_bank", "bonus_hold_all", "get_cell", "dose_every", "regrow_every"]
 POINT_NAMES = ["position", "owner_id", "azn_stored"]
 NODE_NAMES = ["position", "quantity"]
 STRATEGY_NAMES = ["mark", "line", "choose_injection_point", "what_to_do_next"]

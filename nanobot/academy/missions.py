@@ -78,7 +78,13 @@ class Mission:
 
     @property
     def number(self) -> int:
-        return int(self.id.split("_")[0])
+        """The mission's number (0 for a book-only playground)."""
+        first = self.id.split("_")[0]
+        return int(first) if first.isdigit() else 0
+
+    @property
+    def heading(self) -> str:
+        return f"MISSION {self.number}" if self.number else "BOOK PLAYGROUND"
 
     @property
     def map_path(self) -> str:
@@ -834,7 +840,32 @@ class MyStrategy(NanoStrategy):
 )
 
 MISSIONS: list[Mission] = [M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11]
-REAL_MAPS = {"11_final_exam": os.path.join(ROOT, "maps", "marrow_junction.json")}
+# Book-only playgrounds: real maps for the book's later chapters. Not in the
+# Academy list; a book example opens one with "Playground: book_…".
+BOOK_PLAYGROUNDS: list[Mission] = [
+    Mission(
+        id="book_starved_marrow",
+        title="Starved Marrow",
+        concept="Planning over time",
+        story="A real match on the hungriest map: little AZN to start, and nodes that grow back slowly.",
+        lesson=("Every 10 turns a fed needle uses up 1 AZN, and every map_info.regrow_every turns "
+                "each AZN node grows back 1. Here that's every 25 turns. Plan for the AZN the map "
+                "can give you over time, not just what's there at the start."),
+        example="income = len(map_info.azn_nodes) / map_info.regrow_every   # AZN a turn, for everyone",
+        starter="",
+        art="",
+        required=[G.Win("Win the match")],
+        bonus=[G.Outscore(1.25, "Win by 25% or more"), G.NoErrors()],
+        hints=["Read map_info.regrow_every and map_info.dose_every: they tell you how fast the body works."],
+        max_turns=1500,
+        opponent=os.path.join(ROOT, "strategies", "example_strategy.py"),
+        opponent_name="example strategy",
+        seed=11,
+    ),
+]
+
+REAL_MAPS = {"11_final_exam": os.path.join(ROOT, "maps", "marrow_junction.json"),
+             "book_starved_marrow": os.path.join(ROOT, "maps", "starved_marrow.json")}
 
 
 def playground_of(path: str) -> str | None:
@@ -855,7 +886,7 @@ def book_mission(path: str) -> Mission:
     Raises ValueError if the file names no playground or an unknown one."""
     import dataclasses
     mission_id = playground_of(path)
-    by_id = {m.id: m for m in MISSIONS}
+    by_id = {m.id: m for m in MISSIONS + BOOK_PLAYGROUNDS}
     if mission_id not in by_id:
         raise ValueError(f"{path}: no \"Playground: <mission id>\" line naming one of "
                          + ", ".join(by_id))

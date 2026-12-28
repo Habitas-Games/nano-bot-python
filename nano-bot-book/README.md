@@ -28,13 +28,22 @@ Academy map, and ends with a bug hunt and a challenge.
 | [11 · Choosing from what's left](chapters/11-choosing-whats-left.md) | Fresh lists every turn, `in`, making up your mind |
 | [12 · Watch out!](chapters/12-watch-out.md) | Reading the world, danger first, the lookout |
 | [13 · Into the fog](chapters/13-into-the-fog.md) | Searching, `range`, building a route with a loop |
+| **Part 4 · The real match** | |
+| [14 · The other team](chapters/14-the-other-team.md) | Enemies, focus fire, priorities |
+| [15 · Your first full strategy](chapters/15-your-first-full-strategy.md) | Planning, methods, one piece at a time, knobs |
+| [16 · Bugs are clues](chapters/16-bugs-are-clues.md) | Debugging like a detective, `print` |
+| [17 · Is it better? Prove it.](chapters/17-prove-it.md) | The test bench, changing one thing, measuring |
+| [18 · The living body](chapters/18-the-living-body.md) | Time: doses, regrowth, sums about the future, adapting |
+| [19 · Where next?](chapters/19-where-next.md) | Classes of your own, reading other people's code |
 | **At the back** | |
+| [A · Python cheat sheet](appendices/a-python-cheat-sheet.md) | All the Python in the book, on a few pages |
 | [B · Quick reference](appendices/b-quick-reference.md) | Every bot, order and fact on a few pages |
+| [C · Words to know](appendices/c-words-to-know.md) | Every new word, A to Z |
 | [D · Answers](appendices/d-answers.md) | Bug hunts and challenges |
+| [E · For teachers and parents](appendices/e-teachers-and-parents.md) | Sessions, sticking points, pairs, a class tournament |
 | [F · Writing code in VS Code](appendices/f-vs-code.md) | Autocomplete, snippets, F5, breakpoints |
 | [G · The whole game](appendices/g-the-whole-game.md) | Matches, seeds, the test bench, running a tournament |
 
-Part 4, *The real match*, is on its way.
 
 ## Run the examples
 

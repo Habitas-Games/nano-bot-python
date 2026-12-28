@@ -77,7 +77,7 @@ def goal_rows(mission, tracker, at_turn: int | None, finished: bool) -> list[tup
 def draw_mission_card(surface, rect: pygame.Rect, mission, rows, turn: int, file_label: str) -> None:
     T.panel(surface, rect, color=T.mix(T.PANEL, T.ACCENT, 0.05), border=T.mix(T.PANEL, T.ACCENT, 0.45),
             radius=12, alpha=235)
-    T.text(surface, f"MISSION {mission.number} · {mission.concept.upper()}", (rect.x + 14, rect.y + 10),
+    T.text(surface, f"{mission.heading} · {mission.concept.upper()}", (rect.x + 14, rect.y + 10),
            size=10, color=T.ACCENT, bold=True)
     T.text(surface, mission.title, (rect.x + 14, rect.y + 26), size=17, color=T.TEXT, bold=True)
     T.text(surface, f"turn {turn} / {mission.max_turns}", (rect.right - 14, rect.y + 30), size=11,
@@ -103,7 +103,7 @@ def draw_mission_result(surface, rc: pygame.Rect, mission, tracker, rows, hints:
     col = T.GOLD if passed else T.ACCENT
     T.blit_glow(surface, (rc.centerx, rc.y + 50), 240, col, 0.45)
     T.panel(surface, rc, color=T.PANEL, border=T.mix(T.PANEL, col, 0.7), radius=18)
-    T.text(surface, f"MISSION {mission.number} · {mission.title.upper()}", (rc.centerx, rc.y + 22), size=11,
+    T.text(surface, f"{mission.heading} · {mission.title.upper()}", (rc.centerx, rc.y + 22), size=11,
            color=T.TEXT_DIM, bold=True, anchor="center")
     title = ("Perfect!" if n == 1 + len(mission.bonus) else "Mission complete") if passed else "Not yet"
     T.text(surface, title, (rc.centerx, rc.y + 54), size=32, color=col if passed else T.TEXT, bold=True,
