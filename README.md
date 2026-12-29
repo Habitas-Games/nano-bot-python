@@ -44,16 +44,38 @@ The command-line tools use the same environment:
 `.venv/bin/python run_bench.py …` on Linux and macOS,
 `.venv\Scripts\python run_bench.py …` on Windows.
 
-### Install as an app (Linux / GNOME)
+### Install as an app
+
+**Windows 10 or 11**
+
+1. [Download the ZIP](https://github.com/Habitas-Games/nano-bot-python/archive/refs/heads/master.zip), right-click it, choose **Extract All**, and put the folder where it can stay.
+2. Double-click **install.bat**. If Windows says it protected your PC, click **More info**, then **Run anyway**.
+3. Open **nano-bot** from the Start menu.
+
+**Mac**
+
+In Terminal:
 
 ```bash
-./install-desktop.sh            # adds "nano-bot" to your app grid (sets up .venv if needed)
-./install-desktop.sh --remove   # takes it away again
+curl -fsSL https://github.com/Habitas-Games/nano-bot-python/archive/master.tar.gz | tar xz && bash nano-bot-python-master/install.command
 ```
 
-It installs for your user only (no sudo): a launcher that runs `run.sh`,
-which rebuilds the virtualenv by itself if a system Python upgrade ever
-breaks it.
+Then press ⌘ Space, type **nano-bot** and press Return.
+
+**Linux**
+
+```bash
+git clone https://github.com/Habitas-Games/nano-bot-python.git
+cd nano-bot-python
+./install-desktop.sh
+```
+
+On Windows and Mac the installer brings its own Python and keeps everything inside
+this folder (`.tools` and `.venv`). To update, do the same steps again. To take the icon away,
+run `install.bat --remove` or `bash install.command --remove`; then delete the folder.
+
+`./install-desktop.sh --remove` removes it on Linux. There the launcher runs `run.sh`, which
+rebuilds the virtualenv by itself if a system Python upgrade ever breaks it.
 
 From the main menu, **Play** (or Enter) opens the **New match** card: click
 the map, Cyan or Amber card to choose a map and two strategies (the file

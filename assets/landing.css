@@ -223,3 +223,7 @@ code {
   .guide-box { flex-direction: column; }
   .footer-right { margin-left: 0; }
 }
+
+/* long code lines scroll inside their box instead of widening the page on a phone */
+.step-body { min-width: 0; }
+.step-body pre { overflow-x: auto; }
