@@ -35,12 +35,17 @@ def open_in_editor(path: str) -> str | None:
         return f"Couldn't open the file: {e}"
 
 
-def _xdg_open(path: str) -> None:
+def _system_open(path: str) -> None:
     import subprocess
-    subprocess.Popen(["xdg-open", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    import sys
+    if sys.platform == "win32":
+        os.startfile(path)
+        return
+    program = "open" if sys.platform == "darwin" else "xdg-open"
+    subprocess.Popen([program, path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-OPENER = _xdg_open
+OPENER = _system_open
 
 
 def note_color(name: str, player: int):
