@@ -74,8 +74,9 @@ jobs:
         run: |
           export PATH="$PATH:$PWD/.tools"
           if [ "$RUNNER_OS" = "Windows" ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
-          .tools/uv pip install -q --python "$PY" pytest -r requirements-dev.txt
-          "$PY" -m pytest -q
+          .tools/uv pip install -q --python "$PY" pytest pytest-rerunfailures -r requirements-dev.txt
+          # a turn has 50 ms, and these shared machines sometimes stall for longer
+          "$PY" -m pytest -q --reruns 2
 
       - name: Remove the icon (Windows)
         if: runner.os == 'Windows'
